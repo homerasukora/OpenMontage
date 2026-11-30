@@ -53,3 +53,11 @@
 - Безопасная зона: всё значимое выше y≈1500 и левее x≈960; субтитры не шире 880 px.
 - v3: плашка и логотип ниже (~60 px), область ведущего 940 px вместо 860; логотип y≈1462, низ ≈ 1516 (≥ 400 px от нижнего края).
 - v4: субтитры под ведущим (y≈1012, на затемнении, не на лице/груди), плашка с y≈1085, логотип y≈1592 — низ кадра занят.
+
+## Трейлер 16:9 (30.11.2026) — анонс выхода на YouTube
+`tools/yt_ganesha_intro/trailer.py` → `renders/ganesha_pay_trailer_who_we_are_16x9.mp4` (16.5 с, 1920×1080, −16.5 LUFS).
+Пять моментов Арнольда (кадры и голос из мастера, кроссфейд 0.2 с) + крупные Noir-карточки справа:
+«I'm Arnold, a manager at Ganesha Pay» (плашки New on YouTube / Arnold · Manager) → ORDER FLOW «Assigned every shift» →
+COMMISSION «3% + 1%, fixed» → DISPUTES «Your manager handles them» → NEW TO P2P? «Free Academy course» → финальная карточка
+«Who we are · Watch full on YouTube · Link below». Постоянная золотая кнопка внизу «▶ Watch full on YouTube · Link below».
+Без хука с доходом Devansh и без таблицы с логотипом Binance (те же правила, что для Shorts). Субтитры — только слова своей части.
