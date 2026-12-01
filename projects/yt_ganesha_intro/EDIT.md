@@ -61,3 +61,9 @@
 COMMISSION «3% + 1%, fixed» → DISPUTES «Your manager handles them» → NEW TO P2P? «Free Academy course» → финальная карточка
 «Who we are · Watch full on YouTube · Link below». Постоянная золотая кнопка внизу «▶ Watch full on YouTube · Link below».
 Без хука с доходом Devansh и без таблицы с логотипом Binance (те же правила, что для Shorts). Субтитры — только слова своей части.
+
+## Трейлер 9:16 (01.12.2026)
+`tools/yt_ganesha_intro/trailer_v.py` → `renders/ganesha_pay_trailer_who_we_are_9x16.mp4` (16.5 с, 1080×1920, −16.5 LUFS).
+Те же пять моментов. Арнольд сверху (y 0–1000, лицо ничем не закрыто), субтитры под ним, одна карточка (NEW ON YOUTUBE · Who we are →
+ORDER FLOW → COMMISSION → DISPUTES → NEW TO P2P?), золотая кнопка «Watch full on YouTube · Link below».
+Финал: логотип, «Who we are», кнопка «Watch full on YouTube», «↓ Link below». Ниже y≈1500 пусто — место под стикер-ссылку.
