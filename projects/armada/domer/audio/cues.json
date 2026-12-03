@@ -1,0 +1,514 @@
+{
+ "total": 230.338,
+ "cues": [
+  {
+   "t": 0.15,
+   "name": "tick",
+   "gain": 0.7
+  },
+  {
+   "t": 1.733,
+   "name": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 5.922,
+   "name": "riser",
+   "gain": 0.9
+  },
+  {
+   "t": 7.469,
+   "name": "hit",
+   "gain": 1
+  },
+  {
+   "t": 7.769,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 10.299,
+   "name": "stamp",
+   "gain": 1
+  },
+  {
+   "t": 11.054,
+   "name": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 16.332,
+   "name": "whoosh",
+   "gain": 0.7
+  },
+  {
+   "t": 17.532,
+   "name": "pin",
+   "gain": 0.6
+  },
+  {
+   "t": 19.951,
+   "name": "marker",
+   "gain": 0.7
+  },
+  {
+   "t": 22.998,
+   "name": "paper",
+   "gain": 0.5
+  },
+  {
+   "t": 26.193,
+   "name": "paper",
+   "gain": 0.5
+  },
+  {
+   "t": 29.098,
+   "name": "paper",
+   "gain": 0.6
+  },
+  {
+   "t": 40.593,
+   "name": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 45.368,
+   "name": "coin",
+   "gain": 0.9
+  },
+  {
+   "t": 48.764,
+   "name": "flip",
+   "gain": 0.8
+  },
+  {
+   "t": 50.726,
+   "name": "scatter",
+   "gain": 0.8
+  },
+  {
+   "t": 54.5,
+   "name": "pop",
+   "gain": 0.8
+  },
+  {
+   "t": 57.445,
+   "name": "pop",
+   "gain": 0.6
+  },
+  {
+   "t": 61.999,
+   "name": "slide",
+   "gain": 0.6
+  },
+  {
+   "t": 65.659,
+   "name": "card",
+   "gain": 0.6
+  },
+  {
+   "t": 69.092,
+   "name": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 69.992,
+   "name": "scatter",
+   "gain": 0.6
+  },
+  {
+   "t": 76.333,
+   "name": "hit",
+   "gain": 0.7
+  },
+  {
+   "t": 81.854,
+   "name": "riser",
+   "gain": 0.4
+  },
+  {
+   "t": 83.054,
+   "name": "pin",
+   "gain": 0.7
+  },
+  {
+   "t": 85.741,
+   "name": "marker",
+   "gain": 0.35
+  },
+  {
+   "t": 86.251,
+   "name": "marker",
+   "gain": 0.35
+  },
+  {
+   "t": 86.76,
+   "name": "marker",
+   "gain": 0.35
+  },
+  {
+   "t": 87.269,
+   "name": "marker",
+   "gain": 0.35
+  },
+  {
+   "t": 87.779,
+   "name": "marker",
+   "gain": 0.35
+  },
+  {
+   "t": 88.288,
+   "name": "marker",
+   "gain": 0.35
+  },
+  {
+   "t": 89.137,
+   "name": "marker",
+   "gain": 0.7
+  },
+  {
+   "t": 93.717,
+   "name": "swell",
+   "gain": 1
+  },
+  {
+   "t": 95.679,
+   "name": "chime",
+   "gain": 0.7
+  },
+  {
+   "t": 98.773,
+   "name": "stamp",
+   "gain": 1
+  },
+  {
+   "t": 100.359,
+   "name": "whoosh",
+   "gain": 0.9
+  },
+  {
+   "t": 103.84,
+   "name": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 110.391,
+   "name": "pop",
+   "gain": 0.6
+  },
+  {
+   "t": 112.985,
+   "name": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 118.77,
+   "name": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 118.84,
+   "name": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 118.91,
+   "name": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 118.98,
+   "name": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 119.05,
+   "name": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 121.185,
+   "name": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 121.245,
+   "name": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 121.305,
+   "name": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 121.365,
+   "name": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 121.425,
+   "name": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 123.374,
+   "name": "strike",
+   "gain": 0.8
+  },
+  {
+   "t": 123.824,
+   "name": "chime",
+   "gain": 0.6
+  },
+  {
+   "t": 124.332,
+   "name": "whoosh",
+   "gain": 0.6
+  },
+  {
+   "t": 124.732,
+   "name": "riser",
+   "gain": 0.6
+  },
+  {
+   "t": 132.004,
+   "name": "pop",
+   "gain": 0.8
+  },
+  {
+   "t": 132.732,
+   "name": "scatter",
+   "gain": 0.5
+  },
+  {
+   "t": 135.827,
+   "name": "strike",
+   "gain": 0.8
+  },
+  {
+   "t": 136.732,
+   "name": "hit",
+   "gain": 1.1
+  },
+  {
+   "t": 137.869,
+   "name": "card",
+   "gain": 0.6
+  },
+  {
+   "t": 140.055,
+   "name": "strike",
+   "gain": 0.8
+  },
+  {
+   "t": 140.961,
+   "name": "hit",
+   "gain": 0.9
+  },
+  {
+   "t": 141.542,
+   "name": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 149.565,
+   "name": "scatter",
+   "gain": 0.7
+  },
+  {
+   "t": 153.338,
+   "name": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 155.165,
+   "name": "whoosh",
+   "gain": 0.9
+  },
+  {
+   "t": 158.765,
+   "name": "low",
+   "gain": 1
+  },
+  {
+   "t": 164.77,
+   "name": "stamp",
+   "gain": 1
+  },
+  {
+   "t": 165.551,
+   "name": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 171.714,
+   "name": "stamp",
+   "gain": 1
+  },
+  {
+   "t": 174.18,
+   "name": "flow",
+   "gain": 0.8
+  },
+  {
+   "t": 177.068,
+   "name": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 181.819,
+   "name": "pop",
+   "gain": 0.55
+  },
+  {
+   "t": 182.269,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 186.385,
+   "name": "pop",
+   "gain": 0.55
+  },
+  {
+   "t": 186.835,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 191.253,
+   "name": "pop",
+   "gain": 0.55
+  },
+  {
+   "t": 191.703,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 195.027,
+   "name": "pop",
+   "gain": 0.55
+  },
+  {
+   "t": 195.477,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 199.23,
+   "name": "whoosh",
+   "gain": 0.9
+  },
+  {
+   "t": 204.007,
+   "name": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 205.817,
+   "name": "swell",
+   "gain": 0.6
+  },
+  {
+   "t": 207.326,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 209.817,
+   "name": "marker",
+   "gain": 0.6
+  },
+  {
+   "t": 211.326,
+   "name": "pin",
+   "gain": 0.6
+  },
+  {
+   "t": 213.794,
+   "name": "whoosh",
+   "gain": 0.7
+  },
+  {
+   "t": 221.716,
+   "name": "logo",
+   "gain": 1
+  }
+ ],
+ "mus": [
+  {
+   "name": "question",
+   "t0": 90.41600000000001,
+   "t1": 93.717
+  },
+  {
+   "name": "clock",
+   "t0": 146.095,
+   "t1": 154.838
+  },
+  {
+   "name": "dark",
+   "t0": 155.365,
+   "t1": 177.418
+  },
+  {
+   "name": "alone",
+   "t0": 199.33,
+   "t1": 205.817
+  },
+  {
+   "name": "lift",
+   "t0": 205.817,
+   "t1": 230.338
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.45,
+   "end": 16.082
+  },
+  {
+   "id": "domer",
+   "start": 16.932,
+   "end": 40.493
+  },
+  {
+   "id": "market",
+   "start": 41.293,
+   "end": 68.842
+  },
+  {
+   "id": "pope",
+   "start": 69.792,
+   "end": 100.059
+  },
+  {
+   "id": "vance",
+   "start": 100.959,
+   "end": 137.419
+  },
+  {
+   "id": "life",
+   "start": 138.169,
+   "end": 155.065
+  },
+  {
+   "id": "losses",
+   "start": 155.865,
+   "end": 176.918
+  },
+  {
+   "id": "rules",
+   "start": 177.768,
+   "end": 198.98
+  },
+  {
+   "id": "finale",
+   "start": 199.93,
+   "end": 225.061
+  }
+ ]
+}
