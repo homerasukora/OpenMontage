@@ -7,6 +7,10 @@ import { THREE } from './world.js';
 import { C, W, H, rng, lerp, clamp, seg, E, siteEase, text, captions, lockup, band, grain, logoIntro, LOGO_Y } from './brand.js';
 import * as T from './tex.js';
 import { build, cards, threads, stamps, setCard } from './board.js';
+import { threadLog } from './board.js';
+import * as SG from './stage.js';
+import * as SA from './scenes_a.js';
+import * as SB from './scenes_b.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
@@ -169,79 +173,6 @@ function motes(g, c, n, seed, spread = [7, 4]) {
 }
 const drift = (ms, t) => ms.forEach((m) => { const ph = m.userData.ph; m.position.set(m.userData.p0.x + 0.15 * Math.sin(t * 0.21 + ph), m.userData.p0.y + 0.12 * Math.sin(t * 0.17 + ph * 1.7), m.userData.p0.z); });
 
-// ═════ 1 · ХУК ═════════════════════════════════════════════
-function sceneHook() {
-  const g = grp(), id = 'hook';
-  const R = cc('receipt');
-  const Hd = R.at(18, 236, 0.3), S = V(Hd.x - 2.45, Hd.y - 1.75, 1.55);
-  const P = (u) => V(lerp(S.x, Hd.x, Math.pow(u, 0.9)), S.y + (Hd.y - S.y) * Math.pow(u, 2.5), lerp(S.z, Hd.z, Math.pow(u, 1.6)));
-  const pts = []; for (let i = 0; i <= 90; i++) pts.push(P(i / 90));
-  const grid = Wd.glassGrid({ z: 1.0, step: 0.75, a: 0.06, parent: g });
-  const ar = Wd.area(pts, S.y - 0.04, C.sig, { a: 0.3, parent: g });
-  const dots = []; for (let i = 2; i < 70; i++) dots.push(Wd.disc(P(i / 70), 0.024, C.sig, { k: 3, parent: g }));
-  const r = rng(8), crowd = [];
-  for (let i = 0; i < 60; i++) { const u = 0.04 + r() * 0.9, p = P(u); p.y += (r() - 0.5) * 0.8 * (1 - u); p.x += (r() - 0.5) * 0.3; crowd.push(Wd.disc(p, 0.016, '#aaacb8', { k: 0.35 + 0.35 * r(), parent: g })); }
-  const s0 = Wd.disc(S, 0.055, C.t1, { k: 1.0, parent: g }), s0h = Wd.halo(S, 0.36, C.t1, { a: 0.16, parent: g });
-  const m1 = bigWord([['$4 000', C.t1]], 0.3, S.clone().add(V(-0.12, 0.2, 0)), { anchor: [0, 0], parent: g, tint: 1.05 });
-  const m2 = bigWord([['ставка', C.t2]], 0.14, S.clone().add(V(-0.1, -0.16, 0)), { anchor: [0, 1], parent: g, l: { f: 'Golos Text', w: 500 } });
-  const head = Wd.disc(Hd, 0.07, C.sig, { k: 4, parent: g }), hh = Wd.halo(Hd, 0.7, C.sig, { a: 0.55, parent: g });
-  const ms = motes(g, V(Hd.x, Hd.y - 0.6), 12, 3);
-  [g].forEach(remember);
-  const tA = wt(id, 'четыре'), tB = wt(id, 'казалось'), tC = wt(id, 'забрал'), tD = wt(id, 'четверть'), tE = wt(id, 'миллиона'), tE1 = wt(id, 'миллиона', 1, true);
-  const tL = wt(id, 'удача'), tO = wt(id, 'через');
-  const HOOK = { g, P, Hd, S, ar, dots, head, hh };
-  // прогресс линии: ноль → рывок вверх на «четверть миллиона»
-  const prog = (t) => (t < tC ? 0 : t < tD ? 0.22 * E.out(seg(t, tC, tD + 0.2)) : 0.22 + 0.78 * E.inOut(seg(t, tD, tE1 + 0.15)));
-  HOOK.prog = prog;
-  UPD.push((t, st) => {
-    const la = HOOK.force ? HOOK.force(t) : (t < tO + 1.2 ? 1 - ramp(t, tO, 1.1) : 0);
-    alpha(g, la); if (!g.visible) return;
-    const p = HOOK.forceP ? 1 : prog(t);
-    alpha(grid, la * ramp(t, 0.0, 1.0)); alpha(s0, la * ramp(t, 0.15, 0.35, E.out)); alpha(s0h, la * ramp(t, 0.15, 0.6));
-    alpha(m1, la * ramp(t, tA - 0.1, 0.45, E.out)); alpha(m2, la * ramp(t, tA + 0.15, 0.45));
-    crowd.forEach((d, i) => alpha(d, la * ramp(t, tB + i * 0.012, 0.4)));
-    dots.forEach((d, i) => alpha(d, la * (i / dots.length < p ? 1 : 0)));
-    ar.geometry.setDrawRange(0, Math.floor(90 * p) * 6);
-    alpha(ar, la * (p > 0.01 ? 1 : 0));
-    const hp = P(Math.max(0.02, p)); head.position.copy(hp); hh.position.copy(hp);
-    alpha(head, la * (p > 0.01 ? 1 : 0)); alpha(hh, la * (p > 0.01 ? 0.6 + 0.4 * Math.sin(t * 5) ** 2 : 0));
-    drift(ms, t);
-  });
-  // квитанция: кольцо маркера, штамп
-  UPD.push((t) => {
-    setCard('receipt', { k: Math.round(20 * ramp(t, tE + 0.25, 0.8, E.out)) / 20 });
-    const k = t < tL ? 0 : 1; alpha(stamps.luck, k);
-    stamps.luck.position.z = 0.03 * (1 - E.out(seg(t, tL, tL + 0.12)));
-  });
-  remember(stamps.luck);
-  cue(0.15, 'tick', 0.7); cue(tA, 'pop', 0.5); cue(tC, 'riser', 0.9); cue(tE, 'hit', 1); cue(tE + 0.3, 'marker', 0.6); cue(tL, 'stamp', 1);
-  cue(tO, 'whoosh', 0.8);
-  // камера
-  key(0, 0.01, { tg: [S.x + 0.6, S.y - 0.3], off: [-1.0, -1.3, 6.2], fz: S.z, ap: 700, mb: 16, tint: 0.93, key: [9.1, 0.4, 0.34, 0], amb: 0.1, glow: 0.25, bloom: [0.7, 0.5, 1.15] }, { drift: [0.05, 0.02, 0.12] });
-  key(tC - 0.2, tE1 - tC + 0.6, { tg: [7.75, 0.2], off: [-3.1, -2.4, 10.2], fz: 1.0, ap: 950, mb: 18, tint: 0.93, key: [9.1, 0.4, 0.34, 0], amb: 0.1, glow: 0.25 });
-  key(tE, 1.0, { tg: [7.75, 0.2], off: [-3.1, -2.4, 10.2], fz: 0.05, ap: 950, mb: 18, tint: 0.1, key: [9.1, 0.4, 0.34, 5.2], amb: 0.16, glow: 0.45, bloom: [0.65, 0.5, 1.2] }, { drift: [0.03, 0.01, -0.06] });
-  key(tO, 2.4, { tg: [0.5, -1.2], off: [0, -3.0, 31], fz: 0.05, ap: 160, mb: 5, tint: 0.2, key: [1, 0, 0.75, 3.4], amb: 0.42, glow: 1.4, bloom: [0.55, 0.45, 1.05] }, { drift: [0.06, 0, -0.25] });
-  const tP = wt(id, 'почему');
-  key(tP, 2.2, { tg: [14.6, -1.9], off: [-1.2, -2.4, 15], fz: 0.05, ap: 260, mb: 9, tint: 0.12, key: [16.0, -2.0, 0.38, 4.8], amb: 0.12, glow: 0.5 }, { drift: [0.08, 0, -0.1] });
-  HIDE.push();
-  return HOOK;
-}
-
-// ═════ 2 · КТО ТАКОЙ DOMER ═════════════════════════════════
-function sceneDomer() {
-  const id = 'domer', s = SC[id];
-  const tPk = wt(id, 'покерист'), t07 = wt(id, 'седьмого'), tN1 = wt(id, 'номер'), tCb = wt(id, 'интервью'), tZr = wt(id, 'заработал'), tGv = wt(id, 'говорит');
-  UPD.push((t) => setCard('poker', { k: Math.round(24 * ramp(t, tPk, 0.8, E.out)) / 24 }));
-  key(s.start - 0.75, 2.3, { ...onCard('polaroid', 8.2, { dx: 0.7, up: 0.16, ox: 0.8, kx: 0.5, ky: 0.35, ka: 0.27 }), tint: 0.02, amb: 0.1, glow: 0.45 }, { arc: 3, drift: [0.02, 0, -0.06] });
-  key(tPk - 0.35, 1.2, { ...onCard('poker', 7.2, { dx: 0.3, dy: 0.75, ox: 0.6, kx: 0.3, ky: 0.7, ka: 0.3 }), amb: 0.1 }, { drift: [0.02, 0, -0.05] });
-  key(t07 - 0.7, 1.3, { ...onCard('y2007', 6.6, { ox: -0.6, ka: 0.2 }), amb: 0.08 }, { drift: [0, 0, -0.06] });
-  key(tN1 - 0.6, 1.2, { ...onCard('no1', 6.6, { ox: -0.6, ka: 0.2 }), amb: 0.08 }, { drift: [0, 0, -0.06] });
-  key(tCb - 0.5, 1.4, { ...onCard('cbs', 7.6, { ox: 0.9, ka: 0.25 }), amb: 0.09 }, { drift: [0, 0, -0.05] });
-  key(tZr - 0.3, 1.3, { ...onCard('cbs', 6.6, { dy: -0.45, ox: 0.9, ka: 0.25 }), amb: 0.09 }, { drift: [0, 0, -0.04] });
-  key(tGv - 0.3, 1.8, { tg: [1.0, -0.75], off: [0.4, -2.6, 11.2], key: [1.4, -0.3, 0.52, 4.6], amb: 0.2, glow: 0.6 }, { drift: [0.03, 0, -0.08] });
-  cue(s.start - 0.6, 'whoosh', 0.7); cue(s.start + 0.6, 'pin', 0.6); cue(tPk, 'marker', 0.7); cue(t07 - 0.5, 'paper', 0.5); cue(tN1 - 0.4, 'paper', 0.5); cue(tCb - 0.4, 'paper', 0.6);
-}
-
 // ═════ 3 · КАК РАБОТАЕТ РЫНОК ═════════════════════════════
 function coinFace(label, arc) {
   const n = 1024, c = T.canvas(n, n), g = c.getContext('2d'), b = T.canvas(n, n), h = b.getContext('2d'), cx = n / 2, cy = n / 2;
@@ -268,7 +199,7 @@ function pillCv(w, h, col = C.sig, lw = 5) { const c = T.canvas(w, h), g = c.get
 function arrowCv(w = 300, h = 120, col = C.t3) { const c = T.canvas(w, h), g = c.getContext('2d'); T.arrow(g, 20, h / 2, w - 24, h / 2, { col, lw: 9, head: 36 }); return c; }
 
 function sceneMarket() {
-  const id = 'market', s = SC[id], g = grp();
+  const id = 'market', s = SC[id], g = grp(); g.name = 'market';
   const grid = Wd.glassGrid({ z: 1.0, step: 0.75, a: 0.06, parent: g });
   const [ft, bt] = coinFace('$1', 'СЛУЧИЛОСЬ'), [fb, bb] = coinFace('$0', 'НЕ СЛУЧИЛОСЬ');
   const tex = (c, srgb) => Wd.canvasTex(c, srgb);
@@ -285,9 +216,9 @@ function sceneMarket() {
   const cx = x0 + 4.5 * st;
   const hm = bigWord([['$1  =  100¢', C.t2]], 0.16, V(cx, y0 + 0.33, z), { parent: g, l: { f: 'Golos Text', w: 500, ls: 6 } });
   const L2c = T.label([['2¢', C.t1]]), L2p = T.label([['  =  ', C.t3], ['2%', C.sig]]);
-  const kk = 0.5 / 160, wl = (L2c.tw + L2p.tw) * kk, yb = y0 - 9 * st - 0.82;
-  const p2c = Wd.labelMesh(L2c, { h: 0.5, anchor: [0, 0], parent: g, tint: 1.15 }); p2c.position.set(cx - wl / 2, yb, z);
-  const p2p = Wd.labelMesh(L2p, { h: 0.5, anchor: [0, 0], parent: g, tint: 1.15 }); p2p.position.set(cx - wl / 2 + L2c.tw * kk, yb, z);
+  const kk = 0.5 / 160, wl = (L2c.tw + L2p.tw) * kk, yb = 3.6, cx2 = -10.05;
+  const p2c = Wd.labelMesh(L2c, { h: 0.5, anchor: [0, 0], parent: g, tint: 1.15 }); p2c.position.set(cx2 - wl / 2, yb, z);
+  const p2p = Wd.labelMesh(L2p, { h: 0.5, anchor: [0, 0], parent: g, tint: 1.15 }); p2p.position.set(cx2 - wl / 2 + L2c.tw * kk, yb, z);
   // шкала «цена рынка ↔ твоя оценка»
   const sx0 = -10.9, sx1 = -5.9, sy = 3.45, sz = 2.1, sw = sx1 - sx0;
   const sc = grp(g);
@@ -318,7 +249,7 @@ function sceneMarket() {
     const scl = Math.max(0.001, 0.92 * ka * (1 - 0.45 * kOut));
     coin.scale.setScalar(scl);
     coin.position.set(lerp(CP.x, -10.1, kOut), CP.y + 0.04 * Math.sin(t * 1.3), CP.z);
-    alpha(coin, la * (1 - ramp(t, tIf - 0.3, 0.6)));
+    alpha(coin, la * (1 - ramp(t, tSt - 0.25, 0.4)));
     // 100 точек вылетают из монеты к ячейкам
     const fromC = coin.position;
     dots.forEach((d, i) => {
@@ -361,12 +292,12 @@ function plate(w, h) {
   return c;
 }
 function scenePope() {
-  const id = 'pope', s = SC[id], g = grp();
+  const id = 'pope', s = SC[id], g = grp(); g.name = 'pope';
   const CD = cc('cardinals'), HOT = CD.at(602, 344, 0.06);
   const F = grp(g); const fc = V(-8.3, -5.05, 2.0);
   const grid = Wd.glassGrid({ z: 1.0, step: 0.75, a: 0.06, parent: F });
   const N = 251, hotI = 168, field = [];
-  for (let i = 0; i < N; i++) { const r = 0.085 * Math.sqrt(i + 0.6), a = i * 2.39996; const p = V(fc.x + Math.cos(a) * r * 1.25, fc.y + Math.sin(a) * r, fc.z); field.push(p); }
+  for (let i = 0; i < N; i++) { const r = 0.075 * Math.sqrt(i + 0.6), a = i * 2.39996; const p = V(fc.x + Math.cos(a) * r * 1.25, fc.y + Math.sin(a) * r, fc.z); field.push(p); }
   const fd = field.map((p, i) => (i === hotI ? null : Wd.disc(p, 0.035, '#6c6d80', { k: 1, parent: F })));
   const hot = Wd.disc(field[hotI], 0.05, C.sig, { k: 3.4 }), hotH = Wd.halo(field[hotI], 0.7, C.sig, { a: 0.8 });
   g.add(hot, hotH);
@@ -388,9 +319,9 @@ function scenePope() {
   UPD.push((t) => {
     const la = win(t, t0 - 0.7, s.end + 1.0, 0.8, 0.8); alpha(g, la); if (!g.visible) { alpha(stamps.pope, t > tSto ? 1 : 0); return; }
     // поле 251: появляется, гаснет, остаётся одна → летит на лист
-    const kf = ramp(t, t0 + 0.2, 0.9) * (1 - ramp(t, tDm, 0.8));
+    const kf = ramp(t, t0 + 0.6, 0.9) * (1 - ramp(t, tDm, 0.8));
     alpha(F, la * Math.max(kf, 0.0001)); alpha(grid, la * kf);
-    fd.forEach((d, i) => { if (!d) return; const appear = ramp(t, t0 + 0.2 + (i / N) * 0.9, 0.3); alpha(d, la * kf * appear * (1 - 0.7 * ramp(t, tNo, 0.9))); });
+    fd.forEach((d, i) => { if (!d) return; const appear = ramp(t, t0 + 0.6 + (i / N) * 0.9, 0.3); alpha(d, la * kf * appear * (1 - 0.7 * ramp(t, tNo, 0.9))); });
     alpha(odds, la * kf * ramp(t, t250 - 0.15, 0.5, E.out));
     const u = ramp(t, tDm + 0.1, 1.3);
     const hp = field[hotI].clone().lerp(HOT, u); hot.position.copy(hp); hotH.position.copy(hp);
@@ -408,7 +339,7 @@ function scenePope() {
     alpha(stamps.pope, t > tSto ? 1 : 0); stamps.pope.position.z = 0.03 * (1 - E.out(seg(t, tSto, tSto + 0.12)));
     drift(ms, t);
   });
-  key(t0 - 0.8, 2.4, { tg: [-8.3, -4.85], off: [0.7, -1.8, 11.4], fz: 2.0, ap: 380, mb: 15, tint: 0.94, key: [-8.3, -4.3, 0.45, 3.0], amb: 0.08, glow: 0.25, bloom: [0.5, 0.45, 1.15] }, { arc: 4, drift: [0, 0, -0.05] });
+  key(t0 - 0.8, 2.4, { tg: [-8.3, -5.1], off: [0.7, -1.8, 11.4], fz: 2.0, ap: 380, mb: 15, tint: 0.94, key: [-8.3, -4.3, 0.45, 3.0], amb: 0.08, glow: 0.25, bloom: [0.5, 0.45, 1.15] }, { arc: 4, drift: [0, 0, -0.05] });
   key(tDm, 1.6, { ...onCard('cardinals', 9.6, { dx: 0.1, ox: 0.9, ka: 0.42, kI: 4.9 }), tint: 0.06, amb: 0.1, glow: 0.4, bloom: [0.6, 0.5, 1.22] }, { drift: [0, 0, -0.06] });
   key(tQ - 0.3, tWh - tQ + 0.3, { tg: [HOT.x + 0.15, HOT.y - 0.55], off: [0.5, -1.5, 6.0], key: [HOT.x, HOT.y, 0.2, 5.2], amb: 0.05, tint: 0.1, glow: 0.3 }, { f: (x) => E.inOut(x) });
   key(tWh - 0.1, 1.8, { tg: [-7.05, -4.75], off: [1.5, -2.2, 11.2], fz: 0.05, ap: 300, mb: 12, tint: 0.14, key: [-8.3, -4.3, 0.42, 4.9], amb: 0.12, glow: 0.45, bloom: [0.6, 0.5, 1.2] }, { drift: [0, 0, -0.05] });
@@ -420,7 +351,7 @@ function scenePope() {
 
 // ═════ 5 · ВЭНС ═══════════════════════════════════════════
 function sceneVance(HOOK) {
-  const id = 'vance', s = SC[id], g = grp();
+  const id = 'vance', s = SC[id], g = grp(); g.name = 'vance';
   const t0 = s.start, t5 = wt(id, 'пять'), tRem = wt(id, 'помнишь'), tDm = wt(id, 'домер'), tF1 = wt(id, 'фамилия'), tPr = wt(id, 'прошлого'), tTw = wt(id, 'двумя'),
     tBet = wt(id, 'поставил'), tBo = wt(id, 'обоих'), tEarly = wt(id, 'рано'), tPk = wt(id, 'пока'), tUn = wt(id, 'понял', 1, true), tGu = wt(id, 'угадывал'), tGu1 = wt(id, 'угадывал', 1, true), tCt = wt(id, 'считал');
   // «2% = 2¢» у стикера
@@ -444,7 +375,7 @@ function sceneVance(HOOK) {
     glows.push(Wd.halo(V(Vw[i].x, yV + hV * 0.35, z - 0.05), 1.2, C.sig, { a: 0.22, parent: vg }));
   });
   // «заходил рано»: ось времени, точка входа слева, толпа справа
-  const eg = grp(g), ex0 = 5.9, ex1 = 10.6, ey = 0.35, ez = 2.2;
+  const eg = grp(g), ex0 = 5.9, ex1 = 10.6, ey = 0.5, ez = 2.2;
   const egrid = Wd.glassGrid({ z: 1.0, step: 0.75, a: 0.06, parent: eg });
   const axis = bar(ex1 - ex0, 0.02, C.t3, 0.7, eg); axis.position.set((ex0 + ex1) / 2, ey, ez);
   const evt = bar(0.025, 0.9, C.t2, 0.8, eg); evt.position.set(ex1, ey + 0.3, ez);
@@ -484,16 +415,15 @@ function sceneVance(HOOK) {
     const kc = ramp(t, tCt - 0.05, 0.4, E.out); alpha(nCt, kb * kc); nCt.scale.setScalar(1 + 0.08 * (1 - kc)); alpha(nCtH, kb * kc);
   });
   // хук-график — отсылка на «поставил около 4 000 → забрал около 250 000»
-  HOOK.force = (t) => (t < s.start ? (t < SC.hook.end + 1.5 ? 1 - ramp(t, wt('hook', 'через'), 1.1) : 0) : win(t, tBet - 0.2, tBo, 0.5, 0.5) * 0.9);
-  HOOK.forceP = false;
-  const pBase = HOOK.prog; HOOK.prog = (t) => (t < s.start ? pBase(t) : ramp(t, tBet, wt(id, 'пятидесяти', 1, true) - tBet, E.inOut));
+  HOOK.cb = (t) => win(t, tBet - 0.2, tBo, 0.5, 0.5);
+  HOOK.cbProg = (t) => ramp(t, tBet, wt(id, 'пятидесяти', 1, true) - tBet, E.inOut);
   // камера
   key(t0 - 0.7, 2.6, { tg: [8.85, 0.0], off: [-1.0, -2.2, 9.2], fz: 0.05, ap: 320, mb: 13, tint: 0.03, key: [9.05, 0.62, 0.36, 4.8], amb: 0.12, glow: 0.45, bloom: [0.6, 0.5, 1.22] }, { arc: 5, drift: [0, 0, -0.05] });
   key(t5 - 0.2, 2.0, { ...onCard('pct', 6.6, { dx: 1.0, ox: 0.4, ka: 0.24 }), tint: 0.03, amb: 0.08 }, { drift: [0.02, 0, -0.05] });
   key(tRem + 0.1, 1.0, { ...onCard('pct', 6.6, { dx: 1.5, ox: 0.4, ka: 0.24 }), tint: 0.3, fz: 1.0, amb: 0.08 }, { drift: [0.02, 0, -0.05] });
   key(tDm - 0.3, 1.8, { tg: [8.55, -5.55], off: [0.3, -2.0, 9.6], fz: 0.05, tint: 0.04, key: [8.5, -5.1, 0.36, 4.6], amb: 0.1 }, { drift: [0, 0, -0.06] });
-  key(tF1 - 0.35, 1.0, { tg: [8.5, -4.7], off: [0.35, -1.2, 10.6], fz: 2.2, ap: 420, mb: 16, tint: 0.95, key: [8.5, -5.1, 0.45, 3.0], amb: 0.06, bloom: [0.6, 0.5, 1.15] }, { drift: [0, 0, -0.06] });
-  key(tBet - 0.45, 1.6, { tg: [7.75, 0.2], off: [-3.1, -2.4, 10.2], fz: 1.0, ap: 950, mb: 18, tint: 0.45, key: [9.1, 0.4, 0.34, 4.6], amb: 0.12, glow: 0.4, bloom: [0.65, 0.5, 1.2] }, { arc: 2.5, drift: [0, 0, -0.06] });
+  key(tF1 - 0.35, 1.0, { tg: [8.5, -4.9], off: [0.35, -1.2, 10.6], fz: 2.2, ap: 420, mb: 16, tint: 0.95, key: [8.5, -5.1, 0.45, 3.0], amb: 0.06, bloom: [0.6, 0.5, 1.15] }, { drift: [0, 0, -0.06] });
+  key(tBet - 0.45, 1.6, { tg: [7.75, 0.2], off: [-3.1, -2.4, 10.2], fz: 2.4, ap: 950, mb: 18, tint: 0.92, key: [9.1, 0.4, 0.34, 4.6], amb: 0.12, glow: 0.4, bloom: [0.65, 0.5, 1.2] }, { arc: 2.5, drift: [0, 0, -0.06] });
   key(tBo - 0.15, 1.3, { tg: [8.25, 0.0], off: [0, -1.4, 9.8], fz: 2.2, ap: 400, mb: 16, tint: 0.93, key: [9.1, 0.4, 0.34, 3], amb: 0.06, glow: 0.25, bloom: [0.6, 0.5, 1.15] }, { drift: [0, 0, -0.05] });
   key(tGu - 0.4, 0.9, { tg: [7.75, 0.55], off: [0, -1.0, 9.4], fz: 2.4, tint: 0.92, key: [9.1, 0.4, 0.34, 2], amb: 0.06, glow: 0.2 }, { drift: [0, 0, -0.08] });
   HIDE.push([tGu - 0.4, s.end + 0.4]);
@@ -506,36 +436,15 @@ function sceneVance(HOOK) {
 
 // ═════ 6 · КАК ОН ЖИВЁТ ═══════════════════════════════════
 function sceneLife() {
-  const id = 'life', s = SC[id], g = grp();
+  const id = 'life', s = SC[id], g = grp(); g.name = 'life';
   const t0 = s.start, tNo = wt(id, 'нет'), tWk = wt(id, 'работа'), tWk1 = wt(id, 'работа', 1, true), tMo = wt(id, 'утро'), tSp = wt(id, 'проводил'), tWe = wt(id, 'неделю', 1, true),
-    tMk = wt(id, 'следил'), tMk1 = wt(id, 'рынков', 1, true), tSl = wt(id, 'спал');
+    tMk = wt(id, 'следил');
   // «лёгкие деньги?» → «работа»
   const bg = grp(g), bc = V(7.75, 0.2, 2.4);
   const eM = bigWord([['ЛЁГКИЕ ДЕНЬГИ?', C.t3]], 0.62, bc.clone().add(V(0, 0.35, 0)), { parent: bg });
   const Le = T.label([['ЛЁГКИЕ ДЕНЬГИ?', C.t3]]), ew = (Le.tw * 0.62) / 160;
   const eS = bar(1, 0.05, C.t2, 1, bg); eS.position.set(bc.x, bc.y + 0.35 + 0.62 * 0.36, bc.z + 0.01);
   const wk = bigWord([['РАБОТА', C.t1]], 1.05, bc.clone().add(V(0, -0.95, 0)), { parent: bg, tint: 1.2 });
-  // неделя 7 × 24: 100 часов
-  const H0 = cc('hours').at(0, 135, 0), wg = grp(g), cs = 0.085, wx = H0.x - 0.35 - 24 * cs, wy = H0.y + 3.5 * cs, wz = 1.0;
-  const cells = [];
-  const order = (() => { const a = [...Array(168).keys()], r = rng(5); a.sort((p, q) => { const hp = p % 24, hq = q % 24; const sp = hp < 6 ? 1 : 0, sq = hq < 6 ? 1 : 0; return sp - sq || r() - 0.5; }); return a; })();
-  for (let i = 0; i < 168; i++) { const d = Math.floor(i / 24), h = i % 24; const m = bar(cs * 0.78, cs * 0.78, '#3a3b48', 1, wg); m.position.set(wx + h * cs, wy - d * cs, wz); cells.push(m); }
-  const lit = order.slice(0, 100).map((i) => { const m = bar(cs * 0.78, cs * 0.78, C.sig, 2.2, wg); m.position.copy(cells[i].position); m.position.z += 0.001; return m; });
-  // 128 000 рынков: облако точек
-  const M0 = cc('markets').at(440, 125, 0), N = 6000, pos = new Float32Array(N * 3), r = rng(9);
-  for (let i = 0; i < N; i++) { const a = r() * TAU, rr = Math.pow(r(), 0.6) * 1.5, zz = (r() - 0.5) * 1.4; pos[i * 3] = Math.cos(a) * rr * 1.25; pos[i * 3 + 1] = Math.sin(a) * rr * 0.85; pos[i * 3 + 2] = zz; }
-  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: new THREE.Color('#9b93e8').multiplyScalar(1.1), size: 0.022, transparent: true, depthWrite: false, sizeAttenuation: true }));
-  pts.position.set(M0.x + 1.95, M0.y, 1.6); g.add(pts);
-  const one = Wd.disc(V(pts.position.x, pts.position.y, 2.4), 0.05, C.sig, { k: 3.4, parent: g });
-  // сутки: сектор сна 4–5 ч
-  const SL = cc('sleep').at(300, 150, 0), dc = T.canvas(512, 512), dg = dc.getContext('2d');
-  dg.strokeStyle = 'rgba(236,237,241,.22)'; dg.lineWidth = 10; dg.beginPath(); dg.arc(256, 256, 200, 0, TAU); dg.stroke();
-  for (let h = 0; h < 24; h++) { const a = (h / 24) * TAU - Math.PI / 2; dg.fillStyle = 'rgba(236,237,241,.35)'; dg.beginPath(); dg.arc(256 + Math.cos(a) * 236, 256 + Math.sin(a) * 236, h % 6 ? 3 : 6, 0, TAU); dg.fill(); }
-  const day = Wd.canvasMesh(dc, 1.5, { parent: g }); day.position.set(SL.x + 1.25, SL.y - 0.1, 1.2);
-  const sec = T.canvas(512, 512), sg = sec.getContext('2d');
-  sg.strokeStyle = C.sig; sg.lineWidth = 34; sg.lineCap = 'round'; sg.beginPath(); sg.arc(256, 256, 200, -Math.PI / 2, -Math.PI / 2 + (4.5 / 24) * TAU); sg.stroke();
-  const sct = Wd.canvasMesh(sec, 1.5, { parent: g, tint: 2.2 }); sct.position.copy(day.position); sct.position.z += 0.001;
   remember(g);
   UPD.push((t) => {
     alpha(g, win(t, t0 - 0.6, s.end + 1.0, 0.4, 0.8)); if (!g.visible) return;
@@ -543,71 +452,11 @@ function sceneLife() {
     alpha(bg, Math.max(kb, 0.0001)); alpha(eM, kb * (1 - 0.4 * ramp(t, tNo, 0.3)));
     const ks = ramp(t, tNo, 0.3, E.out); eS.scale.x = Math.max(0.001, ew * ks); eS.position.x = bc.x - ew / 2 + (ew * ks) / 2; alpha(eS, kb * (ks > 0.01 ? 1 : 0));
     const kw = ramp(t, tWk - 0.05, 0.4, E.out); alpha(wk, kb * kw); wk.scale.setScalar(1 + 0.08 * (1 - kw));
-    const kg = ramp(t, tSp - 0.4, 0.5) * (1 - ramp(t, tSl - 0.3, 0.5));
-    alpha(wg, Math.max(kg, 0.0001)); cells.forEach((c) => alpha(c, kg * 0.8));
-    const nl = 100 * ramp(t, tSp, tWe - tSp, (x) => x);
-    lit.forEach((m, i) => alpha(m, kg * clamp(nl - i)));
-    const km = ramp(t, tMk - 0.2, 0.6) * (1 - ramp(t, tSl, 0.6));
-    const sp = 0.15 + 0.85 * ramp(t, tMk, tMk1 - tMk + 0.3, E.out); pts.scale.setScalar(sp);
-    alpha(pts, km * ramp(t, tMk + 0.25, 0.8)); alpha(one, km * (1 - ramp(t, tMk + 0.5, 0.6)));
-    pts.rotation.z = (t - tMk) * 0.03;
-    const kd = ramp(t, tSl - 0.2, 0.5); alpha(day, kd); alpha(sct, kd * ramp(t, tSl + 0.3, 0.5));
   });
   HIDE.push([t0 - 0.4, tWk1 + 0.35]);
   key(t0 - 0.6, 1.2, { tg: [7.75, 0.55], off: [0, -1.0, 9.4], fz: 2.4, ap: 400, mb: 16, tint: 0.92, key: [9.1, 0.4, 0.34, 1.5], amb: 0.06, glow: 0.2 }, { drift: [0, 0, -0.08] });
-  key(tMo - 0.4, 2.4, { ...onCard('hours', 9.0, { dx: -0.9, ox: 0.5, ka: 0.34 }), fz: 0.05, ap: 320, mb: 13, tint: 0.04, amb: 0.1, glow: 0.4, bloom: [0.6, 0.5, 1.22] }, { arc: 5, drift: [0, 0, -0.05] });
-  key(tMk - 0.35, 1.4, { ...onCard('markets', 8.6, { dx: 1.9, dy: 0.35, ox: 0.5, ka: 0.26 }), fz: 0.6, amb: 0.05 }, { drift: [0, 0, -0.06] });
-  key(tSl - 0.35, 1.3, { ...onCard('sleep', 7.8, { dx: 0.8, ox: 0.3, ka: 0.28 }), fz: 0.4, amb: 0.08 }, { drift: [0, 0, -0.05] });
-  cue(t0 - 0.3, 'card', 0.6); cue(tNo, 'strike', 0.8); cue(tWk, 'hit', 0.9); cue(tMo - 0.4, 'whoosh', 0.8);
-  MUS.push({ name: 'clock', t0: tSp - 0.3, t1: tSl + 1.5 });
-  cue(tMk, 'scatter', 0.7); cue(tSl, 'pop', 0.5);
-}
-
-// ═════ 7 · ПРОИГРЫШИ ══════════════════════════════════════
-function sceneLosses() {
-  const id = 'losses', s = SC[id], g = grp();
-  const t0 = s.start, tOd = wt(id, 'одобрили'), tEsh = wt(id, 'еще'), tSt = wt(id, 'стал'), tRm = wt(id, 'помни'), tWn = wt(id, 'выиграл'), tLs = wt(id, 'проиграл', 1, true);
-  // «чей-то выигрыш = чей-то проигрыш»: точки перетекают
-  const A = V(14.1, -0.25, 2.2), Bq = V(17.9, -0.25, 2.2), n = 46, r = rng(41), P = [];
-  for (let i = 0; i < n; i++) { const a = r() * TAU, rr = Math.sqrt(r()) * 0.55; P.push({ off: V(Math.cos(a) * rr, Math.sin(a) * rr * 0.75, 0), m: Wd.disc(Bq, 0.04, '#8a8ba0', { k: 1, parent: g }), mv: Wd.disc(Bq, 0.045, C.sig, { k: 3, parent: g }), d: r() }); }
-  const base = []; for (let i = 0; i < 18; i++) { const a = r() * TAU, rr = Math.sqrt(r()) * 0.4; base.push(Wd.disc(A.clone().add(V(Math.cos(a) * rr, Math.sin(a) * rr * 0.75, 0)), 0.045, C.sig, { k: 3, parent: g })); }
-  const hA = Wd.halo(A, 1.6, C.sig, { a: 0.25, parent: g });
-  const ms = motes(g, V(16, -2), 10, 9);
-  remember(g); remember(stamps.l1); remember(stamps.l2);
-  UPD.push((t) => {
-    alpha(stamps.l1, t > tOd ? 1 : 0); stamps.l1.position.z = 0.03 * (1 - E.out(seg(t, tOd, tOd + 0.12)));
-    alpha(stamps.l2, t > tSt ? 1 : 0); stamps.l2.position.z = 0.03 * (1 - E.out(seg(t, tSt, tSt + 0.12)));
-    alpha(g, win(t, t0 - 0.5, s.end + 1.0, 0.5, 0.8)); if (!g.visible) return;
-    const kf = ramp(t, tRm - 0.2, 0.6);
-    base.forEach((m) => alpha(m, kf)); alpha(hA, kf * ramp(t, tLs - 0.4, 0.8));
-    P.forEach(({ off, m, mv, d }) => {
-      const u = ramp(t, lerp(tWn - 0.1, tLs - 0.7, d), 0.9, E.inOut);
-      const p = Bq.clone().add(off).lerp(A.clone().add(off.clone().multiplyScalar(0.8)), u); p.y += 0.6 * Math.sin(Math.PI * u);
-      m.position.copy(Bq.clone().add(off)); mv.position.copy(p);
-      alpha(m, kf * (u < 0.02 ? 1 : 0)); alpha(mv, kf * (u >= 0.02 ? 1 : 0));
-    });
-    drift(ms, t);
-  });
-  key(t0 - 0.8, 2.6, { ...onCard('loss1', 8.6, { ox: -0.6, ka: 0.3 }), fz: 0.05, ap: 320, mb: 13, tint: 0.04, amb: 0.08, glow: 0.4, bloom: [0.6, 0.5, 1.25] }, { arc: 5, drift: [0.02, 0, -0.05] });
-  key(tEsh - 0.25, 1.5, { ...onCard('loss2', 8.6, { ox: -0.4, ka: 0.3 }), amb: 0.08 }, { drift: [0.02, 0, -0.05] });
-  key(tRm - 0.3, 1.5, { tg: [16.0, -1.6], off: [-0.8, -2.1, 11.5], fz: 2.2, ap: 380, mb: 14, tint: 0.7, key: [16.0, -2.0, 0.5, 4.0], amb: 0.08, glow: 0.3, bloom: [0.6, 0.5, 1.2] }, { drift: [0, 0, -0.06] });
-  cue(t0 - 0.7, 'whoosh', 0.9); cue(t0 + 2.9, 'low', 1); cue(tOd, 'stamp', 1); cue(tEsh - 0.2, 'whoosh', 0.5); cue(tSt, 'stamp', 1); cue(tWn - 0.1, 'flow', 0.8);
-  MUS.push({ name: 'dark', t0: t0 - 0.5, t1: s.end + 0.5 });
-}
-
-// ═════ 8 · ЧЕТЫРЕ ПРАВИЛА ═════════════════════════════════
-function sceneRules() {
-  const id = 'rules', s = SC[id];
-  const t0 = s.start, ts = [wt(id, 'первое'), wt(id, 'второе'), wt(id, 'третье'), wt(id, 'четвертое')];
-  UPD.push((t) => { let n = 0; ts.forEach((x) => (n += ramp(t, x - 0.1, 0.9, (u) => u))); setCard('rules', { n: Math.round(n * 24) / 24 }); });
-  const R = cc('rules');
-  const fr = (py, d) => { const p = R.at(320, py, 0); return { tg: [p.x + 0.15, p.y - 0.536 * d * 0.1], off: [0.35, -1.9 * d / 10, d], key: [p.x, p.y, 0.3, 4.6] }; };
-  key(t0 - 0.85, 2.4, { ...fr(300, 9.0), fz: 0.05, ap: 300, mb: 12, tint: 0.03, amb: 0.08, glow: 0.4, bloom: [0.6, 0.5, 1.25] }, { arc: 4, drift: [0, 0, -0.05] });
-  key(ts[0] - 0.3, 1.2, { ...fr(250, 7.2), amb: 0.07 }, { drift: [0, -0.04, 0] });
-  key(ts[1] - 0.3, 1.0, { ...fr(330, 7.2) }, { drift: [0, -0.04, 0] });
-  key(ts[2] - 0.3, 1.0, { ...fr(430, 7.2) }, { drift: [0, -0.04, 0] });
-  key(ts[3] - 0.3, 1.2, { ...fr(500, 6.8), tg: [R.at(320, 500).x + 0.75, R.at(320, 500).y - 0.536 * 6.8 * 0.1 - 0.15], key: [R.at(320, 500).x, R.at(320, 500).y, 0.26, 5.0] }, { drift: [0, 0, -0.06] });
-  cue(t0 - 0.7, 'whoosh', 0.8); ts.forEach((x) => { cue(x - 0.1, 'pop', 0.55); cue(x + 0.35, 'marker', 0.6); });
+  cue(t0 - 0.3, 'card', 0.6); cue(tNo, 'strike', 0.8); cue(tWk, 'hit', 0.9);
+  SB.lifeStage(X);
 }
 
 // ═════ 9 · ФИНАЛ ══════════════════════════════════════════
@@ -620,33 +469,30 @@ function sceneFinale() {
   const geo = new THREE.SphereGeometry(0.06, 16, 12), r = rng(12), pulses = [];
   threads.forEach((th) => { const curve = th.geometry.parameters.path; for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(geo, mat); gA.add(m); pulses.push({ m, curve, ph: r(), sp: 0.12 + r() * 0.12, dir: r() < 0.5 ? 1 : -1 }); } });
   UPD.push((t) => {
-    setCard('doc', { k: Math.round(20 * ramp(t, tDoc, 0.9, E.out)) / 20 });
-    setCard('cal', { k: Math.round(20 * ramp(t, tDt, 0.8, E.out)) / 20 });
     const hk = SC.hook, kp = Math.max(win(t, wt('hook', 'через') + 0.4, wt('hook', 'почему') + 0.6, 0.8, 0.8), win(t, tCl - 0.2, TM.total + 1, 1.0, 0.5));
     gA.visible = kp > 0.01; mat.opacity = kp;
     if (gA.visible) pulses.forEach((p) => { let u = (p.ph + t * p.sp * p.dir) % 1; if (u < 0) u += 1; p.m.position.copy(p.curve.getPointAt(u)); });
   });
-  key(t0 - 0.85, 2.6, { ...onCard('polaroid', 7.4, { ox: 0.4, ka: 0.17, kI: 6.5 }), fz: 0.05, ap: 300, mb: 13, tint: 0.03, amb: 0.03, glow: 0.2, bloom: [0.6, 0.5, 1.25] }, { arc: 5, drift: [0, 0, -0.08] });
-  key(tAr - 0.2, 2.6, { tg: [-14.9, -0.7], off: [0.6, -2.2, 11.4], key: [-14.9, -0.3, 0.55, 4.6], amb: 0.18, glow: 0.7, tint: 0.03 }, { arc: 5, drift: [0, 0, -0.06] });
-  key(tDoc - 0.35, 1.2, { ...onCard('doc', 8.0, { ox: 0.4, ka: 0.36 }), amb: 0.16, glow: 0.7 }, { drift: [0, 0, -0.06] });
-  key(tOth - 0.25, 1.2, { ...onCard('cal', 7.6, { ox: 0.4, ka: 0.36 }), amb: 0.16, glow: 0.7 }, { drift: [0, 0, -0.06] });
-  key(tTr - 0.25, 1.2, { ...onCard('whatif', 7.4, { ox: 0.3, ka: 0.34 }), amb: 0.16, glow: 0.7 }, { drift: [0, 0, -0.06] });
+  SB.finaleStage(X);
   key(tCl - 0.4, 3.2, { tg: [-1.5, -0.9], off: [0, -3.2, 31], fz: 0.05, ap: 160, mb: 5, tint: 0.16, key: [0, 0, 0.8, 3.4], amb: 0.45, glow: 1.5, bloom: [0.55, 0.45, 1.05] }, { drift: [0.05, 0, 0.12] });
   key(tLk - 0.3, 2.5, { tg: [0, -0.9], off: [0, -3.2, 34], fz: 9, ap: 640, mb: 13, tint: 0.62, key: [0, 0, 0.8, 3.0], amb: 0.3, glow: 1.3, bloom: [0.5, 0.45, 1.0] }, { drift: [0, 0, 0.1] });
   END.t = tLk; END.t1 = TM.total;
-  cue(t0 - 0.7, 'whoosh', 0.9); cue(tAr - 0.2, 'whoosh', 0.8); cue(tDl, 'swell', 0.6); cue(tDoc, 'marker', 0.6); cue(tDt, 'marker', 0.6); cue(tTr, 'pin', 0.6);
-  cue(tCl - 0.4, 'whoosh', 0.7); cue(tLk + 0.05, 'logo', 1);
+  cue(tDl, 'swell', 0.6); cue(tCl - 0.4, 'whoosh', 0.7); cue(tLk + 0.05, 'logo', 1);
   MUS.push({ name: 'alone', t0: t0 - 0.6, t1: tDl }, { name: 'lift', t0: tDl, t1: TM.total });
 }
 const END = { t: 1e9, t1: 1e9 };
 export const MUS = [];
 
 // ── сборка ─────────────────────────────────────────────────
+// камера для экрана «Сигнала»: доска позади — в темноте и расфокусе
+const stageCam = (x, y, o = {}) => ({ tg: [x, y], off: [o.ox ?? 0.35, o.oy ?? -1.6, o.d ?? 10], fz: 2.6, ap: 560, mb: 18, tint: o.tint ?? 0.9, key: [x, y, 0.45, o.kI ?? 1.4], amb: 0.06, glow: 0.22, bloom: [0.6, 0.5, 1.15] });
+let X;
 export function init(timing, scale = 1) {
   TM = timing; SCALE = scale;
   TM.scenes.forEach((s) => (SC[s.id] = s));
-  build();
-  const HOOK = sceneHook(); sceneDomer(); sceneMarket(); scenePope(); sceneVance(HOOK); sceneLife(); sceneLosses(); sceneRules(); sceneFinale();
+  build(); SG.initStage();
+  X = { wt, ramp, win, alpha, remember, UPD, key, cue, SC, stageCam, setCard, stamps, MUS };
+  const HOOK = SA.sceneHook(X); SA.sceneDomer(X); sceneMarket(); scenePope(); sceneVance(HOOK); sceneLife(); SB.sceneLosses(X); SB.sceneRules(X); sceneFinale();
   prep(); buildCaptions();
   CUES.sort((a, b) => a.t - b.t);
   return { total: TM.total, cues: CUES, mus: MUS, scenes: TM.scenes.map((s) => ({ id: s.id, start: s.start, end: s.end })) };
@@ -654,11 +500,16 @@ export function init(timing, scale = 1) {
 
 // ручная камера: мягкий дрейф, без рывков
 const hand = (t, f, a) => a * (Math.sin(t * f) * 0.6 + Math.sin(t * f * 2.31 + 1.3) * 0.3 + Math.sin(t * f * 4.7 + 0.4) * 0.1);
-export function renderAt(t, out, glCanvas, frame) {
+function pose(t) {
   UPD.forEach((f) => f(t));
   const s = camAt(t);
   const tg = V(s.tg[0] + hand(t, 0.37, 0.018), s.tg[1] + hand(t + 7, 0.31, 0.014), 0);
   Wd.lookFrom(tg, s.off, s.fov, hand(t + 3, 0.23, 0.0025));
+  SG.placeStage([hand(t + 11, 0.19, 0.05), hand(t + 5, 0.16, 0.035)]);
+  return { s, tg };
+}
+export function renderAt(t, out, glCanvas, frame) {
+  const { s, tg } = pose(t);
   Wd.key.position.set(s.key[0] - 4.5, s.key[1] + 6.5, 12); Wd.key.target.position.set(s.key[0], s.key[1], 0); Wd.key.target.updateMatrixWorld();
   Wd.key.angle = s.key[2]; Wd.key.intensity = s.key[3];
   Wd.hemi.intensity = s.amb;
@@ -686,4 +537,38 @@ export function renderAt(t, out, glCanvas, frame) {
   const kz = clamp((t - (END.t1 - 0.7)) / 0.7);
   if (kz > 0) { out.fillStyle = `rgba(0,0,0,${kz})`; out.fillRect(0, 0, W, H); }
   grain(out, frame, 0.06);
+}
+
+// ── проверка: нити без трассы и графика «Сигнала» в зоне субтитров ─────────
+// Смотрим каждый видимый меш слоя B (кроме ореолов, сеток, дыма) и его нижний край в пикселях кадра.
+const SAFE_PX = 790;
+function effAlpha(o) {
+  const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+  return Math.max(0, ...ms.map((m) => (m.uniforms && m.uniforms.alpha ? m.uniforms.alpha.value : m.opacity ?? 1)));
+}
+export function audit(step = 0.2) {
+  const out = threadLog.map((x) => 'нить: ' + x), hits = {};
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  for (let t = 0; t < TM.total; t += step) {
+    if (t > END.t || HIDE.some(([a, b]) => t >= a && t < b) || !PHR.some((x) => t >= x.show0 && t < x.show1)) continue;
+    pose(t); Wd.camera.updateMatrixWorld(); Wd.B.updateMatrixWorld(true);
+    Wd.B.traverseVisible((o) => {
+      if (!(o.isMesh || o.isPoints) || effAlpha(o) < 0.12) return;
+      for (let p = o; p; p = p.parent) if (p.userData.noSafe || (p.material && p.material.blending === THREE.CustomBlending && p.material.blendDst === THREE.OneFactor)) return;
+      if (o.material && o.material.uniforms && o.material.uniforms.step) return;          // сетка
+      if (o.material && o.material.uniforms && o.material.uniforms.time) return;          // дым
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox; let bot = -1e9, top = 1e9, l = 1e9, r = -1e9, front = true;
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).project(Wd.camera);
+        if (v.z > 1) front = false;
+        const py = (1 - v.y) / 2 * 1080, px = (v.x + 1) / 2 * 1920; bot = Math.max(bot, py); top = Math.min(top, py); l = Math.min(l, px); r = Math.max(r, px);
+      }
+      if (!front || top > 1080 || r < 0 || l > 1920 || bot <= SAFE_PX) return;
+      let nm = (o.name || o.type) + ':' + o.geometry.type + (o.material && o.material.map ? ':map' : ''); for (let p = o.parent; p && p !== Wd.B; p = p.parent) if (p.name) { nm = p.name + '/' + nm; break; }
+      const k = nm; (hits[k] = hits[k] || []).push([+t.toFixed(2), Math.round(bot), Math.round(top)]);
+    });
+  }
+  for (const [k, arr] of Object.entries(hits)) out.push(`зона субтитров: ${k} · t ${arr[0][0]}–${arr[arr.length - 1][0]} · низ до ${Math.max(...arr.map((a) => a[1]))} px (верх ${Math.min(...arr.map((a) => a[2]))})`);
+  return out;
 }

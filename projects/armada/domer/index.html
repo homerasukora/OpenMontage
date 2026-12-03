@@ -30,6 +30,7 @@ if (q.get('film')) {
   const timing = await (await fetch('./timing.json')).json();
   window.INFO = Fm.init(timing, sc);
   window.renderAt = (t, frame) => Fm.renderAt(t, out, gl, frame);
+  window.AUDIT = (st) => Fm.audit(st);
 } else {
   const Sh = await import('./src/shots.js');
   await Sh.init();

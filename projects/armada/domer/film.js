@@ -1,6 +1,7 @@
 // Рендер полного ролика.
 //   node film.js info                       → audio/cues.json (звуковые события) + длительность
 //   node film.js check t1,t2,... [scale]    → out/check_<t>.jpg (проверочные кадры)
+//   node film.js audit [шаг]                → нити без трассы + графика в зоне субтитров
 //   node film.js frames <from> <to> <dir> [scale]  → <dir>/f00000.jpg … (пропускает готовые)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -18,7 +19,7 @@ async function open(scale) {
     route.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
   await page.goto(`http://armada.local/index.html?film=1&scale=${scale}`);
-  await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
+  await Promise.race([page.waitForFunction(() => window.READY === true, null, { timeout: 300000 }), new Promise((_, rej) => page.on('pageerror', (e) => rej(e)))]);
   return { browser, page };
 }
 const shot = async (page, t, frame, file, q = 0.92) => {
@@ -44,6 +45,13 @@ const shot = async (page, t, frame, file, q = 0.92) => {
       await shot(page, t, Math.round(t * 30), path.join(ROOT, 'out', `check_${t.toFixed(2)}.jpg`));
       console.log(`t=${t}: ${Date.now() - t0}ms`);
     }
+    await browser.close();
+  } else if (mode === 'audit') {
+    // проверка без рендера: нити без трассы и «Сигнал», залезающий в зону субтитров (шаг a секунд)
+    const { browser, page } = await open(0.5);
+    const r = await page.evaluate((st) => window.AUDIT(st), +(a || 0.2));
+    r.forEach((x) => console.log(x));
+    console.log(`audit: ${r.length} замечаний`);
     await browser.close();
   } else if (mode === 'frames') {
     const from = +a, to = +b, dir = c, scale = +(d || 1);

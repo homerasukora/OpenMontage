@@ -59,6 +59,24 @@ export function ring(cx, cy, rx, ry, seed = 1, turns = 1.12) {
   for (let i = 0; i <= 90; i++) { const a = ph + (i / 90) * Math.PI * 2 * turns; const j = 1 + 0.04 * Math.sin(i * 0.3 + seed) + (i / 90) * 0.07; pts.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]); }
   return pts;
 }
+// кольцо маркера, которое гарантированно охватывает прямоугольник текста (cx, cy — центр, hw/hh — полуразмеры);
+// fx — доля «запаса» по горизонтали (чем больше, тем площе овал). Если овал не помещается в лист — ошибка, а не обрезанная обводка.
+export function ringFit(cx, cy, hw, hh, seed = 1, { fx = 0.72, pad = 10, cw = 1e9, ch = 1e9 } = {}) {
+  const k = 1.08, rx = ((hw + pad) / Math.sqrt(fx)) * k, ry = ((hh + pad) / Math.sqrt(1 - fx)) * k;
+  const m = 1.12;   // ring() рисует с небольшим «раскручиванием» до +11%
+  if (cx - rx * m < 4 || cx + rx * m > cw - 4 || cy - ry * m < 4 || cy + ry * m > ch - 4) throw new Error(`ringFit: овал не помещается (${cx},${cy},${rx | 0}x${ry | 0})`);
+  return ring(cx, cy, rx, ry, seed);
+}
+// обводка текста: измеряет строку и строит кольцо вокруг (Jost-цифры/прописные: высота ≈ 0.74 кегля)
+export function ringText(g, s, x, base, o, seed, { align = 'left', fx = 0.72, cw, ch, top = 0.76 } = {}) {
+  const tw = measure(g, s, o), x0 = align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x;
+  const hh = (top * o.size) / 2, cy = base - hh + 0.02 * o.size;
+  return ringFit(x0 + tw / 2, cy, tw / 2, hh, seed, { fx, cw, ch });
+}
+export function underText(g, s, x, base, o, seed, { align = 'left', dy = 22 } = {}) {
+  const tw = measure(g, s, o), x0 = align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x;
+  return line(x0 - 6, base + dy, x0 + tw + 6, base + dy + 3, seed, 30);
+}
 export function line(x1, y1, x2, y2, seed = 1, n = 24) {
   const r = rng(seed), pts = [];
   for (let i = 0; i <= n; i++) { const u = i / n; pts.push([lerp(x1, x2, u) + (r() - 0.5) * 2, lerp(y1, y2, u) + Math.sin(u * 5 + seed) * 2.5]); }
