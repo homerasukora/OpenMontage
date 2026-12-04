@@ -166,7 +166,7 @@ export async function build({ out, gl, Wd }, P) {
   const metal = new THREE.MeshPhysicalMaterial({ color: '#4a4b50', metalness: 1, roughness: 0.3, envMap: Wd.env, envMapIntensity: 0.9, clearcoat: 0.4, clearcoatRoughness: 0.2 });
   const outer = new THREE.Mesh(new THREE.TorusGeometry(R, 0.075, 40, 200), metal);
   const bezel = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.02, R + 0.02, 0.1, 200, 1, true), metal); bezel.rotation.x = Math.PI / 2;
-  const orange = new THREE.MeshStandardMaterial({ color: '#ff4d00', roughness: 0.42, metalness: 0.1, emissive: '#ff4d00', emissiveIntensity: 0.18 });
+  const orange = new THREE.MeshStandardMaterial({ color: '#c23b00', roughness: 0.55, metalness: 0.0, emissive: '#ff4d00', emissiveIntensity: 0.3 });
   const rim = new THREE.Mesh(new THREE.TorusGeometry(RIN + 0.01, 0.026, 24, 200), orange); rim.position.z = 0.03;
   const rim2 = new THREE.Mesh(new THREE.TorusGeometry(R + 0.075, 0.012, 16, 200), orange); rim2.position.z = 0.02;
   // knurled grip ticks on the outer ring
@@ -201,7 +201,7 @@ export async function build({ out, gl, Wd }, P) {
   const r = rng(77), nodes = [];
   for (let i = 0; i < 26; i++) { const a = r() * TAU, d = Math.sqrt(r()) * mr * 1.15; nodes.push([mc[0] + Math.cos(a) * d * 1.05, mc[1] + Math.sin(a) * d]); }
   // anomalies: fixed, well inside the glass
-  const ANOM = [[mc[0] - mr * 0.42, mc[1] - mr * 0.3, 'C3 · 41.0271N'], [mc[0] + mr * 0.38, mc[1] - mr * 0.12, 'D3 · 13.2027E'], [mc[0] + mr * 0.02, mc[1] + mr * 0.46, 'D4 · 00.0001S']];
+  const ANOM = [[mc[0] - mr * 0.42, mc[1] - mr * 0.3, 'C3 · 41.02N'], [mc[0] + mr * 0.38, mc[1] - mr * 0.12, 'D3 · 13.20E'], [mc[0] + mr * 0.02, mc[1] + mr * 0.46, 'D4 · 00.01S']];
   ANOM.forEach(([x, y]) => nodes.push([x, y]));
   const edges = [];
   nodes.forEach((n, i) => {
@@ -234,7 +234,7 @@ export async function build({ out, gl, Wd }, P) {
       g.strokeStyle = emit ? '#ff4d00' : '#c23b00'; g.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(x + sx * s, y + sy * (s - b)); g.lineTo(x + sx * s, y + sy * s); g.lineTo(x + sx * (s - b), y + sy * s); g.stroke(); }
       g.lineWidth = 1; g.globalAlpha = 0.6; g.beginPath(); g.arc(x, y, 28, 0, TAU); g.stroke(); g.globalAlpha = 0.3; g.beginPath(); g.arc(x, y, 40, 0, TAU); g.stroke(); g.globalAlpha = 1;
-      text(g, lab, x > mc[0] ? x - 24 : x + 24, y - 22, { align: x > mc[0] ? 'right' : 'left', f: MONO, w: 500, size: P.af, ls: 1.5, color: emit ? '#d9cfc2' : 'rgba(230,223,210,.85)' });
+      text(g, lab, x, y - 34, { align: 'center', f: MONO, w: 500, size: P.af, ls: 1.5, color: emit ? '#d9cfc2' : 'rgba(230,223,210,.85)' });
     });
     // Vira, tiny, in the shadow of a block
     const vs = P.vs; g.globalAlpha = emit ? 0.75 : 1; g.drawImage(IMG.vira, vira[0] - vs / 2, vira[1] - vs / 2, vs, vs); g.globalAlpha = 1;

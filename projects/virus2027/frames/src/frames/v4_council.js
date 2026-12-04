@@ -94,7 +94,7 @@ export default async function ({ out, gl, Wd }) {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 15); floor.receiveShadow = true; A.add(floor);
 
   // table
-  const tmat = new THREE.MeshPhysicalMaterial({ color: '#0b0a09', roughness: 0.55, metalness: 0.05, clearcoat: 0.15, clearcoatRoughness: 0.5, envMapIntensity: 0 });
+  const tmat = new THREE.MeshPhysicalMaterial({ color: '#0b0a09', roughness: 0.72, metalness: 0.0, clearcoat: 0.0, clearcoatRoughness: 0.5, envMapIntensity: 0 });
   const table = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.07, 15), tmat); table.position.set(0, TOP - 0.035, 10.6); table.receiveShadow = table.castShadow = true; A.add(table);
   const apron = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 14.8), new THREE.MeshStandardMaterial({ color: '#050505', roughness: 0.6 })); apron.position.set(0, TOP - 0.16, 10.6); A.add(apron);
   // inlaid ring on the table (faint)
@@ -124,7 +124,7 @@ export default async function ({ out, gl, Wd }) {
   k.shadow.camera.near = 0.5; k.shadow.camera.far = 12; k.shadow.camera.updateProjectionMatrix();
   const ringC = VERT ? V(0, 4.2, 0.02) : V(0, 3.3, 0.02), RW = VERT ? 7 : 4.1;
   const glow = new THREE.PointLight('#ff4d00', 0.7, 6, 2); glow.position.set(0, ringC.y - 0.3, 0.9); A.add(glow);
-  const rim = new THREE.DirectionalLight('#ff8a4a', 1.1); rim.position.set(0, 3.5, -4); rim.target.position.set(0, 1, 14); A.add(rim, rim.target);
+  const rim = new THREE.DirectionalLight('#ff8a4a', 0.55); rim.position.set(0, 3.5, -4); rim.target.position.set(0, 1, 14); A.add(rim, rim.target);
   const fillL = new THREE.PointLight('#ff8a4a', 0.25, 6, 2); fillL.position.set(0, 1.4, 17); A.add(fillL);
 
   // lamp shade + cord
