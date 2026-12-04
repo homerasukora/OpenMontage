@@ -16,11 +16,14 @@ canvas { display: block; }
 </head>
 <body><canvas id="out" width="1920" height="1080"></canvas><canvas id="gl" width="1920" height="1080"></canvas>
 <script type="module">
-import { W, H, ready } from './src/brand.js';
+import * as Br from './src/brand.js';
 import * as Wd from './src/world.js';
-await ready();
 const q = new URLSearchParams(location.search), id = q.get('frame');
+Br.setFormat(q.get('fmt') === '916');
+const W = Br.W, H = Br.H;
+await Br.ready();
 const oc = document.getElementById('out'), gl = document.getElementById('gl');
+oc.width = gl.width = W; oc.height = gl.height = H;
 const out = oc.getContext('2d');
 Wd.init(gl, W, H);
 const mod = await import(`./src/frames/${id}.js`);

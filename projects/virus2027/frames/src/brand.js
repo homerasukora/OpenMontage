@@ -1,7 +1,9 @@
 // VIRUS2027 — brand kit for 16:9 (1920×1080) code-drawn frames.
 // Tokens come from virus-token.xyz (styles): near-black graphite, grain, one signal colour — orange.
 // Fonts from the site: Bebas Neue (display), Manrope (text); IBM Plex Mono (data / labels), Courier Prime (typewritten dossier).
-export const W = 1920, H = 1080;
+// 16:9 (YouTube) by default; 9:16 (TikTok / Reels / Shorts) after setFormat(true). W/H are live bindings.
+export let W = 1920, H = 1080, VERT = false;
+export function setFormat(vert) { VERT = !!vert; W = VERT ? 1080 : 1920; H = VERT ? 1920 : 1080; }
 export const C = {
   void: '#050506', black: '#08090c', deep: '#080a0f', bg: '#0f1013', panel: '#17181c', card: '#26272d',
   t1: '#f2f2f4', t2: '#a1a1aa', t3: '#6c6d75', dim: '#4a4b52',
@@ -73,48 +75,53 @@ export function grain(ctx, frame = 0, amt = 0.07) {
   ctx.restore();
 }
 
-// ── lockup: V-mark + VIRUS2027 (Bebas Neue), as in the site header / og-image ──
-export function lockup(ctx, cx, cy, s = 1, a = 1) {
+// ── logo: the official V-mark only (owner: no VIRUS2027 wordmark next to it) ──
+export function logoMark(ctx, cx, cy, size = 64, a = 1) {
   ctx.save(); ctx.globalAlpha *= a;
-  const m = 40 * s, size = 30 * s, ls = size * 0.08;
-  const tw = measure(ctx, 'VIRUS2027', { size, ls }) - ls;
-  const total = m + 12 * s + tw, x0 = cx - total / 2;
-  ctx.drawImage(IMG.vmark, x0, cy - m / 2, m, m);
-  text(ctx, 'VIRUS', x0 + m + 12 * s, cy + size * 0.36, { size, ls, color: C.t1 });
-  const wv = measure(ctx, 'VIRUS', { size, ls });
-  text(ctx, '2027', x0 + m + 12 * s + wv, cy + size * 0.36, { size, ls, color: C.sig });
+  ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = size * 0.4;
+  ctx.drawImage(IMG.vmark, cx - size / 2, cy - size / 2, size, size);
   ctx.restore();
 }
+export const lockup = (ctx, cx, cy, s = 1, a = 1) => logoMark(ctx, cx, cy, 64 * s, a);
 
-// ── bottom of a 16:9 frame: captions (one line), lockup below ──
-export const SUB_Y = 902;   // caption baseline
-export const LOGO_Y = 968;  // lockup centre (bottom ≈ 990 → 90 px safe margin)
-export const SAFE_PX = 760; // graphics stay above this while captions are on
+// ── bottom of the frame: captions + V-mark ──
+// 16:9: one caption line at y=902, mark at y=968; graphics stay above 760 px.
+// 9:16 (TikTok safe zones: top ~150 px status/tabs, right ~150 px buttons, bottom ~380 px description/UI):
+//   hero graphics in y 160…1180, captions (Bebas 128 px, 1–3 words, up to 2 lines) baseline y=1330, V-mark at y=1585.
+export const SUB_Y = 902, LOGO_Y = 968, SAFE_PX = 760;
+export const V_SUB_Y = 1330, V_LOGO_Y = 1585, V_SAFE_PX = 1180;
 export function band(ctx, a = 1) {
-  const g = ctx.createLinearGradient(0, 620, 0, H);
-  g.addColorStop(0, 'rgba(5,5,6,0)'); g.addColorStop(0.5, `rgba(5,5,6,${0.5 * a})`); g.addColorStop(1, `rgba(5,5,6,${0.8 * a})`);
-  ctx.fillStyle = g; ctx.fillRect(0, 620, W, H - 620);
+  const y0 = VERT ? 1060 : 620;
+  const g = ctx.createLinearGradient(0, y0, 0, H);
+  g.addColorStop(0, 'rgba(5,5,6,0)'); g.addColorStop(0.45, `rgba(5,5,6,${0.5 * a})`); g.addColorStop(1, `rgba(5,5,6,${0.82 * a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, y0, W, H - y0);
 }
 // str — phrase; active — index of the spoken word (signal colour); Bebas Neue, uppercase
 export function captions(ctx, str, active = -1, o = {}) {
-  const size = o.size || 66, yb = o.y || SUB_Y;
+  const size = o.size || (VERT ? 128 : 66), yb = o.y || (VERT ? V_SUB_Y : SUB_Y), maxW = o.maxW || (VERT ? 900 : 1600);
   const words = str.split(' ');
   ctx.save(); ctx.font = font(400, size, HEAD); ctx.letterSpacing = `${size * 0.03}px`;
   const sp = ctx.measureText(' ').width * 1.15;
-  const ws = words.map((w) => ctx.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
-  let x = W / 2 - tot / 2;
-  words.forEach((wd, i) => {
-    ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 3;
-    ctx.fillStyle = i === active ? C.sig : C.t1;
-    ctx.fillText(wd, x, yb); x += ws[i] + sp;
+  const ws = words.map((w) => ctx.measureText(w).width);
+  const lines = []; let cur = [], cw = 0;
+  words.forEach((wd, i) => { if (cur.length && cw + sp + ws[i] > maxW) { lines.push({ cur, cw }); cur = []; cw = 0; } cw += (cur.length ? sp : 0) + ws[i]; cur.push(i); });
+  lines.push({ cur, cw });
+  const lh = size * 1.02;
+  lines.forEach((ln, li) => {
+    let x = W / 2 - ln.cw / 2; const y = yb - (lines.length - 1 - li) * lh;
+    ln.cur.forEach((i) => {
+      ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = size * 0.36; ctx.shadowOffsetY = 3;
+      ctx.fillStyle = i === active ? C.sig : C.t1;
+      ctx.fillText(words[i], x, y); x += ws[i] + sp;
+    });
   });
   ctx.restore();
 }
-// the usual finish of a frame: GL image → band → captions → lockup → grain
+// the usual finish of a frame: GL image → band → captions → V-mark → grain
 export function finish(out, gl, { caption = null, active = -1, logo = true, grainAmt = 0.075, frame = 3, bandA = 1 } = {}) {
   out.drawImage(gl, 0, 0, W, H);
   if (caption) band(out, bandA);
   if (caption) captions(out, caption, active);
-  if (logo) lockup(out, W / 2, LOGO_Y, 1, 0.92);
+  if (logo) logoMark(out, W / 2, VERT ? V_LOGO_Y : LOGO_Y, VERT ? 104 : 64, 0.95);
   grain(out, frame, grainAmt);
 }
