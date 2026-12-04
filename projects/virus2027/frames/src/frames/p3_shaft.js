@@ -11,8 +11,15 @@ const P = (s) => new URLSearchParams(location.search).get(s);
 export default async function ({ out, gl, Wd }) {
   buildShaft(Wd);
   const A = Wd.A;
+  // darker, deeper: graphite metal, orange only from the strips and the core
+  A.fog.color.set(P('fogc') ?? '#0e0503'); A.fog.density = +(P('fog') ?? 0.015);
+  Wd.hemi.intensity = +(P('hemi') ?? 0.14);
+  A.traverse((o) => { if (o.isPointLight) o.intensity *= +(P('lk') ?? 0.35); });
+  // the core: an unfogged ember disc at the bottom so the rings converge on a glowing point
+  const core = new THREE.Mesh(new THREE.CircleGeometry(R - 0.2, 64), new THREE.MeshBasicMaterial({ color: P('cc') ?? '#6e1e00', fog: false }));
+  core.rotation.x = -Math.PI / 2; core.position.y = -DEPTH + 0.5; A.add(core);
   // brighter core far below for the phone: the rings should visibly converge on it
-  Wd.halo(V(0, -DEPTH * 0.6, 0), 20, '#ff4d00', { a: +(P('core') ?? 0.32), parent: A });
+  Wd.halo(V(0, -DEPTH * 0.6, 0), 34, '#ff4d00', { a: +(P('core') ?? 0.5), parent: A });
   Wd.halo(V(0, -DEPTH * 0.7, 0), 7, '#ff6a26', { a: 0.35, parent: A });
 
   // ── camera: straight down, tilted so the vanishing point sits at y≈660 (centre of the hero zone) ──
@@ -31,12 +38,13 @@ export default async function ({ out, gl, Wd }) {
   const VP = proj(V(0, -DEPTH, 0));
   const dbg = ['VP ' + VP.map(Math.round)];
   // floor tags: alternate left/right walls so they stair down toward the core
-  const FL = [['B1', 'SIGNAL', 1, Math.PI + 0.25], ['B2', 'VIRA', 2, 0.15], ['B3', 'CORE', 4, Math.PI + 0.2], ['B4', '2027', 7, 0.1]];
+  const DA = Math.PI + +(P('la') ?? 0.75);  // one wall line running up-left from the core: tags stair down toward it
+  const FL = [['B1', 'SIGNAL', 1, DA], ['B2', 'VIRA', 2, DA], ['B3', 'CORE', 4, DA], ['B4', '2027', 8, DA]];
   FL.forEach(([b, name, k, ang], j) => {
     const y = -k * LV + 1.4;
     const wp = V((R - 0.1) * Math.cos(ang), y, (R - 0.1) * Math.sin(ang));
     let [sx, sy] = proj(wp);
-    const left = Math.cos(ang) < 0;
+    const left = true;
     const sc = clamp(1.15 - j * 0.12, 0.7, 1.2), last = j === 3;
     const bs = 66 * sc, ms = 30 * sc, L = 54 * sc;
     const tw = measure(h, b, { size: bs, ls: 2 }) + 14 + measure(h, '· ' + name, { f: MONO, w: 500, size: ms, ls: 3 });
@@ -53,7 +61,7 @@ export default async function ({ out, gl, Wd }) {
   });
 
   // depth gauge: vertical, right edge of the safe zone; big readout at the top
-  const gx = 905, gy0 = 360, gy1 = 1120, MAXD = 2400;
+  const gx = 905, gy0 = 370, gy1 = 1060, MAXD = 2400;
   const ym = (d) => gy0 + (gy1 - gy0) * (d / MAXD);
   h.fillStyle = 'rgba(242,242,244,.45)'; h.fillRect(gx, gy0, 2, gy1 - gy0);
   for (let d = 0; d <= MAXD; d += 50) {

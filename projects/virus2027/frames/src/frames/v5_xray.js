@@ -3,7 +3,7 @@
 // three anomalies with coordinates, and a tiny Vira hiding in one district. Outside the lens the map is just paper.
 import { THREE } from '../world.js';
 import * as T from '../tex.js';
-import { C, MONO, TYPE, IMG, rng, text, finish } from '../brand.js';
+import { C, MONO, TYPE, IMG, rng, text, finish, W, H } from '../brand.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
@@ -139,7 +139,10 @@ function drawPaperExtras(g) {
 const PAPER_PAL = { bg: null, bg2: 'rgba(200,190,170,.25)', block: 'rgba(29,27,25,.075)', blockD: 'rgba(29,27,25,.16)', edge: 'rgba(29,27,25,.42)', hatch: 'rgba(29,27,25,.28)', water: 'rgba(110,104,92,.16)', ink: T.INK, ink2: T.INK2, road: '#ebe4d8', grid: 'rgba(29,27,25,.35)', label: T.INK, labelHalo: 'rgba(230,223,210,.95)' };
 const XR_PAL = { bg: '#12110f', bg2: 'rgba(230,223,210,.04)', block: 'rgba(230,223,210,.035)', blockD: 'rgba(230,223,210,.07)', edge: 'rgba(230,223,210,.17)', hatch: 'rgba(230,223,210,.1)', water: 'rgba(0,0,0,.45)', ink: 'rgba(230,223,210,.38)', ink2: 'rgba(230,223,210,.22)', road: '#17150f', grid: 'rgba(230,223,210,.16)', label: 'rgba(230,223,210,.42)', labelHalo: 'rgba(0,0,0,0)' };
 
-export default async function ({ out, gl, Wd }) {
+export const CFG16 = { target: [0.35, 0.55], off: [1.0, -4.6, 9.2], fov: 33, L: [0.95, 0.95, 1.05], R: 1.2, ca: -0.62, d1: [90, -70], len: 300, fs: 18, vs: 56, af: 12,
+  caption: 'LOOK CLOSER. IT WAS ALWAYS THERE', active: 1 };
+export default (ctx) => build(ctx, CFG16);
+export async function build({ out, gl, Wd }, P) {
   const dbg = [];
   // ── the map card ──
   const cv = T.card(MW, MH, null, { seed: 12 });
@@ -152,18 +155,18 @@ export default async function ({ out, gl, Wd }) {
   card.grp.position.z = 0.2;
 
   // ── camera: gentle oblique, from below-right ──
-  const target = V(0.35, 0.55, 0);
-  Wd.lookFrom(target, [1.0, -4.6, 9.2], 33, 0.0);
+  const target = V(P.target[0], P.target[1], 0);
+  Wd.lookFrom(target, P.off, P.fov, 0.0);
   Wd.camera.updateMatrixWorld();
-  const toScreen = (v) => { const q = v.clone().project(Wd.camera); return [(q.x + 1) * 960, (1 - q.y) * 540]; };
+  const toScreen = (v) => { const q = v.clone().project(Wd.camera); return [(q.x + 1) * W / 2, (1 - q.y) * H / 2]; };
 
   // ── lens (hovers parallel to the sheet) ──
-  const L = V(0.95, 0.95, 1.05), R = 1.2, RIN = R - 0.085;
+  const L = V(...P.L), R = P.R, RIN = R - 0.085;
   const lens = new THREE.Group(); lens.position.copy(L); Wd.A.add(lens);
   const metal = new THREE.MeshPhysicalMaterial({ color: '#4a4b50', metalness: 1, roughness: 0.3, envMap: Wd.env, envMapIntensity: 0.9, clearcoat: 0.4, clearcoatRoughness: 0.2 });
   const outer = new THREE.Mesh(new THREE.TorusGeometry(R, 0.075, 40, 200), metal);
   const bezel = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.02, R + 0.02, 0.1, 200, 1, true), metal); bezel.rotation.x = Math.PI / 2;
-  const orange = new THREE.MeshStandardMaterial({ color: '#ff4d00', roughness: 0.42, metalness: 0.1, emissive: '#ff4d00', emissiveIntensity: 0.35 });
+  const orange = new THREE.MeshStandardMaterial({ color: '#ff4d00', roughness: 0.42, metalness: 0.1, emissive: '#ff4d00', emissiveIntensity: 0.18 });
   const rim = new THREE.Mesh(new THREE.TorusGeometry(RIN + 0.01, 0.026, 24, 200), orange); rim.position.z = 0.03;
   const rim2 = new THREE.Mesh(new THREE.TorusGeometry(R + 0.075, 0.012, 16, 200), orange); rim2.position.z = 0.02;
   // knurled grip ticks on the outer ring
@@ -231,10 +234,10 @@ export default async function ({ out, gl, Wd }) {
       g.strokeStyle = emit ? '#ff4d00' : '#c23b00'; g.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(x + sx * s, y + sy * (s - b)); g.lineTo(x + sx * s, y + sy * s); g.lineTo(x + sx * (s - b), y + sy * s); g.stroke(); }
       g.lineWidth = 1; g.globalAlpha = 0.6; g.beginPath(); g.arc(x, y, 28, 0, TAU); g.stroke(); g.globalAlpha = 0.3; g.beginPath(); g.arc(x, y, 40, 0, TAU); g.stroke(); g.globalAlpha = 1;
-      text(g, lab, x + 24, y - 22, { f: MONO, w: 500, size: 12, ls: 1.5, color: emit ? '#d9cfc2' : 'rgba(230,223,210,.85)' });
+      text(g, lab, x > mc[0] ? x - 24 : x + 24, y - 22, { align: x > mc[0] ? 'right' : 'left', f: MONO, w: 500, size: P.af, ls: 1.5, color: emit ? '#d9cfc2' : 'rgba(230,223,210,.85)' });
     });
     // Vira, tiny, in the shadow of a block
-    const vs = 56; g.globalAlpha = emit ? 0.75 : 1; g.drawImage(IMG.vira, vira[0] - vs / 2, vira[1] - vs / 2, vs, vs); g.globalAlpha = 1;
+    const vs = P.vs; g.globalAlpha = emit ? 0.75 : 1; g.drawImage(IMG.vira, vira[0] - vs / 2, vira[1] - vs / 2, vs, vs); g.globalAlpha = 1;
     g.restore();
   };
   // compose the sheet: paper map everywhere, x-ray layer inside the glass only
@@ -251,7 +254,7 @@ export default async function ({ out, gl, Wd }) {
   const em = T.canvas(MW * T.S, MH * T.S), eg2 = em.getContext('2d');
   eg2.fillStyle = '#000'; eg2.fillRect(0, 0, em.width, em.height); eg2.setTransform(T.S, 0, 0, T.S, 0, 0);
   eg2.save(); clip(eg2); drawNet(eg2, true); eg2.restore();
-  const mat = card.mesh.material; mat.emissiveMap = Wd.canvasTex(em); mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0.85; mat.needsUpdate = true;
+  const mat = card.mesh.material; mat.emissiveMap = Wd.canvasTex(em); mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0.72; mat.needsUpdate = true;
 
   // ── board + light ──
   const board = Wd.A.children.find((m) => m.isMesh && m.geometry.parameters && m.geometry.parameters.width === 72);
@@ -260,8 +263,8 @@ export default async function ({ out, gl, Wd }) {
   const HC = V(L.x - 0.1, L.y - 0.1, 0);
   const KP = V(HC.x - 2.6, HC.y + 4.4, 10);
   Wd.key.color.set('#ffeedd'); Wd.key.position.copy(KP); Wd.key.target.position.copy(HC); Wd.key.target.updateMatrixWorld();
-  Wd.key.angle = 0.36; Wd.key.penumbra = 0.6; Wd.key.intensity = 3.0; Wd.key.shadow.radius = 6;
-  const spill = new THREE.SpotLight('#b4bccb', 0.3, 0, 0.75, 1.0, 0);
+  Wd.key.angle = P.ka ?? 0.36; Wd.key.penumbra = 0.6; Wd.key.intensity = 3.0; Wd.key.shadow.radius = 6;
+  const spill = new THREE.SpotLight('#b4bccb', P.sp ?? 0.3, 0, 0.75, 1.0, 0);
   spill.position.set(0, 1, 15); spill.target.position.set(0, 0, 0); Wd.A.add(spill, spill.target);
   // warm rim light grazing the lens metal from behind-right
   const rimL = new THREE.PointLight('#ffb07a', 6, 6, 2); rimL.position.copy(L).add(V(1.6, 1.4, 1.2)); Wd.A.add(rimL);
@@ -272,14 +275,14 @@ export default async function ({ out, gl, Wd }) {
   Wd.render({ focus: Wd.depthOf(V(L.x, L.y, 0.4)), aperture: 520, maxBlur: 14, tint: 0, vig: 0.62, ca: 0.8, exposure: 1.0, bloom: [0.5, 0.5, 0.92] });
 
   // ── 2D: glass highlights + callout (exact colours, crisp type) ──
-  const hud = T.canvas(1920, 1080), h = hud.getContext('2d');
+  const hud = T.canvas(W, H), h = hud.getContext('2d');
   h.save(); h.beginPath(); scrRing.forEach(([x, y], i) => (i ? h.lineTo(x, y) : h.moveTo(x, y))); h.closePath(); h.clip();
   const sc = scrRing.reduce((a, p) => [a[0] + p[0] / scrRing.length, a[1] + p[1] / scrRing.length], [0, 0]);
   const srx = (Math.max(...scrRing.map((p) => p[0])) - Math.min(...scrRing.map((p) => p[0]))) / 2;
   const sry = (Math.max(...scrRing.map((p) => p[1])) - Math.min(...scrRing.map((p) => p[1]))) / 2;
   const sh = h.createLinearGradient(sc[0] - srx, sc[1] - sry, sc[0] + srx * 0.4, sc[1] + sry * 0.4);
   sh.addColorStop(0, 'rgba(255,248,240,.13)'); sh.addColorStop(0.45, 'rgba(255,248,240,.03)'); sh.addColorStop(0.46, 'rgba(255,248,240,0)'); sh.addColorStop(1, 'rgba(255,248,240,0)');
-  h.fillStyle = sh; h.fillRect(0, 0, 1920, 1080);
+  h.fillStyle = sh; h.fillRect(0, 0, W, H);
   // specular arcs on the glass
   h.lineCap = 'round';
   h.strokeStyle = 'rgba(255,250,244,.5)'; h.lineWidth = 3.2; h.shadowColor = 'rgba(255,250,244,.8)'; h.shadowBlur = 10;
@@ -294,21 +297,21 @@ export default async function ({ out, gl, Wd }) {
   for (let i = 0; i < 72; i++) { const a = (i / 72) * TAU, k1 = 0.955, k2 = i % 6 ? 0.935 : 0.9; h.beginPath(); h.moveTo(sc[0] + Math.cos(a) * srx * k1, sc[1] + Math.sin(a) * sry * k1); h.lineTo(sc[0] + Math.cos(a) * srx * k2, sc[1] + Math.sin(a) * sry * k2); h.stroke(); }
   h.restore();
   // callout: leader line from the outer rim (upper right) to the labels
-  const ca = -0.62, rx2 = (Math.max(...scrOuter.map((p) => p[0])) - Math.min(...scrOuter.map((p) => p[0]))) / 2, ry2 = (Math.max(...scrOuter.map((p) => p[1])) - Math.min(...scrOuter.map((p) => p[1]))) / 2;
+  const ca = P.ca, rx2 = (Math.max(...scrOuter.map((p) => p[0])) - Math.min(...scrOuter.map((p) => p[0]))) / 2, ry2 = (Math.max(...scrOuter.map((p) => p[1])) - Math.min(...scrOuter.map((p) => p[1]))) / 2;
   const so = scrOuter.reduce((a, p) => [a[0] + p[0] / scrOuter.length, a[1] + p[1] / scrOuter.length], [0, 0]);
   const p0 = [so[0] + Math.cos(ca) * (rx2 + 14), so[1] + Math.sin(ca) * (ry2 + 14)];
-  const p1 = [p0[0] + 90, p0[1] - 70], p2 = [p1[0] + 300, p1[1]];
+  const p1 = [p0[0] + P.d1[0], p0[1] + P.d1[1]], p2 = [p1[0] + P.len, p1[1]], fk = P.fs / 18;
   h.strokeStyle = 'rgba(242,242,244,.7)'; h.lineWidth = 1.5;
   h.beginPath(); h.moveTo(p0[0], p0[1]); h.lineTo(p1[0], p1[1]); h.lineTo(p2[0], p2[1]); h.stroke();
   h.fillStyle = C.sig; h.beginPath(); h.arc(p0[0], p0[1], 4, 0, TAU); h.fill();
   h.fillStyle = C.t1; h.beginPath(); h.arc(p2[0], p2[1], 3, 0, TAU); h.fill();
-  text(h, 'X-RAY · LAYER 02', p1[0] + 6, p1[1] - 16, { f: MONO, w: 500, size: 18, ls: 4, color: C.t1, shadow: 'rgba(5,5,6,.9)', blur: 10 });
-  h.fillStyle = C.sig; h.beginPath(); h.arc(p1[0] + 12, p1[1] + 29, 4.5, 0, TAU); h.fill();
-  text(h, '3 ANOMALIES', p1[0] + 26, p1[1] + 35, { f: MONO, w: 500, size: 18, ls: 4, color: C.sig, shadow: 'rgba(5,5,6,.9)', blur: 10 });
+  text(h, 'X-RAY · LAYER 02', p1[0] + 6, p1[1] - 16 * fk, { f: MONO, w: 500, size: P.fs, ls: 4, color: C.t1, shadow: 'rgba(5,5,6,1)', blur: 14 });
+  h.fillStyle = C.sig; h.beginPath(); h.arc(p1[0] + 12 * fk, p1[1] + 29 * fk, 4.5 * fk, 0, TAU); h.fill();
+  text(h, '3 ANOMALIES', p1[0] + 26 * fk, p1[1] + 35 * fk, { f: MONO, w: 500, size: P.fs, ls: 4, color: C.sig, shadow: 'rgba(5,5,6,1)', blur: 14 });
   dbg.push(`callout ${p0.map(Math.round)} → ${p2.map(Math.round)}`);
   console.warn('[v5_xray] ' + dbg.join(' | '));
 
-  const comp = T.canvas(1920, 1080), cg = comp.getContext('2d');
-  cg.drawImage(gl, 0, 0, 1920, 1080); cg.drawImage(hud, 0, 0);
-  finish(out, comp, { caption: 'LOOK CLOSER. IT WAS ALWAYS THERE', active: 1 });
+  const comp = T.canvas(W, H), cg = comp.getContext('2d');
+  cg.drawImage(gl, 0, 0, W, H); cg.drawImage(hud, 0, 0);
+  finish(out, comp, { caption: P.caption, active: P.active });
 }

@@ -116,13 +116,13 @@ export function buildShaft(Wd) {
   const r = rng(17);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU + 0.2;
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.42, DEPTH + 2, 0.5), strutMat);
-    s.position.set((R - 0.28) * Math.cos(a), -DEPTH / 2 + 1, (R - 0.28) * Math.sin(a)); s.rotation.y = -a; A.add(s);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.42, DEPTH, 0.5), strutMat);
+    s.position.set((R - 0.28) * Math.cos(a), -DEPTH / 2 - 0.4, (R - 0.28) * Math.sin(a)); s.rotation.y = -a; A.add(s);
   }
   for (let i = 0; i < 6; i++) {
     const a = r() * TAU, pr = 0.1 + r() * 0.12;
-    const pp = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr, DEPTH + 2, 12), metal);
-    pp.position.set((R - LI - 0.25 - pr) * Math.cos(a), -DEPTH / 2 + 1, (R - LI - 0.25 - pr) * Math.sin(a)); A.add(pp);
+    const pp = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr, DEPTH, 12), metal);
+    pp.position.set((R - LI - 0.25 - pr) * Math.cos(a), -DEPTH / 2 - 0.4, (R - LI - 0.25 - pr) * Math.sin(a)); A.add(pp);
     // clamps on each level
     for (let k = 1; k < NL; k++) { const cl = new THREE.Mesh(new THREE.TorusGeometry(pr + 0.03, 0.03, 6, 16), metal); cl.rotation.x = Math.PI / 2; cl.position.set(pp.position.x, -k * LV + 2.5, pp.position.z); A.add(cl); }
   }

@@ -43,7 +43,7 @@ function figure(A, mats, { x, z, face, seed }) {
   const shirt = new THREE.Mesh(new THREE.ShapeGeometry(sh), mats.shirt); shirt.position.set(0, TOP + 0.36, 0.068); G.add(shirt);
   const tie = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.2), mats.bar); tie.position.set(0, TOP + 0.47, 0.071); G.add(tie);
   // eye bar
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.05, 0.03), mats.bar); bar.position.set(0, TOP + 0.81, 0.07); G.add(bar);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.045, 0.05), mats.bar); bar.position.set(0, TOP + 0.81, 0.09); G.add(bar);
   // forearms on the table
   [-1, 1].forEach((s) => { const a = add(new THREE.CapsuleGeometry(0.06, 0.36, 6, 12), mats.suit, V(s * 0.17, TOP + 0.07, 0.2), [Math.PI / 2 - 0.15, 0, -s * 0.35]); a.scale.set(1, 1, 0.8);
     add(new THREE.SphereGeometry(0.045, 12, 10), mats.skin, V(s * 0.08, TOP + 0.04, 0.4)); });
@@ -94,7 +94,7 @@ export default async function ({ out, gl, Wd }) {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 15); floor.receiveShadow = true; A.add(floor);
 
   // table
-  const tmat = new THREE.MeshPhysicalMaterial({ color: '#0b0a09', roughness: 0.22, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.2, envMap: Wd.env, envMapIntensity: 0.25 });
+  const tmat = new THREE.MeshPhysicalMaterial({ color: '#0b0a09', roughness: 0.55, metalness: 0.05, clearcoat: 0.15, clearcoatRoughness: 0.5, envMapIntensity: 0 });
   const table = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.07, 15), tmat); table.position.set(0, TOP - 0.035, 10.6); table.receiveShadow = table.castShadow = true; A.add(table);
   const apron = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 14.8), new THREE.MeshStandardMaterial({ color: '#050505', roughness: 0.6 })); apron.position.set(0, TOP - 0.16, 10.6); A.add(apron);
   // inlaid ring on the table (faint)
@@ -104,8 +104,8 @@ export default async function ({ out, gl, Wd }) {
   // members
   const mats = {
     suit: new THREE.MeshStandardMaterial({ color: '#131315', roughness: 0.62 }),
-    skin: new THREE.MeshStandardMaterial({ color: '#4a443e', roughness: 0.75 }),
-    chair: new THREE.MeshStandardMaterial({ color: '#0d0b0a', roughness: 0.45, envMap: Wd.env, envMapIntensity: 0.2 }),
+    skin: new THREE.MeshStandardMaterial({ color: '#7a7068', roughness: 0.7 }),
+    chair: new THREE.MeshStandardMaterial({ color: '#0d0b0a', roughness: 0.55 }),
     shirt: new THREE.MeshStandardMaterial({ color: '#8f8a83', roughness: 0.8 }),
     bar: new THREE.MeshBasicMaterial({ color: '#000000' }),
   };
@@ -119,16 +119,16 @@ export default async function ({ out, gl, Wd }) {
   // light: one overhead lamp
   const LZ = VERT ? 11 : 8.2, LY = VERT ? 5.5 : 4.15;
   Wd.hemi.intensity = 0.09; Wd.hemi.color.set('#b08a6a');
-  const k = Wd.key; k.color.set('#ffb27a'); k.intensity = 1.5; k.angle = 0.62; k.penumbra = 0.75; k.decay = 0;
+  const k = Wd.key; k.color.set('#ffb27a'); k.intensity = 0.7; k.angle = 0.62; k.penumbra = 0.75; k.decay = 0;
   k.position.set(0, LY - 0.1, LZ); k.target.position.set(0, 0, LZ + 0.3); k.target.updateMatrixWorld();
   k.shadow.camera.near = 0.5; k.shadow.camera.far = 12; k.shadow.camera.updateProjectionMatrix();
   const ringC = VERT ? V(0, 4.2, 0.02) : V(0, 3.3, 0.02), RW = VERT ? 7 : 4.1;
-  const glow = new THREE.PointLight('#ff4d00', 1.4, 6, 2); glow.position.set(0, ringC.y - 0.3, 0.9); A.add(glow);
-  const rim = new THREE.DirectionalLight('#ff6a26', 1.3); rim.position.set(0, 3.5, -4); rim.target.position.set(0, 1, 14); A.add(rim, rim.target);
-  const fillL = new THREE.PointLight('#ff8a4a', 0.6, 6, 2); fillL.position.set(0, 1.4, 17); A.add(fillL);
+  const glow = new THREE.PointLight('#ff4d00', 0.7, 6, 2); glow.position.set(0, ringC.y - 0.3, 0.9); A.add(glow);
+  const rim = new THREE.DirectionalLight('#ff8a4a', 1.1); rim.position.set(0, 3.5, -4); rim.target.position.set(0, 1, 14); A.add(rim, rim.target);
+  const fillL = new THREE.PointLight('#ff8a4a', 0.25, 6, 2); fillL.position.set(0, 1.4, 17); A.add(fillL);
 
   // lamp shade + cord
-  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.5, 0.36, 40, 1, true), new THREE.MeshStandardMaterial({ color: '#0e0d0c', roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide, envMap: Wd.env, envMapIntensity: 0.5 }));
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.5, 0.36, 40, 1, true), new THREE.MeshStandardMaterial({ color: '#0e0d0c', roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }));
   shade.position.set(0, LY, LZ); A.add(shade);
   const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.47, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc89a').multiplyScalar(0.8) }));
   bulb.rotation.x = Math.PI / 2; bulb.position.set(0, LY - 0.17, LZ); A.add(bulb);
@@ -139,7 +139,7 @@ export default async function ({ out, gl, Wd }) {
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 1.85, coneH, 64, 16, true), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position,1.); vV = normalize(-mv.xyz); vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = pow(abs(dot(vN, vV)), 2.2); float a = 0.012 * f * (0.35 + 0.65 * vY) * smoothstep(0.0, 0.12, vY); gl_FragColor = vec4(vec3(1.0, 0.62, 0.36) * a, 1.0); }',
+    fragmentShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = pow(abs(dot(vN, vV)), 2.2); float a = 0.0038 * f * (0.35 + 0.65 * vY) * smoothstep(0.0, 0.12, vY); gl_FragColor = vec4(vec3(1.0, 0.62, 0.36) * a, 1.0); }',
   }));
   cone.position.set(0, TOP + coneH / 2, LZ); A.add(cone);
 
@@ -162,9 +162,19 @@ export default async function ({ out, gl, Wd }) {
   const ring = Wd.canvasMesh(ringCanvas(), RW, { parent: A, order: 2 }); ring.position.copy(ringC);
   ring.material.depthTest = true;
 
+  // soft reflection of the ring on the table (additive streak, fading toward the viewer)
+  { const cv = T.canvas(256, 1024), g = cv.getContext('2d');
+    const gy = g.createLinearGradient(0, 0, 0, 1024); gy.addColorStop(0, 'rgba(255,77,0,.55)'); gy.addColorStop(0.35, 'rgba(255,77,0,.22)'); gy.addColorStop(1, 'rgba(255,77,0,0)');
+    g.fillStyle = gy; g.fillRect(0, 0, 256, 1024);
+    g.globalCompositeOperation = 'destination-in'; const gx = g.createLinearGradient(0, 0, 256, 0);
+    gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.2, 'rgba(0,0,0,.8)'); gx.addColorStop(0.35, 'rgba(0,0,0,.25)'); gx.addColorStop(0.65, 'rgba(0,0,0,.25)'); gx.addColorStop(0.8, 'rgba(0,0,0,.8)'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gx; g.fillRect(0, 0, 256, 1024);
+    const rf = Wd.canvasMesh(cv, 2.0, { parent: A, order: 3, alpha: 0.32 }); rf.material.blendDst = THREE.OneFactor; rf.material.depthTest = true;
+    rf.rotation.x = -Math.PI / 2; rf.position.set(0, TOP + 0.004, 3.1 + 4.0); }
+
   // ── render the room ──
   const hp = toScreen(V(0, TOP + 0.8, 2.55));
-  Wd.render({ focus: 19, aperture: 120, maxBlur: 18, tint: 0, vig: 0.62, ca: 0.7, exposure: 1.0, bloom: [0.35, 0.55, 0.85] });
+  Wd.render({ focus: 19, aperture: 120, maxBlur: 18, tint: 0, vig: 0.62, ca: 0.7, exposure: 1.0, bloom: [0.22, 0.5, 1.1] });
 
   // ── signal layer: consensus gauge (2D, exact brand colour) ──
   const hud = T.canvas(W, H), h = hud.getContext('2d');
