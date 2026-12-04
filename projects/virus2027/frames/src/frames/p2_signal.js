@@ -159,7 +159,7 @@ export default async function ({ out, gl, Wd }) {
   const fill = new THREE.SpotLight('#ffa060', 0.6, 0, 0.45, 1, 0); fill.position.set(-2.5, -3.5, 9); fill.target.position.set(-2.4, -4, 0); Wd.A.add(fill, fill.target);
 
   // ── signal geometry: the axis rises from the viewer (2024, bottom) to 2027 (top, far) ──
-  const S27 = [560, 420], D27 = 15, S24 = [330, 960], D24 = 10.4;
+  const S27 = [560, 470], D27 = 15, S24 = [250, 870], D24 = 10.4;
   const P27 = fromScreen(S27[0], S27[1], D27), P24 = fromScreen(S24[0], S24[1], D24);
   const ax = P27.clone().sub(P24), Dy = ax.length() / 3; ax.normalize();
   const ref = V(1, 0, 0), ay = ref.clone().addScaledVector(ax, -ax.dot(ref)).normalize(), az = new THREE.Vector3().crossVectors(ax, ay);
@@ -217,6 +217,7 @@ export default async function ({ out, gl, Wd }) {
   const scopeM = new THREE.Mesh(planeGeo(xb - xa, 2 * Yh, (xa + xb) / 2), Wd.flatMat(texOf(scopeD), { tint: 1 })); scopeM.renderOrder = 3; G.add(scopeM);
   const glowM = new THREE.Mesh(planeGeo(xb - xa, 2 * Yh, (xa + xb) / 2), Wd.flatMat(texOf(glowCv), { tint: 0.6, additive: true })); glowM.renderOrder = 4; G.add(glowM);
   const waveM = new THREE.Mesh(planeGeo(xb - xa, 2 * Yh, (xa + xb) / 2), Wd.flatMat(texOf(waveD), { tint: 1 })); waveM.renderOrder = 7; G.add(waveM);
+  [scopeM, glowM, waveM].forEach((m) => (m.material.side = THREE.DoubleSide));
 
   const RR = 1.0 * Dy, rk = 800, rc = T.canvas(rk * 2, rk * 2), rg = rc.getContext('2d'), RU = rk / RR;
   const ringsSpec = [[0.065, C.sig, 0.95, 4.5, 0], [0.13, C.sig2, 0.7, 3.6, 1], [0.24, '#f2f2f4', 0.5, 3.4, 2], [0.38, '#f2f2f4', 0.24, 3.2, 1]];
@@ -238,8 +239,8 @@ export default async function ({ out, gl, Wd }) {
   });
   const s27 = toScreen(P27), l27 = toScreen(L(0, -0.44 * Dy, 0));
   dbg.push('l27 ' + l27.map(Math.round));
-  const RD = { y0: 965, y1: 1195 };                                     // readout block
-  const CO = { x0: 440, x1: 935, y0: 168, y1: 318 };                     // callout block
+  const RD = { y0: 150, y1: 405 };                                     // readout block
+  const CO = { x0: 545, x1: 935, y0: 600, y1: 770 };                     // callout block
   const keepOut = [
     (s) => s[1] > RD.y0 && s[1] < RD.y1 && s[0] < 960,
     (s) => s[0] > CO.x0 && s[0] < CO.x1 && s[1] > CO.y0 && s[1] < CO.y1,
@@ -250,7 +251,7 @@ export default async function ({ out, gl, Wd }) {
 
   const r = rng(2027), pts = [], streaks = [];
   const grey = new THREE.Color('#9a9aa3'), pale = new THREE.Color('#d4d4d8'), warm = new THREE.Color(C.sig2), orange = new THREE.Color(C.sig);
-  const push = (q) => { const s = toScreen(q.p); if (distOf(q.p) < 6.4) return false; if (calm(s)) q.a *= 0.15; if (s[1] > 1180) q.a *= clamp((1260 - s[1]) / 80); if (s[0] < -40 || s[0] > W + 40) return false; pts.push(q); return true; };
+  const push = (q) => { const s = toScreen(q.p); if (distOf(q.p) < 6.4) return false; if (calm(s)) q.a *= 0.15; if (s[1] > 870) q.a *= clamp((950 - s[1]) / 80); if (s[0] < -40 || s[0] > W + 40) return false; pts.push(q); return true; };
   const flow = (th0, rad, twist, u, yS = 0.85) => {
     const x = lerp(-4.4 * Dy, -0.012 * Dy, u);
     const R = (0.03 + 0.95 * Math.pow(1 - u, 1.6)) * Dy * rad;
@@ -269,7 +270,7 @@ export default async function ({ out, gl, Wd }) {
       const ok = push({ p, c, s: 0.0095 + r() * 0.007, a: (0.45 + r() * 0.5) * (0.25 + 0.75 * clamp(u * 1.4)) * (lock ? 1 : 1 - 0.55 * sstep(0.7, 1, u)) });
       if (ok && r() < 0.075 && u > 0.42 && u < 0.97) {
         const p0 = flow(th0, rad, twist, Math.max(0, u - 0.014 - r() * 0.022)), sm = toScreen(p0.clone().lerp(p, 0.5)), s0 = toScreen(p0);
-        if (!calm(s0) && !calm(sm) && s0[1] < 1170 && distOf(p0) > 7.5) streaks.push({ a: p0, b: p, c, al: (0.22 + 0.4 * u) * (lock ? 1 : 1 - 0.5 * sstep(0.7, 1, u)) });
+        if (!calm(s0) && !calm(sm) && s0[1] < 860 && distOf(p0) > 7.5) streaks.push({ a: p0, b: p, c, al: (0.22 + 0.4 * u) * (lock ? 1 : 1 - 0.5 * sstep(0.7, 1, u)) });
       }
     }
   }
@@ -298,12 +299,12 @@ export default async function ({ out, gl, Wd }) {
   const hud = T.canvas(W, H), h = hud.getContext('2d');
   const x0 = 78, ML = 28;
   // readout block (bottom of the safe zone)
-  h.fillStyle = C.sig; h.beginPath(); h.arc(x0 + 7, 1003, 7, 0, TAU); h.fill();
-  text(h, 'INCOMING TRANSMISSION', x0 + 28, 1013, { f: MONO, w: 500, size: ML, ls: 5, color: C.sig2 });
+  h.fillStyle = C.sig; h.beginPath(); h.arc(x0 + 7, 190, 7, 0, TAU); h.fill();
+  text(h, 'INCOMING TRANSMISSION', x0 + 28, 200, { f: MONO, w: 500, size: ML, ls: 5, color: C.sig2 });
   let RS = 120;
   const rwOf = (rs) => measure(h, '01.01.2027', { size: rs, ls: 2 }) + measure(h, '00:00', { size: rs, ls: 2 }) + measure(h, 'UTC', { size: rs, ls: 2 }) + rs * 0.6;
   while (rwOf(RS) > 846 && RS > 110) RS -= 1;
-  const by = 1128;
+  const by = 318;
   let xx = x0 - 4;
   const seg = (s, col) => { text(h, s, xx, by, { size: RS, ls: 2, color: col }); xx += measure(h, s, { size: RS, ls: 2 }); };
   seg('01.01.2027', C.t1); xx += RS * 0.21; h.fillStyle = C.sig; h.beginPath(); h.arc(xx, by - RS * 0.34, RS * 0.065, 0, TAU); h.fill(); xx += RS * 0.24;
@@ -312,28 +313,27 @@ export default async function ({ out, gl, Wd }) {
   h.fillStyle = 'rgba(242,242,244,.45)'; h.fillRect(x0, by + 22, rw, 2);
   for (let i = 0; i <= 24; i++) h.fillRect(x0 + (rw * i) / 24, by + 22, 2, i % 6 ? 6 : 12);
   text(h, 'FREQ 20.27 MHZ', x0, by + 72, { f: MONO, size: ML, ls: 3, color: C.t2 });
-  text(h, '00°00′00″N', x0 + rw, by + 72, { f: MONO, size: ML, ls: 3, color: C.t3, align: 'right' });
   dbg.push('RS ' + RS + ' rw ' + Math.round(rw));
   // callout from the source (top right)
-  const cx1 = 470, cy1 = 238, cx2 = 922;
+  const cx1 = 552, cy1 = 664, cx2 = 922;
   const dx = cx1 - s27[0], dy = cy1 - s27[1], dl = Math.hypot(dx, dy);
   h.strokeStyle = 'rgba(242,242,244,.66)'; h.lineWidth = 2;
   h.beginPath(); h.moveTo(s27[0] + (dx / dl) * 46, s27[1] + (dy / dl) * 46); h.lineTo(cx1, cy1); h.lineTo(cx2, cy1); h.stroke();
   h.fillStyle = C.t1; h.beginPath(); h.arc(cx2, cy1, 4, 0, TAU); h.fill();
   text(h, 'SOURCE', cx1 + 4, cy1 - 18, { f: MONO, size: ML, ls: 3, color: C.t2 });
   text(h, 'UNKNOWN', cx2, cy1 - 18, { f: MONO, w: 500, size: ML, ls: 3, color: C.t1, align: 'right' });
-  text(h, 'SIGNAL STRENGTH', cx1 + 4, cy1 + 46, { f: MONO, size: ML, ls: 2, color: C.t2 });
-  text(h, '0.97', cx2, cy1 + 46, { f: MONO, w: 500, size: ML, ls: 2, color: C.sig2, align: 'right' });
+  text(h, 'SIGNAL STRENGTH', cx1 + 4, cy1 + 46, { f: MONO, size: ML, ls: 1, color: C.t2 });
+  text(h, '0.97', cx2, cy1 + 46, { f: MONO, w: 500, size: ML, ls: 1, color: C.sig2, align: 'right' });
   const nb = 31, bw = (cx2 - cx1 - 4) / nb;
   for (let i = 0; i < nb; i++) { const on = i < 30, hh = 7 + (i / nb) * 12; h.fillStyle = on ? (i >= 22 ? C.sig : 'rgba(242,242,244,.72)') : 'rgba(242,242,244,.28)'; h.fillRect(cx1 + 4 + i * bw, cy1 + 82 - hh, bw * 0.48, hh); }
   // broadcast: faint wavefronts radiating upward/outward from the source
   [[230, 0.18, 0], [360, 0.15, 1], [520, 0.11, 0], [720, 0.08, 1]].forEach(([R, a, dash]) => {
     h.save(); h.lineWidth = 1.6; if (dash) h.setLineDash([4, 9]);
-    const n = 120, a0 = -Math.PI / 2 - 1.9, a1 = -Math.PI / 2 + 1.9;
+    const n = 120, a0 = -1.5, a1 = 1.5;
     for (let i = 0; i < n; i++) {
       const t0 = a0 + ((a1 - a0) * i) / n, t1 = a0 + ((a1 - a0) * (i + 1)) / n, tm = (t0 + t1) / 2;
       const yv = s27[1] + Math.sin(tm) * R, xv = s27[0] + Math.cos(tm) * R;
-      const f = Math.pow(Math.max(0, Math.cos((tm + Math.PI / 2) * 0.8)), 1.4) * clamp((yv - 20) / 80) * clamp((900 - yv) / 200) * (xv > CO.x0 - 10 && yv > CO.y0 - 10 && yv < CO.y1 + 10 ? 0 : 1);
+      const f = Math.pow(Math.max(0, Math.cos(tm * 0.9)), 1.4) * clamp((yv - 410) / 80) * clamp((920 - yv) / 140) * (xv > CO.x0 - 10 && yv > CO.y0 - 50 && yv < CO.y1 + 10 ? 0 : 1);
       if (f <= 0.01) continue;
       h.strokeStyle = `rgba(242,242,244,${(a * f).toFixed(4)})`;
       h.beginPath(); h.arc(s27[0], s27[1], R, t0, t1); h.stroke();
@@ -348,7 +348,7 @@ export default async function ({ out, gl, Wd }) {
   console.warn(dbg.join(' | '));
   const comp = T.canvas(W, H), cg = comp.getContext('2d');
   cg.drawImage(gl, 0, 0, W, H);
-  { const gr = cg.createLinearGradient(0, 940, 0, 1240); gr.addColorStop(0, 'rgba(5,5,6,0)'); gr.addColorStop(0.3, 'rgba(5,5,6,.55)'); gr.addColorStop(0.8, 'rgba(5,5,6,.55)'); gr.addColorStop(1, 'rgba(5,5,6,0)'); cg.fillStyle = gr; cg.fillRect(0, 940, W, 300); }
+  { const gr = cg.createLinearGradient(0, 0, 0, 440); gr.addColorStop(0, 'rgba(5,5,6,.5)'); gr.addColorStop(0.75, 'rgba(5,5,6,.42)'); gr.addColorStop(1, 'rgba(5,5,6,0)'); cg.fillStyle = gr; cg.fillRect(0, 0, W, 440); }
   cg.drawImage(hud, 0, 0);
   finish(out, comp, { caption: 'SOMETHING IS BROADCASTING FROM 2027', active: 4 });
 }
