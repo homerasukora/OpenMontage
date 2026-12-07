@@ -49,10 +49,10 @@ B.append(dict(id="A4", group="infl", kicker="",
   extra=person("Двое друзей 23–30 празднуют: один показывает на камеру, второй смотрит в телефон; тёплый вечерний свет, гирлянды", "left:440px;top:540px;width:570px;height:460px")))
 # ---------- media buyers: no currency, no amounts, no win / earn / payout / money, no crypto ----------
 B.append(dict(id="B1", group="mb", kicker="",
-  hook="<em>What's behind</em><br><span class='num s'>door #15?</span>",
-  sub="17 days of P2P tasks.", cta="Start via link",
+  hook="<span class='num s' style='font-size:136px'>Experienced</span><br><em>in P2P?</em>",
+  sub="This Telegram channel is for you.", cta="Start via link",
   foot="",
-  extra=doors(15, big=True)))
+  extra=person("Индиец 25–32 за компьютером, работает: монитор с абстрактным дашбордом, сосредоточен и уверен, вечер, свет от экрана", "left:430px;top:500px;width:580px;height:500px")))
 B.append(dict(id="B2", group="mb", kicker="",
   hook="<span class='num s'>Learn P2P</span><br><em>in tasks</em>",
   sub="Free lessons inside.", cta="Start via link",
@@ -82,7 +82,7 @@ body{background:#050605;color:#E6D6A8;font-family:Manrope,sans-serif;padding:40p
 .hook{position:absolute;top:190px;left:72px;right:60px;line-height:.92;z-index:3}
 .hook .num{font-weight:800;font-size:200px;letter-spacing:-.03em;background:linear-gradient(180deg,#F6E7BF 0%,#E2C27A 45%,#B98A32 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
 .hook .num.s{font-size:150px}
-.hook em{font-family:Cormorant;font-style:italic;font-weight:600;font-size:118px;color:#E6D6A8;letter-spacing:-.01em}
+.hook em{font-family:Cormorant;font-style:italic;font-weight:600;font-size:118px;color:#E6D6A8;letter-spacing:-.01em;font-feature-settings:"lnum" 1}
 .sub{position:absolute;left:78px;bottom:300px;font-size:40px;font-weight:600;line-height:1.25;color:#F4EFE2;z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .cta{position:absolute;left:78px;bottom:170px;padding:26px 44px;border-radius:999px;background:linear-gradient(180deg,#E8CB86,#CFA54A);color:#0A0B0A;font-weight:800;font-size:38px;z-index:3;box-shadow:0 10px 40px rgba(207,165,74,.35)}
 .cta:after{content:" ↓";}
