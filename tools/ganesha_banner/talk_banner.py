@@ -81,7 +81,7 @@ def back(x):
 
 # ---------- the logo on the lid ----------
 # LID_LOGO=<png> puts another mark on the lid (e.g. the Apple mark) as polished metal, LID_LOGO_W = share of the lid width
-LID_FILE = os.environ.get("LID_LOGO"); LID_METAL = bool(LID_FILE)
+LID_FILE = os.environ.get("LID_LOGO"); LID_FILE = None if LID_FILE == "none" else LID_FILE; LID_METAL = bool(LID_FILE)
 LOGO_BGRA = cv2.imread(LID_FILE or LOGO, cv2.IMREAD_UNCHANGED).astype(np.float32); LID_LAB = None
 LID_W = float(os.environ.get("LID_LOGO_W", "0.19" if LID_METAL else "0.56"))
 def lid_logo(frame, Q):
@@ -141,12 +141,13 @@ def frames():
         ok, fr = cap.read()
         if not ok: break
         t = j / FPS
-        fr = lid_logo(fr.astype(np.float32), QUADS[min(j, len(QUADS) - 1)])
+        fr = fr.astype(np.float32)
+        if os.environ.get("LID_LOGO") != "none": fr = lid_logo(fr, QUADS[min(j, len(QUADS) - 1)])   # LID_LOGO=none: plain lid
         x, y, w, h = CROP; fr = fr[y:y + h, x:x + w]
         fr = cv2.resize(fr, (W, H), interpolation=cv2.INTER_LANCZOS4)
         bl = cv2.GaussianBlur(fr, (0, 0), 1.2); fr = np.clip(fr * 1.35 - bl * .35, 0, 255)       # light sharpen after upscale
         img = cv2.cvtColor(fr.astype(np.float32), cv2.COLOR_BGR2RGB) * (1 - G)
-        over(img, logo, (W - logo.shape[1]) // 2, 30, ease(t / .3))
+        over(img, logo, 40 if os.environ.get("PLATE") == "left" else (W - logo.shape[1]) // 2, 30, ease(t / .3))   # PLATE=left: top-left corner
         for (a, b, _), c in zip(PHRASES, caps):
             a, b = a + LAG, b + LAG
             if a - .08 <= t < b + .12:
