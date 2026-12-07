@@ -80,11 +80,14 @@ def back(x):
     x = min(1, max(0, x)); c = 1.70158 * 1.2; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 
 # ---------- the logo on the lid ----------
-LOGO_BGRA = cv2.imread(LOGO, cv2.IMREAD_UNCHANGED).astype(np.float32); LID_LAB = None
+# LID_LOGO=<png> puts another mark on the lid (e.g. the Apple mark) as polished metal, LID_LOGO_W = share of the lid width
+LID_FILE = os.environ.get("LID_LOGO"); LID_METAL = bool(LID_FILE)
+LOGO_BGRA = cv2.imread(LID_FILE or LOGO, cv2.IMREAD_UNCHANGED).astype(np.float32); LID_LAB = None
+LID_W = float(os.environ.get("LID_LOGO_W", "0.19" if LID_METAL else "0.56"))
 def lid_logo(frame, Q):
     lh, lw = LOGO_BGRA.shape[:2]; Q = np.array(Q, np.float32)
     def P(u, v): t = Q[0] + (Q[1] - Q[0]) * u; b = Q[3] + (Q[2] - Q[3]) * u; return t + (b - t) * v
-    Wd = 0.56; lidw = np.linalg.norm(Q[1] - Q[0]); lidh = np.linalg.norm(Q[3] - Q[0])
+    Wd = LID_W; lidw = np.linalg.norm(Q[1] - Q[0]); lidh = np.linalg.norm(Q[3] - Q[0])
     Hd = Wd * lidw * lh / lw / lidh; u0, u1, v0, v1 = .5 - Wd / 2, .5 + Wd / 2, .5 - Hd / 2, .5 + Hd / 2
     dst = np.array([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], np.float32)
     M = cv2.getPerspectiveTransform(np.array([[0, 0], [lw, 0], [lw, lh], [0, lh]], np.float32), dst)
@@ -100,6 +103,16 @@ def lid_logo(frame, Q):
     lid = cv2.morphologyEx((dist < 30).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     lid = cv2.GaussianBlur(cv2.erode(lid, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.2)
     a = warp[..., 3:] / 255 * 0.95 * lid[..., None]
+    if LID_METAL:                                    # polished mark: a lighter, slightly cool tone of the lid, soft top-to-bottom sheen
+        ys = np.nonzero(warp[..., 3] > 8)[0]
+        L = LID_LAB.copy(); L[0] = min(255, L[0] + 56); L[1] = 128 + (L[1] - 128) * .3; L[2] = 128 + (L[2] - 128) * .3 - 2
+        base = cv2.cvtColor(np.uint8([[np.clip(L, 0, 255)]]), cv2.COLOR_LAB2BGR)[0, 0].astype(np.float32)
+        if len(ys):
+            g = np.clip((np.arange(H, dtype=np.float32) - ys.min()) / max(1, ys.max() - ys.min()), 0, 1)
+            sheen = (1.10 - .22 * g)[:, None, None]
+        else: sheen = 1.0
+        col = np.clip(base[None, None] * sheen, 0, 255)
+        return frame * (1 - a * .9) + col * a * .9
     return frame * (1 - a) + warp[..., :3] * a
 
 # ---------- layout per format ----------
