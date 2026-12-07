@@ -68,7 +68,7 @@ void main(){
   gl_FragColor = vec4(min(acc.rgb / acc.a, vec3(4.0)), 1.0); // клип HDR-бликов: иначе bloom рисует квадраты
 }`;
 const GRADE = `
-uniform sampler2D tColor; uniform vec2 res; uniform float vig, ca, exposure, lift, tm; uniform vec3 tint;
+uniform sampler2D tColor; uniform vec2 res; uniform float vig, ca, exposure, lift, tm, lock; uniform vec3 tint;
 varying vec2 vUv;
 vec3 neutral(vec3 color){
   const float sc = 0.76; const float desat = 0.15;
@@ -85,7 +85,11 @@ void main(){
   col = mix(col * exposure, neutral(col * exposure), tm) + tint * lift;
   float v = length(d * vec2(1.0, 0.82));
   col *= mix(1.0, 1.0 - vig, smoothstep(0.3, 0.8, v));
-  gl_FragColor = vec4(srgb(col), 1.0);
+  vec3 c = srgb(col);
+  // «оранжевый замок»: тёплые пиксели не уходят в красный — зелёный канал не ниже 0.30·R (пропорция #FF4D00)
+  float warm = step(c.b, 0.12 * c.r) * smoothstep(0.015, 0.08, c.r - c.g);
+  c.g = mix(c.g, max(c.g, c.r * 0.30), warm * lock);
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 export function engine(canvas, { bg = C.void, fov = 30 } = {}) {
@@ -103,7 +107,7 @@ export function engine(canvas, { bg = C.void, fov = 30 } = {}) {
   const dofQ = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DOF, depthTest: false, depthWrite: false,
     uniforms: { tColor: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 10 }, aperture: { value: 0 }, maxBlur: { value: 12 }, cnear: { value: 0.3 }, cfar: { value: 200 } } }));
   const gradeQ = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GRADE, depthTest: false, depthWrite: false,
-    uniforms: { tColor: { value: null }, res: { value: new THREE.Vector2(W, H) }, vig: { value: 0.5 }, ca: { value: 0.8 }, exposure: { value: 1 }, lift: { value: 0 }, tm: { value: 1 }, tint: { value: new THREE.Color(C.or) } } }));
+    uniforms: { tColor: { value: null }, res: { value: new THREE.Vector2(W, H) }, vig: { value: 0.5 }, ca: { value: 0.8 }, exposure: { value: 1 }, lift: { value: 0 }, tm: { value: 1 }, lock: { value: 0 }, tint: { value: new THREE.Color(C.or) } } }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.5, 1.0);
   // p: { focus, aperture, maxBlur, bloom:[s,r,t], vig, ca, exposure, lift }
   function render(p = {}) {
@@ -115,7 +119,7 @@ export function engine(canvas, { bg = C.void, fov = 30 } = {}) {
     const [bs, br, bt] = p.bloom || [0.6, 0.5, 1.0];
     bloom.strength = bs; bloom.radius = br; bloom.threshold = bt; bloom.render(renderer, null, rtB, 0, false);
     const g = gradeQ.material.uniforms;
-    g.tColor.value = rtB.texture; g.vig.value = p.vig ?? 0.5; g.ca.value = p.ca ?? 0.8; g.exposure.value = p.exposure ?? 1; g.lift.value = p.lift ?? 0; g.tm.value = p.tm ?? 1;
+    g.tColor.value = rtB.texture; g.vig.value = p.vig ?? 0.5; g.ca.value = p.ca ?? 0.8; g.exposure.value = p.exposure ?? 1; g.lift.value = p.lift ?? 0; g.tm.value = p.tm ?? 1; g.lock.value = p.lock ?? 0;
     renderer.setRenderTarget(null); gradeQ.render(renderer);
   }
   return { renderer, scene, camera, env, render };
@@ -219,4 +223,44 @@ export function tag(ctx, s, dark = false) {
   font(ctx, 500, 22, F.mono); const w = ctx.measureText(s).width + 28;
   ctx.fillStyle = dark ? 'rgba(11,11,12,.85)' : 'rgba(255,255,255,.08)'; rr(ctx, 72, H - 70, w, 40, 8); ctx.fill();
   txt(ctx, s, 86, H - 42, { w: 500, size: 22, fam: F.mono, col: dark ? C.t1 : C.t2 });
+}
+
+// ── вокселизация текста: слово → клетки сетки (для «текст рассыпается в кубики») ──
+// возвращает целочисленные клетки {x, y} (y вверх, базовая линия = 0) и размеры в клетках
+export function voxels(str, { px = 300, step = 12, weight = 900, track = -0.04, thr = 140 } = {}) {
+  const m = cv(10, 10).getContext('2d'); font(m, weight, px); m.letterSpacing = `${track * px}px`;
+  const w = Math.ceil(m.measureText(str).width) + px * 0.2, h = Math.ceil(px * 1.3);
+  const c = cv(w, h), g = c.getContext('2d');
+  font(g, weight, px); g.letterSpacing = `${track * px}px`; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(str, px * 0.05, px);
+  const d = g.getImageData(0, 0, w, h).data, pts = [];
+  for (let y = step / 2; y < h; y += step) for (let x = step / 2; x < w; x += step) {
+    if (d[((y | 0) * w + (x | 0)) * 4 + 3] > thr) pts.push({ x: Math.round((x - px * 0.05) / step), y: Math.round((px - y) / step) });
+  }
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  return { pts, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+}
+// оранжевая стена (Lambert без бликов: цвет держится ровно #FF4D00) + свет с мягкими тенями
+export function orangeSet(scene, { key = 1.35, emissive = 0.6, w = 80, h = 50, shadow = [-16, 16, 11, -11] } = {}) {
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ color: C.or, emissive: C.or, emissiveIntensity: emissive }));
+  wall.receiveShadow = true; scene.add(wall);
+  const k = new THREE.DirectionalLight('#ffffff', key); k.position.set(-9, 11, 14); k.castShadow = true;
+  k.shadow.mapSize.set(4096, 4096); Object.assign(k.shadow.camera, { left: shadow[0], right: shadow[1], top: shadow[2], bottom: shadow[3], near: 1, far: 70 });
+  k.shadow.radius = 7; k.shadow.blurSamples = 24; k.shadow.bias = -0.0005; k.shadow.camera.updateProjectionMatrix();
+  scene.add(k, new THREE.HemisphereLight('#ffffff', '#ff5a10', 0.08));
+  const rim = new THREE.DirectionalLight('#ffffff', 0.25); rim.position.set(10, 4, 6); scene.add(rim);
+  return { wall, key: k };
+}
+// чёрный материал букв и кубиков на оранжевом
+export const inkMat = () => new THREE.MeshPhysicalMaterial({ color: '#070708', roughness: 0.62, metalness: 0, specularIntensity: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.08, envMapIntensity: 0 });
+// линия пульса с белым штрихом, как под заголовком сайта
+export function pulseLine(scene, { x0 = -10.9, x1 = 4, xs = 0.5, y = -1.5, z = 0.35, amp = 1.05, wid = 0.95, r = 0.045, dash = -6.2, color = '#0b0b0c', emissive = null } = {}) {
+  const ECGP = [[-1, 0], [-0.42, 0], [-0.27, -0.42], [-0.12, 0.3], [0.03, -0.72], [0.17, 0.6], [0.3, -0.12], [0.42, 0], [1, 0]];
+  const pts = [new THREE.Vector3(x0, y, z), new THREE.Vector3(xs - wid, y, z)];
+  for (const [u, v] of ECGP) pts.push(new THREE.Vector3(xs + u * wid, y - v * amp, z));
+  pts.push(new THREE.Vector3(x1, y, z));
+  const pc = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > 1e-4) pc.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
+  const mat = emissive ? new THREE.MeshBasicMaterial({ color: new THREE.Color(emissive).multiplyScalar(2.2), toneMapped: false }) : new THREE.MeshStandardMaterial({ color, roughness: 0.4 });
+  const line = new THREE.Mesh(new THREE.TubeGeometry(pc, 700, r, 8, false), mat); line.castShadow = true; scene.add(line);
+  if (dash !== null) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.42, r * 2.9, r * 2.9), new THREE.MeshBasicMaterial({ color: '#ffffff' })); d.position.set(dash, y, z + 0.03); d.castShadow = true; scene.add(d); }
+  return line;
 }
