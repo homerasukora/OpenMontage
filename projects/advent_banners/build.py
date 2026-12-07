@@ -38,9 +38,9 @@ B.append(dict(id="A2", group="infl", kicker="17-DAY P2P ADVENT",
   foot="Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Девушка 22–27, яркий праздничный образ (золото / бордо), уверенная улыбка, телефон в руке, гирлянды на фоне", "left:470px;top:520px;width:540px;height:480px")))
 B.append(dict(id="A3", group="infl", kicker="GANESHA PAY ADVENT CALENDAR",
-  hook="<span class='num s'>17 days.</span><br><span class='num s'>17 tasks.</span>",
-  sub="$200 prize pool · a new P2P task<br>opens every day from Dec 15", cta="Open door #15 · Link below",
-  foot="5 winners · results Jan 4, 2027 · paid in USDT",
+  hook="<em>17 tasks.</em><br><span class='num s'>$200</span><em style='font-size:92px'> prize pool*</em>",
+  sub="A new P2P task opens every day<br>from Dec 15. Collect points.", cta="Open door #15 · Link below",
+  foot="*$200 shared by 5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027 · full terms in the bot",
   extra=doors(15)))
 B.append(dict(id="A4", group="infl", kicker="ADVENT · 15–31 DEC",
   hook="<span class='num s'>₹18,500*</span><br><em>prize pool</em>",
@@ -54,19 +54,19 @@ B.append(dict(id="B1", group="mb", kicker="FREE ADVENT CALENDAR",
   foot="Dec 15–31 · one task a day · prizes for the top 5",
   extra=doors(15, big=True)))
 B.append(dict(id="B2", group="mb", kicker="ADVENT · 15–31 DEC",
-  hook="<span class='num s'>Learn P2P</span><br><em>in 17 days</em>",
+  hook="<span class='num s'>Learn P2P</span><br><em>in tasks</em>",
   sub="One short task a day.<br>Free Academy lessons inside.", cta="Start on Dec 15",
   foot="Collect 60 points to unlock an exclusive Academy lesson",
   extra=person("Девушка 22–27 с ноутбуком или телефоном, спокойная улыбка, уютная комната с гирляндой (без откровенного образа)", "left:470px;top:540px;width:540px;height:460px")))
 B.append(dict(id="B3", group="mb", kicker="GANESHA PAY ADVENT",
-  hook="<span class='num s'>Top 5</span><br><em>get prizes</em>",
-  sub="Collect points every day, Dec 15–31.<br>Winners announced on Jan 4.", cta="Join the calendar",
+  hook="<span class='num s'>Do tasks.</span><br><em>Earn points.</em>",
+  sub="Top 5 players get prizes.<br>Winners announced on Jan 4.", cta="Join the calendar",
   foot="Points for daily P2P tasks · one Telegram account per player",
   extra=person("Парень 23–28 на спортивном байке днём, смотрит в телефон с таблицей лидеров (без денег, без логотипов брендов)", "left:470px;top:540px;width:540px;height:460px")))
 B.append(dict(id="B4", group="mb", kicker="NEW TASK EVERY DAY",
-  hook="<em>Don't miss</em><br><span class='num s'>a day</span>",
-  sub="Missed tasks burn.<br>Daily streaks give bonus points.", cta="Join before Dec 15",
-  foot="17 tasks · Dec 15–31 · closes Dec 31, 23:59 IST",
+  hook="<em>Don't miss the</em><br><span class='num s'>$200</span><em style='font-size:92px'> prize pool</em>",
+  sub="New task every day. Missed tasks burn.<br>Daily streaks give bonus points.", cta="Join before Dec 15",
+  foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra="<div class='streak'><div>3 days</div><div>7 days</div><div class='hot'>14 days</div></div>" +
         person("Парень 22–28 ночью смотрит в телефон, лицо подсвечено экраном, вокруг тёплые огни", "left:560px;top:540px;width:450px;height:460px")))
 
