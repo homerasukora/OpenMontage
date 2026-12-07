@@ -27,45 +27,45 @@ def person(label, style):
 
 B = []   # (id, group, hook_html, kicker, sub, cta, foot, extra_html)
 # ---------- influencers: amounts allowed, all facts from the Advent deck ----------
-B.append(dict(id="A1", group="infl", kicker="GANESHA PAY ADVENT · 15–31 DEC",
+B.append(dict(id="A1", group="infl", kicker="P2P TASKS · 15–31 DEC",
   hook="<span class='num'>$200</span><br><em>prize pool</em>",
-  sub="One P2P task a day. Collect points.<br>5 winners.", cta="Join the Advent · Link below",
+  sub="One P2P task a day. Collect points.<br>5 winners.", cta="Join the giveaway",
   foot="Top-1 $70 · Top-2 $40 · 3 × $30 drawn among players with 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Парень 23–28 на спортивном байке, ночной город в огнях, в руке телефон с таблицей лидеров (без пачек денег)", "left:470px;top:540px;width:540px;height:460px")))
-B.append(dict(id="A2", group="infl", kicker="17-DAY P2P ADVENT",
+B.append(dict(id="A2", group="infl", kicker="17 DAYS OF P2P TASKS",
   hook="<em>Win up to</em><br><span class='num'>$70</span>",
-  sub="Top the leaderboard in Ganesha Pay's<br>Advent calendar. New task every day.", cta="Join the Advent · Link below",
+  sub="Top the leaderboard.<br>A new P2P task every day.", cta="Join the giveaway",
   foot="Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Девушка 22–27, яркий праздничный образ (золото / бордо), уверенная улыбка, телефон в руке, гирлянды на фоне", "left:470px;top:520px;width:540px;height:480px")))
-B.append(dict(id="A3", group="infl", kicker="GANESHA PAY ADVENT CALENDAR",
+B.append(dict(id="A3", group="infl", kicker="DAILY P2P TASKS · 15–31 DEC",
   hook="<em>17 tasks.</em><br><span class='num s'>$200</span><em style='font-size:92px'> prize pool*</em>",
-  sub="A new P2P task opens every day<br>from Dec 15. Collect points.", cta="Open door #15 · Link below",
+  sub="A new P2P task opens every day<br>from Dec 15. Collect points.", cta="Start via link",
   foot="*$200 shared by 5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027 · full terms in the bot",
   extra=doors(15)))
-B.append(dict(id="A4", group="infl", kicker="ADVENT · 15–31 DEC",
+B.append(dict(id="A4", group="infl", kicker="DAILY TASKS · 15–31 DEC",
   hook="<span class='num s'>₹18,500*</span><br><em>prize pool</em>",
-  sub="Learn P2P. Play every day.<br>Top-2 and 3 lucky players win.", cta="Join the Advent · Link below",
+  sub="Learn P2P. Play every day.<br>Top-2 and 3 lucky players win.", cta="Join the giveaway",
   foot="*$200 total ≈ ₹18,500 (check the rate before publishing) · paid in USDT · 5 winners · results Jan 4, 2027",
   extra=person("Двое друзей 23–30 празднуют: один показывает на камеру, второй смотрит в телефон; тёплый вечерний свет, гирлянды", "left:440px;top:540px;width:570px;height:460px")))
 # ---------- media buyers: no currency, no amounts, no win / earn / payout / money, no crypto ----------
-B.append(dict(id="B1", group="mb", kicker="FREE ADVENT CALENDAR",
+B.append(dict(id="B1", group="mb", kicker="FREE P2P TASKS",
   hook="<em>What's behind</em><br><span class='num s'>door #15?</span>",
-  sub="17 days of short P2P tasks<br>by Ganesha Pay", cta="Open the calendar",
+  sub="17 days of short P2P tasks<br>by Ganesha Pay", cta="Start via link",
   foot="Dec 15–31 · one task a day · prizes for the top 5",
   extra=doors(15, big=True)))
-B.append(dict(id="B2", group="mb", kicker="ADVENT · 15–31 DEC",
+B.append(dict(id="B2", group="mb", kicker="DAILY TASKS · 15–31 DEC",
   hook="<span class='num s'>Learn P2P</span><br><em>in tasks</em>",
-  sub="One short task a day.<br>Free Academy lessons inside.", cta="Start on Dec 15",
+  sub="One short task a day.<br>Free Academy lessons inside.", cta="Start via link",
   foot="Collect 60 points to unlock an exclusive Academy lesson",
   extra=person("Девушка 22–27 с ноутбуком или телефоном, спокойная улыбка, уютная комната с гирляндой (без откровенного образа)", "left:470px;top:540px;width:540px;height:460px")))
-B.append(dict(id="B3", group="mb", kicker="GANESHA PAY ADVENT",
+B.append(dict(id="B3", group="mb", kicker="GANESHA PAY · DEC 15–31",
   hook="<span class='num s'>Do tasks.</span><br><em>Earn points.</em>",
-  sub="Top 5 players get prizes.<br>Winners announced on Jan 4.", cta="Join the calendar",
+  sub="Top 5 players get prizes.<br>Winners announced on Jan 4.", cta="Start via link",
   foot="Points for daily P2P tasks · one Telegram account per player",
   extra=person("Парень 23–28 на спортивном байке днём, смотрит в телефон с таблицей лидеров (без денег, без логотипов брендов)", "left:470px;top:540px;width:540px;height:460px")))
 B.append(dict(id="B4", group="mb", kicker="NEW TASK EVERY DAY",
   hook="<em>Don't miss the</em><br><span class='num s'>$200</span><em style='font-size:92px'> prize pool</em>",
-  sub="New task every day. Missed tasks burn.<br>Daily streaks give bonus points.", cta="Join before Dec 15",
+  sub="New task every day. Missed tasks burn.<br>Daily streaks give bonus points.", cta="Start via link",
   foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra="<div class='streak'><div>3 days</div><div>7 days</div><div class='hot'>14 days</div></div>" +
         person("Парень 22–28 ночью смотрит в телефон, лицо подсвечено экраном, вокруг тёплые огни", "left:560px;top:540px;width:450px;height:460px")))
@@ -87,7 +87,6 @@ body{background:#050605;color:#E6D6A8;font-family:Manrope,sans-serif;padding:40p
 .sub{position:absolute;left:78px;bottom:300px;font-size:40px;font-weight:600;line-height:1.25;color:#F4EFE2;z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .cta{position:absolute;left:78px;bottom:170px;padding:26px 44px;border-radius:999px;background:linear-gradient(180deg,#E8CB86,#CFA54A);color:#0A0B0A;font-weight:800;font-size:38px;z-index:3;box-shadow:0 10px 40px rgba(207,165,74,.35)}
 .cta:after{content:" ↓";}
-.mb .cta:after{content:" →";}
 .foot{position:absolute;left:78px;right:78px;bottom:78px;font-size:21px;line-height:1.35;color:rgba(244,239,226,.55);z-index:3}
 .person{position:absolute;border:3px dashed rgba(226,194,122,.85);border-radius:40px;background:rgba(207,165,74,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:1}
 .person .sil{width:34%;fill:rgba(226,194,122,.28)}
