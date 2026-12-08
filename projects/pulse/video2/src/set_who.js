@@ -109,7 +109,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   glint(scene, { amp: 0.35, period: 12 });
 
   // ведущий
-  const HV = new URLSearchParams(location.search).get('host');   // пробные 2.5D-варианты ведущего: ?host=A|B|C
+  const HQ = new URLSearchParams(location.search).get('host'), HV = HQ === '3d' ? null : (HQ || 'A');   // ведущий: 2.5D «Вырезка» (A); ?host=B|C — пробы, ?host=3d — объёмный манекен
   const host = HV ? host25d(HV, renderer) : avatar(); if (HV) host.position.set(0, 0, -4.4); else { host.position.set(0, -2.9, -5.3); host.scale.setScalar(1.3); } scene.add(host);
 
   // листы

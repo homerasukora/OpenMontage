@@ -86,19 +86,28 @@ function buildA(renderer) {
       g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-0.02, -2.4, 0.04, 3.95);
       img(g, logoImg(), 0.98, 2.2, 0.26);   // значок на лацкане — оригинальный знак
     } });
-  const head = part({ w: 2.6, h: 2.9, x0: -1.2, y0: -0.3, rim: [0.95, 0.5],
+  // голова анфас: череп, скулы-челюсть, уши, короткая шея; отдельная светлая «маска» лица сдвигается туда, куда смотрит ведущий
+  const head = part({ w: 2.2, h: 2.6, x0: -1.1, y0: -0.3, rim: [0.95, 0.6],
     shape: (g) => {
-      g.beginPath(); g.ellipse(-0.02, 1.25, 0.86, 0.95, 0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.roundRect(-0.36, -0.2, 0.62, 0.9, 0.1); g.fill();
-      g.beginPath(); g.moveTo(0.1, 0.3); g.lineTo(0.5, 0.42); g.lineTo(0.68, 0.52); g.lineTo(0.72, 0.68); g.lineTo(0.68, 0.76); g.lineTo(0.78, 0.86); g.lineTo(0.74, 0.96);
-      g.quadraticCurveTo(0.98, 1.14, 0.97, 1.2); g.lineTo(0.8, 1.32); g.quadraticCurveTo(0.86, 1.5, 0.8, 1.62); g.lineTo(0.5, 1.9); g.lineTo(0, 1.2); g.closePath(); g.fill();
-    }, fill: paper('#3A3C43', '#24252B'),
-    detail: (g) => { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(-0.18, 1.2, 0.17, 0.24, 0.2, 0, Math.PI * 2); g.fill(); } });
-  const up = part({ w: 0.9, h: L1 + 0.9, x0: -0.45, y0: -L1 - 0.45, shape: (g) => limb(g, L1, 0.78, 0.66), fill: paper('#2F3137', '#25262C'), rim: [0.8, 0.3] });
-  const fo = part({ w: 0.8, h: L2 + 0.8, x0: -0.4, y0: -L2 - 0.4, shape: (g) => limb(g, L2, 0.64, 0.52), fill: paper('#2B2D33', '#232429'), rim: [0.8, 0.3],
-    detail: (g) => { g.fillStyle = '#4C4F57'; g.fillRect(-0.4, -L2 + 0.02, 0.8, 0.14); } });
+      g.beginPath(); g.ellipse(0, 1.22, 0.8, 0.94, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(-0.7, 1.0); g.bezierCurveTo(-0.66, 0.5, -0.32, 0.2, 0, 0.18); g.bezierCurveTo(0.32, 0.2, 0.66, 0.5, 0.7, 1.0); g.closePath(); g.fill();
+      g.beginPath(); g.roundRect(-0.3, -0.25, 0.6, 0.75, 0.12); g.fill();
+      [-1, 1].forEach((k) => { g.beginPath(); g.ellipse(k * 0.8, 1.06, 0.13, 0.24, 0, 0, Math.PI * 2); g.fill(); });
+    }, fill: paper('#3A3C43', '#26272D'),
+    detail: (g) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 0.2, 0.32, 0.1, 0, 0, Math.PI * 2); g.fill(); } });
+  const face = part({ w: 1.5, h: 1.8, x0: -0.75, y0: 0.15, rim: [0, 0],
+    shape: (g) => { g.beginPath(); g.moveTo(-0.56, 1.25); g.bezierCurveTo(-0.58, 1.72, 0.58, 1.72, 0.56, 1.25); g.bezierCurveTo(0.54, 0.7, 0.28, 0.34, 0, 0.32); g.bezierCurveTo(-0.28, 0.34, -0.54, 0.7, -0.56, 1.25); g.closePath(); g.fill(); },
+    fill: paper('#4E5058', '#3E4047'),
+    detail: (g) => {
+      g.fillStyle = 'rgba(0,0,0,.26)'; g.beginPath(); g.ellipse(0, 1.36, 0.46, 0.085, 0, 0, Math.PI * 2); g.fill();          // тень под бровями
+      g.fillStyle = 'rgba(0,0,0,.30)'; g.beginPath(); g.moveTo(0.01, 1.22); g.lineTo(-0.08, 0.9); g.lineTo(0.09, 0.88); g.closePath(); g.fill();   // нос
+      g.fillStyle = 'rgba(0,0,0,.26)'; g.beginPath(); g.roundRect(-0.15, 0.62, 0.3, 0.045, 0.02); g.fill();                    // рот
+    } });
+  const up = part({ w: 1.1, h: L1 + 1.1, x0: -0.55, y0: -L1 - 0.55, shape: (g) => limb(g, L1, 0.96, 0.8), fill: paper('#43454D', '#34363D'), rim: [0.85, 0.55] });
+  const fo = part({ w: 1.0, h: L2 + 1.0, x0: -0.5, y0: -L2 - 0.5, shape: (g) => limb(g, L2, 0.8, 0.66), fill: paper('#3F4149', '#33353C'), rim: [0.6, 0.6],
+    detail: (g) => { g.fillStyle = '#5A5D66'; g.fillRect(-0.5, -L2 + 0.02, 1.0, 0.16); } });
   const hands = [0, 1, 2].map((m) => part({ w: 1.4, h: 1.5, x0: -0.7, y0: -1.3, shape: (g) => handPath(g, m), fill: paper('#8A8D95', '#6E7179'), rim: [0.7, 0.2] }));
-  return { torso, head, up, fo, hands, opt: { basic: false, emi: 0.55, shadow: true } };
+  return { torso, head, face, up, fo, hands, opt: { basic: false, emi: 0.55, shadow: true } };
 }
 // ── B · «Визор» ──
 function buildB(renderer) {
@@ -194,6 +203,7 @@ export function host25d(kind, renderer) {
     const P = kind === 'B' ? buildB(renderer) : buildA(renderer);
     const mk = (p, z = 0) => { const g = new THREE.Group(); const m = planeOf(p, renderer, P.opt); g.add(m); if (P.opt.shadow) { const s = shadowOf(p, renderer); s.position.z = -0.01; g.add(s); } g.position.z = z; return g; };
     rig.torso.add(mk(P.torso)); rig.head.add(mk(P.head));
+    if (P.face) { rig.face = mk(P.face, 0.02); rig.head.add(rig.face); }
     if (P.opt.visor) { visor = ecgPlane(renderer, 1.05, 0.46, 2.2); visor.position.set(0, 1.11, 0.1); rig.head.add(visor); }
     def = { up: () => mk(P.up), fo: () => mk(P.fo), hands: () => P.hands.map((h) => mk(h)) };
   }
@@ -215,8 +225,34 @@ export function host25d(kind, renderer) {
     tmp.copy(P.look); root.worldToLocal(tmp); const lx = tmp.x - rig.torso.position.x;
     rig.head.rotation.z = (P.tilt || 0) - (P.nod || 0) * 0.6 * Math.sign(lx || 1) - Math.max(-0.12, Math.min(0.12, lx * 0.02));
     rig.head.position.y = (kind === 'A' ? NECK - 0.3 : NECK) - (P.nod || 0) * 0.4;
-    if (kind === 'A') rig.head.scale.x = lx < -0.8 ? -1 : 1;
+    if (rig.face) {   // маска лица: поворот к цели и наклон вниз (на стол)
+      const hz = tmp.z - 0.1, hy = tmp.y - (NECK + 1.0), yawA = Math.atan2(lx, Math.max(0.5, hz)), pitA = Math.atan2(hy, Math.hypot(lx, hz));
+      const fx = Math.max(-0.2, Math.min(0.2, yawA * 0.28)), fy = Math.max(-0.17, Math.min(0.05, pitA * 0.3 - (P.nod || 0) * 0.8));
+      rig.face.position.set(fx, fy, 0.02); rig.face.scale.set(1 - Math.abs(fx) * 0.9, 1 + Math.min(0, fy) * 0.5, 1);
+      rig.head.rotation.z = (P.tilt || 0) * 0.6 - fx * 0.15;
+    }
     if (visor) visor.position.x = Math.max(-0.16, Math.min(0.16, lx * 0.03));
+    if (kind === 'A') {   // руки на столе: плечо — наклонная плоскость к локтю на столе, предплечье и кисть лежат на столе
+      const tx0 = rig.torso.position.x, V3 = (x, y, z) => new THREE.Vector3(x, y, z), m4 = new THREE.Matrix4();
+      rig.arms.forEach((A, i) => {
+        const s = A.side; tmp.copy(P.hands[i]); root.worldToLocal(tmp);
+        const pt = P.point?.[i] ?? 0, op = P.open?.[i] ?? 0, y0 = 0.045 + i * 0.006;
+        const S = V3(s * SH[0] + tx0, SH[1] - 0.12, 0.06), B0 = V3(s * 1.72 + tx0, y0, 0.6);
+        const rest = V3(s * 0.72 + tx0, y0, 2.55), opn = V3(s * 3.1 + tx0, y0, 2.0);
+        const T = rest.clone().lerp(V3(tmp.x, y0, tmp.z), pt).lerp(opn, op * (1 - pt));
+        const R = L2 + 0.95, dv = T.clone().sub(B0); dv.y = 0; const d = dv.length(), dir = dv.normalize();
+        const E = d > R ? T.clone().addScaledVector(dir, -R) : B0.clone(); E.y = y0;
+        const ud = E.clone().sub(S), ul = ud.length(), yA = ud.multiplyScalar(-1 / ul);
+        const zA = V3(0, 0.25, 1); zA.addScaledVector(yA, -zA.dot(yA)).normalize(); const xA = new THREE.Vector3().crossVectors(yA, zA);
+        A.up.position.copy(S); A.up.quaternion.setFromRotationMatrix(m4.makeBasis(xA, yA, zA)); A.up.scale.set(1, ul / L1, 1);
+        const fyA = dir.clone().negate(), fzA = V3(0, 1, 0), fxA = new THREE.Vector3().crossVectors(fyA, fzA);
+        const q = new THREE.Quaternion().setFromRotationMatrix(m4.makeBasis(fxA, fyA, fzA));
+        A.fo.position.copy(E); A.fo.quaternion.copy(q);
+        A.hand.position.copy(E).addScaledVector(dir, L2); A.hand.position.y = y0 + 0.004; A.hand.quaternion.copy(q); A.hand.scale.set(-s, 1, 1);
+        const mode = pt > 0.5 ? 1 : op > 0.5 ? 2 : 0; A.hs.forEach((m, k) => { m.visible = k === mode; });
+      });
+      return;
+    }
     rig.arms.forEach((A, i) => {
       tmp.copy(P.hands[i]); root.worldToLocal(tmp);
       const sx = A.side * SH[0] * (kind === 'B' ? 1.03 : 1) + rig.torso.position.x, sy = SH[1];
