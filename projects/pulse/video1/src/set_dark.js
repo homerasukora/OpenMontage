@@ -2,6 +2,7 @@
 // интерфейс Pulse Market по реальным названиям с сайта (Markets · Trade · Screener · Analytics), подпись «Иллюстрация».
 import { THREE, C, F, W, H, cv, txt, rr, ECG, logoImg, section, illus, chipCv, plaqueCv, glassCv, card, refresh, alpha, mirror, seg, ramp, win, lerp, E as EZ } from './fx.js';
 import { panelBase, glossFloor, glowPlane, siteLines } from '../styles/src/ui.js';
+import { person } from './figures.js';
 
 const PX = 190;
 function terminalBase() {
@@ -79,8 +80,12 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
   tTk.position.set(TW / 2 - 0.25 - 600 / PX / 2 - 0.2, TH / 2 - 1.45 - 620 / PX / 2, 0.75);
   term.add(tBody, tBase, tMk, tTk);
 
+  // 6 · фигурка с плакатом «!» справа от текста рисков
+  const man = person(renderer); man.position.set(4.9, -3.3, -1.6); man.rotation.y = -0.18; scene.add(man);
+  const manKey = new THREE.DirectionalLight('#ffffff', 2.0); manKey.position.set(9, 6, 9); manKey.target = man; scene.add(manKey);
+  const manRim = new THREE.PointLight(C.or, 30, 9, 2); manRim.position.set(6.2, 1.5, -2.5); scene.add(manRim);
   glossFloor(scene, [], { y: -3.3, center: [0, -1], warm: [0, -3] });
-  const sync = mirror(scene, [venues, ways, term], { y: -3.3, refl: 0.14 });
+  const sync = mirror(scene, [venues, ways, term, man], { y: -3.3, refl: 0.14 });
   const top = new THREE.DirectionalLight('#dfe4ff', 0.8); top.position.set(-4, 10, 6); scene.add(top);
   const rim = new THREE.DirectionalLight(C.or, 5); rim.position.set(0, 3, -10); scene.add(rim);
 
@@ -89,7 +94,7 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
   const tT0 = SC.terminal.start, tSelf = wt('terminal', 'самой'), tVia = wt('terminal', 'через'), tEx = wt('terminal', 'Например'), tFin = wt('terminal', 'А') - 0.3;
   const tRiskEnd = tT0 - 0.35;
   cue(tPoly, 'card', 0.8); cue(tKal, 'card', 0.8); cue(tR0 - 0.2, 'low', 0.9); cue(tSelf, 'card', 0.7); cue(tVia, 'card', 0.8); cue(tEx, 'whoosh', 0.7); cue(tEx + 0.4, 'swell', 0.6);
-  mus(tR0 - 0.3, 'risk'); mus(tT0, 'beat');
+  mus(tR0 - 0.3, 'risk'); cue(wt('risk', 'риском') - 0.1, 'flip', 0.7); mus(tT0, 'beat');
   HIDE.push([tR0 - 0.3, tRiskEnd + 0.05], [tEx - 0.1, tFin]);
 
   function frame(t) {
@@ -109,13 +114,19 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
     term.visible = t > tEx - 0.1;
     term.position.set(0, -0.45 - (1 - ta) * 0.8, -7 * (1 - ta)); alpha(term, ta);
     tMk.position.z = 0.35 + 0.25 * EZ.out(seg(t, tEx + 0.4, tEx + 1.1)); tTk.position.z = 0.75 + 0.35 * EZ.out(seg(t, tEx + 0.6, tEx + 1.3));
+    // фигурка выходит снизу на «Важно», поднимает плакат на «риском», плакат качается на «потерять»
+    const mIn = EZ.out(seg(t, tR0 - 0.4, tR0 + 0.5)) * (1 - EZ.inOut(seg(t, tRiskEnd - 0.45, tRiskEnd + 0.1)));
+    man.visible = mIn > 0.002; man.scale.setScalar(0.92 * Math.max(0.002, mIn)); manRim.intensity = 30 * mIn;
+    const lift = EZ.back(seg(t, wt('risk', 'риском') - 0.2, wt('risk', 'риском') + 0.3));
+    const tLose = wt('risk', 'потерять'), wob = Math.sin((t - tLose) * 9) * Math.exp(-Math.max(0, t - tLose) * 1.6) * (t > tLose ? 1 : 0) + Math.sin(t * 1.7) * 0.15;
+    man.userData.update(lift, wob);
     // в блоке рисков сцена уходит в темноту и расфокус
     const dim = ramp(t, tR0 - 0.5, 0.5) * (1 - ramp(t, tRiskEnd - 0.2, 0.5));
     ecg.material.color.setRGB(...new THREE.Color(C.or).multiplyScalar(2.4 * (1 - 0.92 * dim)).toArray());
     const k = seg(t, tV0 - 1, tFin);
     camera.position.set(lerp(0.8, -0.6, k), lerp(1.0, 1.2, k), lerp(23.5, 22.5, k) + (t > tEx ? 1.6 : 0) * ta); camera.lookAt(0, 0.3, 0);
     sync();
-    return { focus: camera.position.distanceTo(new THREE.Vector3(0, 0.4, 0.4)), aperture: 220, maxBlur: 13, bloom: [0.6, 0.55, 0.92], vig: 0.55 + dim * 0.2, ca: 0.9, exposure: 1 - dim * 0.55, tm: 0, lock: 1 };
+    return { focus: camera.position.distanceTo(new THREE.Vector3(0, 0.4, 0.4)), aperture: 220, maxBlur: 13, bloom: [0.6, 0.55, 0.92], vig: 0.55 + dim * 0.2, ca: 0.9, exposure: 1 - dim * 0.4, tm: 0, lock: 1 };
   }
   function overlay(ctx, t) {
     if (t < tR0 - 0.3) {

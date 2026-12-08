@@ -4,6 +4,7 @@
 // Без мерцания: никаких тонких линий и смены прозрачности/записи глубины у движущихся слоёв.
 import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, font, section, illus, snow, mirror, seg, ramp, lerp, E as EZ } from './fx.js';
 import { glossFloor, glowPlane } from '../styles/src/ui.js';
+import { cathedral } from './figures.js';
 
 const PX = 190;
 const TITLE = ['Будет ли в Москве снежный', 'покров 1 января?'];
@@ -99,8 +100,12 @@ export async function build({ E, cue, mus, SC, wt }) {
   const rowY = (i) => CY + (CH / 2 - (ROWY[i] + RH / 2)) / PX;
   const rowX = -CW / PX / 2 + (56 + RW / 2) / PX;
 
+  // Москва: собор Василия Блаженного, нарисован кодом; «строится» справа от карточки, когда звучит вопрос
+  const cat = cathedral(renderer); cat.position.set(4.5, -3.1, -2.8); cat.rotation.y = -0.38; cat.scale.setScalar(1.0); scene.add(cat);
+  const catKey = new THREE.DirectionalLight('#ffffff', 1.1); catKey.position.set(8, 6, 8); catKey.target = cat; scene.add(catKey);
+  const catRim = new THREE.PointLight(C.or, 26, 9, 2); catRim.position.set(5.8, 0.5, -5.2); scene.add(catRim);
   glossFloor(scene, [], { y: -3.1, center: [0, -1], warm: [0.5, -3] });
-  const sync = mirror(scene, [cardG, ...rows.map((r) => r.g)], { y: -3.1, refl: 0.12 });
+  const sync = mirror(scene, [cardG, cat, ...rows.map((r) => r.g)], { y: -3.1, refl: 0.12 });
   const top = new THREE.DirectionalLight('#dfe4ff', 0.8); top.position.set(-4, 10, 6); scene.add(top);
   const flakes = snow(scene, renderer, { n: 380, box: [30, 13, 12], center: [0, 2, -1], size: 0.15 });
 
@@ -111,7 +116,7 @@ export async function build({ E, cue, mus, SC, wt }) {
   cue(tEv, 'card', 0.8); cue(tOutc, 'card', 0.7); cue(tYes, 'tick', 0.7); cue(tNo, 'tick', 0.6);
   cue(tEach, 'slide', 0.8); cue(tMkt, 'pop', 0.7); cue(tSnow, 'chime', 0.8);
   for (let k = 0; k < 6; k++) cue(lerp(tQ0, tQ1, k / 6), 'type', 0.25);
-  cue(tQ1 + 0.1, 'tick', 0.5);
+  cue(tQ1 + 0.1, 'tick', 0.5); cue(tEx + 0.3, 'riser', 0.45); cue(tEx + 1.2, 'pop', 0.5);
   mus(tRem, 'soft');
 
   const nChars = TITLE.join('').length;
@@ -120,7 +125,13 @@ export async function build({ E, cue, mus, SC, wt }) {
   function frame(t) {
     // карточка выплывает на «событие», шаблон вопроса — на «вопрос», вопрос про снег печатается после «Например»
     const ca = EZ.out(seg(t, tEv - 0.35, tEv + 0.6));
-    cardG.position.set(0, CY - (1 - ca) * 0.5, -3.5 * (1 - ca));
+    // на «Например» карточка сдвигается влево, справа вырастает собор
+    const sx = -2.25 * EZ.inOut(seg(t, tEx - 0.15, tEx + 0.75));
+    cat.userData.parts.forEach(({ o, d }) => { const u = EZ.back(seg(t, tEx + 0.2 + d, tEx + 0.75 + d)); o.visible = u > 0.002; o.scale.set(1, Math.max(0.002, u), 1); });
+    cat.userData.cap.visible = t > tSnow; cat.userData.cap.scale.set(1, Math.max(0.01, ramp(t, tSnow, 1.2)), 1);
+    cat.rotation.y = -0.38 + 0.12 * seg(t, tEx, s.end + 1);
+    catRim.intensity = 26 * ramp(t, tEx, 0.8);
+    cardG.position.set(sx, CY - (1 - ca) * 0.5, -3.5 * (1 - ca));
     const ph = q(ramp(t, tQ - 0.1, 0.35) * (1 - ramp(t, tEx, 0.35)));
     const chars = Math.round(nChars * seg(t, tQ0 - 0.05, tQ1 - 0.1)), hi = q(ramp(t, tSnow - 0.3, 0.45));
     const st = `${ph}|${chars}|${hi}`;
@@ -134,7 +145,7 @@ export async function build({ E, cue, mus, SC, wt }) {
       const rs = `${la}|${pa}`;
       if (rs !== r.st) { drawRow(r.c, { ...r, la, pa }); r.f.material.map.needsUpdate = true; r.st = rs; }
       r.g.visible = a > 0.001;
-      r.g.position.set(lerp(rowX, 0, sp), lerp(rowY(i), CY - 0.05 - i * 1.75, sp) - (1 - a) * 0.15, cardG.position.z + 0.15 + (1 - a) * -1.2 + sp * 3.0);
+      r.g.position.set(lerp(sx + rowX, -1.1, sp), lerp(rowY(i), CY - 0.05 - i * 1.75, sp) - (1 - a) * 0.15, cardG.position.z + 0.15 + (1 - a) * -1.2 + sp * 3.0);
       r.g.scale.setScalar(lerp(1, 0.86, sp));
       r.tag.material.opacity = ramp(t, tMkt - 0.25, 0.4);
       // на «да»/«нет» строка чуть выходит вперёд
@@ -153,7 +164,7 @@ export async function build({ E, cue, mus, SC, wt }) {
     // фокус на строках, когда они впереди; карточка позади мягко уходит в расфокус
     const fz = lerp(0.1, 0.55, sp);
     const focus = camera.position.distanceTo(new THREE.Vector3(0, CY, fz));
-    return { focus, aperture: 110 * sp, maxBlur: 7, bloom: [0.5, 0.5, 0.95], vig: 0.5, ca: 0.6, tm: 0, lock: 1 };
+    return { focus, aperture: 70 * sp, maxBlur: 7, bloom: [0.5, 0.5, 0.95], vig: 0.5, ca: 0.6, tm: 0, lock: 1 };
   }
   // цепочка «СОБЫТИЕ → ИСХОДЫ → РЫНКИ» — чёткая подпись сверху (2D), текущий шаг оранжевым
   const steps = [['СОБЫТИЕ', tEv - 0.1], ['ИСХОДЫ', tOutc - 0.1], ['РЫНКИ', tEach - 0.1]];
