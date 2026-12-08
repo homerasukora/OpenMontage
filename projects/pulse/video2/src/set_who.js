@@ -7,6 +7,7 @@ import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, font, logoImg, le
 import { glowPlane } from '../styles/src/ui.js';
 import { glassM, orangeGlass, glowMat, usdc, dollar, pulseScreen, brands, BRANDS, KALSHI, dust, glint, solidBack } from './kit.js';
 import { avatar } from './avatar.js';
+import { host25d } from './host25d.js';
 
 const PW = 1200, PH = 1640, PPX = 300;            // лист: холст и плотность (4.0 × 5.47 ед.)
 const INK = '#1D1E22', GREY = '#7A7C84', MARK = 'rgba(255,92,26,.30)';
@@ -108,7 +109,8 @@ export async function build({ E, cue, mus, wt, SC }) {
   glint(scene, { amp: 0.35, period: 12 });
 
   // ведущий
-  const host = avatar(); host.position.set(0, -2.9, -5.3); host.scale.setScalar(1.3); scene.add(host);
+  const HV = new URLSearchParams(location.search).get('host');   // пробные 2.5D-варианты ведущего: ?host=A|B|C
+  const host = HV ? host25d(HV, renderer) : avatar(); if (HV) host.position.set(0, 0, -4.4); else { host.position.set(0, -2.9, -5.3); host.scale.setScalar(1.3); } scene.add(host);
 
   // листы
   const mkSheet = (draw, x, z, ry) => {

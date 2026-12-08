@@ -21,7 +21,7 @@ async function open(scale) {
     if (!fs.existsSync(f)) { console.error('404', p); return route.fulfill({ status: 404, body: 'nf' }); }
     route.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
-  await page.goto(`http://pulse.local/index.html?scale=${scale}`);
+  await page.goto(`http://pulse.local/index.html?scale=${scale}&host=${process.env.HOST || ''}`);
   await Promise.race([page.waitForFunction(() => window.READY === true, null, { timeout: 600000, polling: 500 }), new Promise((_, rej) => page.on('pageerror', (e) => rej(e)))]);
   return { browser, page };
 }
