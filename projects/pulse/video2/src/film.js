@@ -95,6 +95,7 @@ export async function boot(scale = 1) {
     { t: mid('who', 'common'), set: 'common' },
     { t: mid('common', 'login'), set: 'steps' },
     { t: mid('tpsl', 'caveats'), set: 'caveats' },
+    { t: wt('caveats', 'если') - 0.35, set: 'who' },   // «…это Kalshi» — возврат к столу-досье
     { t: mid('caveats', 'fit'), set: 'fit' },
     { t: mid('fit', 'choose'), set: 'choose' },
     { t: mid('choose', 'risk'), set: 'risk' },

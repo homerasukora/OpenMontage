@@ -69,7 +69,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   const tIn = wt('caveats', 'эти') - 0.6, tPage = wt('caveats', 'странице'), tIf = wt('caveats', 'если'), tReg = wt('caveats', 'регулируемая'), tK = wt('caveats', 'Калши');
   cue(s.start - 0.1, 'low', 0.6); cue(tSet, 'swell', 0.5); for (let j = 0; j < 5; j++) cue(tEach - 0.3 + j * 0.42 + 0.3, 'tick', 0.45); cue(tHold, 'card', 0.6);
   cue(tBefore - 0.3, 'whoosh', 0.6); cue(tSpr, 'marker', 0.6); cue(tThin, 'slide', 0.6); for (let k = 0; k < 3; k++) cue(tThin + 0.4 + k * 0.25, 'tick', 0.5); cue(tDiff, 'hit', 0.6);
-  cue(tIn, 'pop', 0.7); cue(tIf - 0.3, 'whoosh', 0.6); cue(tReg, 'low', 0.7);
+  cue(tIn, 'pop', 0.7); cue(tReg, 'low', 0.7);
   mus(s.start - 0.3, 'dark'); mus(tBefore, 'beat');
 
   const CAM = [[s.start - 0.6, [0.4, 0.8, 19.5], [0, -0.6, 0]], [tBefore - 0.4, [0.6, 0.8, 18.5], [0, -0.6, 0]], [tBefore + 0.6, [BX + 0.4, 1.4, 25], [BX - 0.6, 0.2, 0]],
