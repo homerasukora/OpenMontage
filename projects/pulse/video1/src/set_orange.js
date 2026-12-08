@@ -89,11 +89,8 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
   }
 
   // звук и субтитры
-  [t0, tV].forEach((x) => cue(x, 'hit', 0.8));
-  cue(tAlm, 'flip', 0.8); cue(tOut, 'whoosh', 0.6); cue(tMk - 0.1, 'hit', 0.9); cue(tPM, 'tick', 0.6); cue(tCena - 0.3, 'pulse', 0.8); cue(tTease, 'pop', 0.9);
   cue(tF + 0.1, 'hit', 0.9); cue(tF + 0.6, 'pulse', 0.8); cue(SC.terminal.end + 0.6, 'logo', 1);
-  mus(0, 'intro'); mus(tMk, 'beat'); mus(tF, 'outro');
-  HIDE.push([0, tOut - 0.05], [tOut, tPM + 0.75]);
+  mus(tF, 'outro');
 
   function frame(t) {
     const hook = t < 40;
@@ -133,5 +130,5 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
   function overlay(ctx, t) {
     if (t < 40) section(ctx, '01 / Определение', { dark: true });
   }
-  return { scene, camera, frame, overlay };
+  return { scene, camera, frame, overlay, ink: true };
 }

@@ -3,6 +3,7 @@
 // Оранжевый режим — заголовки (хук, финал), тёмный — данные (2.5D-интерфейс, стол с монетами, график).
 import { THREE, C, W, H, clamp, engine, ready, subs, grain, watermark, section, loadTiming, TM, SC, norm, lerp, seg, wt } from './fx.js';
 import * as ORANGE from './set_orange.js';
+import * as HOOK from './set_hook.js';
 import * as EVENT from './set_event.js';
 import * as SHARES from './set_shares.js';
 import * as PRICE from './set_price.js';
@@ -75,10 +76,11 @@ export async function boot(scale = 1) {
   E = engine(gl, { scale });
   out.width = E.SW; out.height = E.SH;
   const ctx = { E, cue, mus, HIDE, SC, wt };
-  SETS = { orange: await ORANGE.build(ctx), event: await EVENT.build(ctx), shares: await SHARES.build(ctx), price: await PRICE.build(ctx), dark: await DARK.build(ctx) };
+  SETS = { hookA: await HOOK.buildA(ctx), hookB: await HOOK.buildB(ctx), orange: await ORANGE.build(ctx), event: await EVENT.build(ctx), shares: await SHARES.build(ctx), price: await PRICE.build(ctx), dark: await DARK.build(ctx) };
   const mid = (a, b) => (SC[a].end + SC[b].start) / 2;
   CUTS = [
-    { t: 0, set: 'orange' },
+    { t: 0, set: 'hookA' },
+    { t: wt('hook', 'Что') - 0.25, set: 'hookB' },
     { t: mid('hook', 'event'), set: 'event' },
     { t: mid('event', 'shares'), set: 'shares' },
     { t: mid('shares', 'price'), set: 'price' },
@@ -128,8 +130,9 @@ export function renderAt(t) {
   const oa = B ? 1 - u : 1;
   if (SA.overlay) { c2d.save(); c2d.globalAlpha = oa; SA.overlay(c2d, t); c2d.restore(); }
   if (B && top.overlay) { c2d.save(); c2d.globalAlpha = u; top.overlay(c2d, t); c2d.restore(); }
-  const orangeNow = (B ? (u > 0.5 ? B : A) : A) === 'orange';
-  if (!(orangeNow && t > 40)) watermark(c2d, { dark: orangeNow });
+  const now = B ? (u > 0.5 ? B : A) : A, ink = SETS[now].ink;
+  const orangeNow = typeof ink === 'function' ? ink(t) : !!ink;
+  if (!(now === 'orange' && t > 40)) watermark(c2d, { dark: SETS[now].wm ?? orangeNow });
   drawCaptions(c2d, t, orangeNow);
   grain(c2d, 0.055);
   // затемнение в начале и в конце

@@ -1,161 +1,177 @@
-// Сцена 2 · Событие → исходы → рынки (2.5D). Цепочка стеклянных плашек, затем карточка события как в терминале;
-// строки «Да»/«Нет» отделяются от карточки и становятся отдельными рынками. На «запомните этот снег» — снег.
-import { THREE, C, F, W, cv, txt, rr, ECG, section, illus, chipCv, plaqueCv, glassCv, card, refresh, snow, alpha, mirror, seg, ramp, win, lerp, E as EZ } from './fx.js';
-import { panelBase, glossFloor, glowPlane, siteLines } from '../styles/src/ui.js';
+// Сцена 2 · Событие → исходы → рынки. Чистый тёмный план: одна карточка рынка в стиле сайта, глянцевый пол, тёплое зарево.
+// «событие» — карточка-шаблон; «исходами» — две строки; «да»/«нет» — подписи строк; «Например» — печатается вопрос про снег;
+// «Каждый исход — отдельный рынок» — строки выходят из карточки вперёд и становятся отдельными рынками; «запомните» — снег.
+// Без мерцания: никаких тонких линий и смены прозрачности/записи глубины у движущихся слоёв.
+import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, font, section, illus, snow, mirror, seg, ramp, lerp, E as EZ } from './fx.js';
+import { glossFloor, glowPlane } from '../styles/src/ui.js';
 
 const PX = 190;
-function ghost(title, rows) {
-  const [c, g] = panelBase(900, 620, title, { glow: false });
-  rows.forEach((v, i) => { const y = 170 + i * 100; g.fillStyle = 'rgba(255,255,255,.06)'; rr(g, 44, y, 812, 38, 10); g.fill(); g.fillStyle = i ? 'rgba(255,255,255,.4)' : C.or; rr(g, 44, y, 812 * v, 38, 10); g.fill(); });
-  return c;
-}
 const TITLE = ['Будет ли в Москве снежный', 'покров 1 января?'];
-function cardCv(chars, hiSnow) {
-  const [c, g] = panelBase(1500, 760, 'Событие');
-  // заголовок печатается по мере озвучки; «снежный покров» подсвечивается на «снег»
+const CW = 1500, CH = 840;
+const ROWY = [372, 532], RH = 132, RW = 1388;
+
+function face(c, renderer, { fade = false } = {}) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(c.width / PX, c.height / PX),
+    new THREE.MeshBasicMaterial({ map: tex(c, renderer), transparent: true, depthWrite: !fade, alphaTest: fade ? 0 : 0.5, toneMapped: false }));
+  if (fade) m.renderOrder = 5;
+  m.userData.cv = c; return m;
+}
+const slab = (w, h, r) => new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.14, 5, r),
+  new THREE.MeshPhysicalMaterial({ color: '#111216', roughness: 0.3, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.45 }));
+
+function snowflake(g, x, y, r) {
+  g.strokeStyle = '#FFFFFF'; g.lineWidth = 6; g.lineCap = 'round';
+  for (let k = 0; k < 3; k++) {
+    const a = k * Math.PI / 3, cx = Math.cos(a), sy = Math.sin(a);
+    g.beginPath(); g.moveTo(x - cx * r, y - sy * r); g.lineTo(x + cx * r, y + sy * r); g.stroke();
+    for (const s of [-1, 1]) for (const b of [-1, 1]) {
+      const px = x + s * cx * r * 0.6, py = y + s * sy * r * 0.6, ba = a + b * 0.75 + (s < 0 ? Math.PI : 0);
+      g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(ba) * r * 0.32, py + Math.sin(ba) * r * 0.32); g.stroke();
+    }
+  }
+}
+// карточка: ph — непрозрачность шаблона «Вопрос о будущем?», chars — сколько букв вопроса напечатано, hi — подсветка «снежный покров»
+function drawCard(c, { ph, chars, hi }) {
+  const g = c.getContext('2d'); g.clearRect(0, 0, CW, CH);
+  g.fillStyle = '#18191D'; rr(g, 0, 0, CW, CH, 40); g.fill();
+  g.fillStyle = '#23324A'; rr(g, 56, 52, 118, 118, 26); g.fill(); snowflake(g, 115, 111, 38);
+  txt(g, 'ПОГОДА', 206, 86, { w: 500, size: 36, fam: F.mono, col: C.t3, track: 0.1 });
+  if (ph > 0.01) {
+    g.globalAlpha = ph; txt(g, 'Вопрос о будущем?', 204, 158, { w: 600, size: 62, fam: F.text, col: C.t2 }); g.globalAlpha = 1;
+    if (ph < 1 && chars === 0) return;
+  }
   let left = chars;
   TITLE.forEach((ln, i) => {
     const s = ln.slice(0, Math.max(0, left)); left -= ln.length;
     if (!s) return;
-    const y = 190 + i * 92;
-    if (hiSnow > 0) {
-      // раскраска слов «снежный», «покров»
-      let x = 60;
-      for (const w of s.split(/(\s+)/)) {
-        const hot = /снежн|покров/.test(w);
-        const ww = txt(g, w, x, y, { w: 650, size: 76, col: hot ? `rgba(255,${Math.round(243 - 166 * hiSnow)},${Math.round(245 - 245 * hiSnow)},1)` : C.t1, track: -0.02 });
-        x += ww;
-      }
-    } else txt(g, s, 60, y, { w: 650, size: 76, col: C.t1, track: -0.02 });
+    let x = 204; const y = 160 + i * 80;
+    for (const w of s.split(/(\s+)/)) {
+      const hot = hi > 0 && /^(снежн|покров)/.test(w);
+      const col = hot ? `rgb(255,${Math.round(243 - 166 * hi)},${Math.round(245 - 245 * hi)})` : C.t1;
+      x += txt(g, w, x, y, { w: 600, size: 66, fam: F.text, col, track: -0.01 });
+    }
   });
-  // гнёзда под строки исходов
-  for (const y of [395, 555]) { g.fillStyle = 'rgba(255,255,255,.035)'; rr(g, 50, y, 1400, 132, 26); g.fill(); g.setLineDash([6, 10]); g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; rr(g, 50, y, 1400, 132, 26); g.stroke(); g.setLineDash([]); }
-  return c;
+  // гнёзда строк исходов
+  for (const y of ROWY) { g.fillStyle = 'rgba(255,255,255,.035)'; rr(g, 56, y, RW, RH, 26); g.fill(); }
+  txt(g, '◷ 1 янв. 2027', 60, CH - 54, { w: 500, size: 38, fam: F.text, col: C.t3 });
 }
-function rowCv(label, hot, market) {
-  const w = 1400, h = 132, c = cv(w, h), g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#22232A'); gr.addColorStop(1, '#191A1F');
-  g.fillStyle = gr; rr(g, 0, 0, w, h, 26); g.fill();
-  g.strokeStyle = hot ? 'rgba(255,110,40,.6)' : 'rgba(255,255,255,.14)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, 25); g.stroke();
-  g.fillStyle = hot ? C.or : '#8E9099'; rr(g, 36, 30, 10, 72, 5); g.fill();
-  txt(g, label, 82, 88, { w: 650, size: 62, col: C.t1, track: -0.02 });
-  if (market > 0) { g.globalAlpha = market; txt(g, 'ОТДЕЛЬНЫЙ РЫНОК', w - 50, 84, { w: 500, size: 34, fam: F.mono, col: hot ? C.or : C.t2, align: 'right', track: 0.06 }); g.globalAlpha = 1; }
+// строка исхода в стиле сайта: цветная метка, подпись, процент
+function drawRow(c, { label, la, pct, pa, yes }) {
+  const g = c.getContext('2d'); g.clearRect(0, 0, RW, RH);
+  g.fillStyle = '#202127'; rr(g, 0, 0, RW, RH, 26); g.fill();
+  g.fillStyle = yes ? C.yes : C.no; rr(g, 34, 32, 10, 68, 5); g.fill();
+  if (la > 0.01) { g.globalAlpha = la; txt(g, label, 80, 88, { w: 700, size: 64, fam: F.disp, col: C.t1, track: -0.02 }); }
+  if (pa > 0.01) {
+    g.globalAlpha = pa;
+    font(g, 700, 66, F.disp); const col = yes ? '#4ADE80' : '#FF6B6B';
+    txt(g, `${pct}%`, RW - 44, 90, { w: 700, size: 66, col, align: 'right', track: -0.02 });
+  }
+  g.globalAlpha = 1;
+}
+function tagCv(hot) {
+  const c = cv(760, 92), g = c.getContext('2d');
+  g.fillStyle = hot ? C.or : C.t2; g.beginPath(); g.arc(30, 46, 11, 0, Math.PI * 2); g.fill();
+  txt(g, 'ОТДЕЛЬНЫЙ РЫНОК', 58, 59, { w: 500, size: 38, fam: F.mono, col: hot ? C.or : C.t2, track: 0.08 });
   return c;
 }
 
-function tileCv(label, hot) {
-  const [c, g] = glassCv(760, 420, { hot, r: 44 });
-  g.fillStyle = hot ? C.or : '#8E9099'; rr(g, 52, 70, 12, 120, 6); g.fill();
-  txt(g, 'ОТДЕЛЬНЫЙ РЫНОК', 90, 104, { w: 500, size: 32, fam: F.mono, col: hot ? C.or : C.t2, track: 0.08 });
-  txt(g, label, 86, 300, { w: 800, size: 170, col: C.t1, track: -0.03 });
-  txt(g, 'исход', 700, 300, { w: 500, size: 40, fam: F.text, col: C.t3, align: 'right' });
-  return c;
-}
-
-export async function build({ E, cue, mus, HIDE, SC, wt }) {
+export async function build({ E, cue, mus, SC, wt }) {
   const { renderer, env } = E;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#08090B'); scene.environment = env;
   const camera = new THREE.PerspectiveCamera(22, W / 1080, 0.3, 200);
-  glowPlane(scene, renderer, { x: 0.6, y: 0.6, z: -9, w: 30, h: 16, opacity: 0.75 });
-  siteLines(scene, { z: -10.5 });
-  const gA = new THREE.Group(); gA.add(card(ghost('Скринер', [0.7, 0.45, 0.8, 0.3]), renderer, PX, { bright: 0.5 })); gA.position.set(-10.2, 1.8, -9); scene.add(gA);
-  const gB = new THREE.Group(); gB.add(card(ghost('Аналитика', [0.55, 0.35, 0.62, 0.25]), renderer, PX, { bright: 0.5 })); gB.position.set(10.8, 1.0, -8.5); scene.add(gB);
-  // линия пульса в глубине
-  const pts = [], yL = -0.9, zL = -3.8;
-  pts.push(new THREE.Vector3(-22, yL, zL), new THREE.Vector3(7.5 - 1.1, yL, zL));
-  for (const [u, v] of ECG) pts.push(new THREE.Vector3(7.5 + u * 1.1, yL - v * 1.2, zL));
-  pts.push(new THREE.Vector3(22, yL, zL));
-  const pc = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) pc.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(pc, 900, 0.026, 8, false), new THREE.MeshBasicMaterial({ color: new THREE.Color(C.or).multiplyScalar(2.4), toneMapped: false })));
+  glowPlane(scene, renderer, { x: 0.4, y: 0.8, z: -9, w: 32, h: 17, opacity: 0.6 });
 
-  // цепочка «Событие → Исходы → Рынки»
-  const chain = new THREE.Group(); scene.add(chain);
-  const pl = (s) => card(plaqueCv(s, { w: 820, h: 220, size: 96 }), renderer, PX);
-  const pEv = pl('Событие'), pOut = pl('Исходы'), pMk = pl('Рынки');
-  const pMkHot = card(plaqueCv('Рынки', { w: 820, h: 220, size: 96, hot: true }), renderer, PX);
-  const dx = 5.6;
-  pEv.position.set(-dx, 0, 0); pOut.position.set(0, 0, 0); pMk.position.set(dx, 0, 0); pMkHot.position.set(dx, 0, 0.01);
-  chain.add(pEv, pOut, pMk, pMkHot);
-  const arrows = [];
-  for (const x of [-dx / 2, dx / 2]) {
-    const ac = cv(200, 120), ag = ac.getContext('2d'); txt(ag, '→', 100, 92, { w: 500, size: 96, fam: F.text, col: C.or, align: 'center' });
-    const a = card(ac, renderer, PX, { bright: 1.6 }); a.position.set(x, 0.05, 0); chain.add(a); arrows.push(a);
-  }
-  // «Да» / «Нет» под «Исходы»
-  const tagYes = card(chipCv('ДА', null, { hot: true, w: 360, h: 140 }), renderer, PX), tagNo = card(chipCv('НЕТ', null, { w: 360, h: 140 }), renderer, PX);
-  tagYes.position.set(-1.05, -1.25, 0); tagNo.position.set(1.05, -1.25, 0); chain.add(tagYes, tagNo);
+  const CY = 0.35;
+  // карточка события
+  const cardC = cv(CW, CH); drawCard(cardC, { ph: 0, chars: 0, hi: 0 });
+  const cardF = face(cardC, renderer), cardB = slab(CW / PX, CH / PX, 0.2); cardF.position.z = 0.072;
+  const cardG = new THREE.Group(); cardG.add(cardB, cardF); scene.add(cardG);
+  // строки «Да» / «Нет» — отдельные объекты (позже уходят вперёд как отдельные рынки)
+  const rowsDef = [{ label: 'Да', pct: 25, yes: true }, { label: 'Нет', pct: 75, yes: false }];
+  const rows = rowsDef.map((d) => {
+    const c = cv(RW, RH); drawRow(c, { ...d, la: 0, pa: 0 });
+    const f = face(c, renderer), b = slab(RW / PX, RH / PX, 0.12); f.position.z = 0.072;
+    const tag = face(tagCv(d.yes), renderer, { fade: true }); tag.material.opacity = 0; tag.material.depthWrite = true; tag.material.alphaTest = 0.02;
+    tag.position.set(-RW / PX / 2 + 760 / PX / 2, RH / PX / 2 + 0.36, 0.08);
+    const g = new THREE.Group(); g.add(b, f, tag); scene.add(g);
+    return { ...d, c, f, b, tag, g, st: '' };
+  });
+  const rowY = (i) => CY + (CH / 2 - (ROWY[i] + RH / 2)) / PX;
+  const rowX = -CW / PX / 2 + (56 + RW / 2) / PX;
 
-  // карточка события и две строки-исхода
-  const cardC = cardCv(0, 0), cardM = card(cardC, renderer, PX);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(cardC.width / PX - 0.3, cardC.height / PX - 0.3, 0.12), new THREE.MeshPhysicalMaterial({ color: '#101115', roughness: 0.25, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.5 }));
-  body.position.z = -0.08;
-  const cardG = new THREE.Group(); cardG.add(body, cardM); scene.add(cardG);
-  const rows = [['Да', true], ['Нет', false]].map(([l, hot]) => { const m = card(rowCv(l, hot, 0), renderer, PX); m.userData.l = l; m.userData.hot = hot; scene.add(m); return m; });
-  const tiles = [card(tileCv('Да', true), renderer, PX), card(tileCv('Нет', false), renderer, PX)]; tiles.forEach((m) => scene.add(m));
-  const CY = 0.25;                                      // центр карточки (низ выше зоны субтитров)
-  const rowY = (i) => CY + (760 / 2 - (395 + 66 + i * 160)) / PX;
-
-  glossFloor(scene, [], { y: -3.3, center: [0, -1], warm: [1.0, -3] });
-  const sync = mirror(scene, [cardG, ...rows, ...tiles, chain, gA, gB], { y: -3.3, refl: 0.14 });
+  glossFloor(scene, [], { y: -3.1, center: [0, -1], warm: [0.5, -3] });
+  const sync = mirror(scene, [cardG, ...rows.map((r) => r.g)], { y: -3.1, refl: 0.12 });
   const top = new THREE.DirectionalLight('#dfe4ff', 0.8); top.position.set(-4, 10, 6); scene.add(top);
-  const rim = new THREE.DirectionalLight(C.or, 5); rim.position.set(0, 3, -10); scene.add(rim);
-  const flakes = snow(scene, renderer, { n: 650, box: [34, 14, 16], center: [0, 1.8, -2], size: 0.1 });
+  const flakes = snow(scene, renderer, { n: 380, box: [30, 13, 12], center: [0, 2, -1], size: 0.15 });
 
   const s = SC.event;
-  const tEv = wt('event', 'событие'), tOutc = wt('event', 'исходами'), tYes = wt('event', 'да'), tNo = wt('event', 'нет');
+  const tEv = wt('event', 'событие'), tQ = wt('event', 'вопрос'), tOutc = wt('event', 'исходами'), tYes = wt('event', 'да'), tNo = wt('event', 'нет');
   const tEx = wt('event', 'Например'), tQ0 = wt('event', 'Будет'), tQ1 = wt('event', 'января', 1, true);
   const tEach = wt('event', 'Каждый'), tMkt = wt('event', 'рынок'), tRem = wt('event', 'запомните'), tSnow = wt('event', 'снег');
-  cue(tEv, 'card', 0.8); cue(tOutc, 'card', 0.7); cue(tYes, 'tick', 0.7); cue(tNo, 'tick', 0.6); cue(tEx, 'whoosh', 0.6);
+  cue(tEv, 'card', 0.8); cue(tOutc, 'card', 0.7); cue(tYes, 'tick', 0.7); cue(tNo, 'tick', 0.6);
   cue(tEach, 'slide', 0.8); cue(tMkt, 'pop', 0.7); cue(tSnow, 'chime', 0.8);
   for (let k = 0; k < 6; k++) cue(lerp(tQ0, tQ1, k / 6), 'type', 0.25);
+  cue(tQ1 + 0.1, 'tick', 0.5);
   mus(tRem, 'soft');
 
   const nChars = TITLE.join('').length;
-  let lastChars = -1, lastHi = -1, lastMk = -1;
+  let cardSt = '';
+  const q = (x) => Math.round(x * 20) / 20;
   function frame(t) {
-    // цепочка: сначала по центру крупно, с «Например» уезжает вверх и уменьшается
-    const up = EZ.inOut(seg(t, tEx - 0.1, tEx + 0.7));
-    chain.position.set(0, lerp(0.9, 3.55, up), lerp(0, -0.6, up)); chain.scale.setScalar(lerp(1, 0.5, up));
-    alpha(pEv, ramp(t, tEv - 0.15, 0.35, EZ.out)); pEv.position.z = (1 - ramp(t, tEv - 0.15, 0.45, EZ.out)) * 3;
-    alpha(arrows[0], ramp(t, tOutc - 0.35, 0.3)); alpha(pOut, ramp(t, tOutc - 0.15, 0.35, EZ.out)); pOut.position.z = (1 - ramp(t, tOutc - 0.15, 0.45, EZ.out)) * 3;
-    const tagsA = 1 - up;
-    alpha(tagYes, ramp(t, tYes - 0.1, 0.3, EZ.out) * tagsA); alpha(tagNo, ramp(t, tNo - 0.1, 0.3, EZ.out) * tagsA);
-    alpha(arrows[1], ramp(t, tOutc + 0.2, 0.3) * 0.999); alpha(pMk, ramp(t, tOutc + 0.2, 0.4) * 0.45);
-    alpha(pMkHot, ramp(t, tMkt - 0.2, 0.35));
-    // карточка
-    const ca = EZ.out(seg(t, tEx - 0.05, tEx + 0.7));
-    cardG.position.set(0, CY - (1 - ca) * 0.6, -6 * (1 - ca)); alpha(cardG, ca);
-    const chars = Math.round(nChars * seg(t, tQ0 - 0.05, tQ1 - 0.1)), hi = ramp(t, tSnow - 0.3, 0.4);
-    if (chars !== lastChars || Math.abs(hi - lastHi) > 0.02) {
-      const g = cardC.getContext('2d'); g.clearRect(0, 0, cardC.width, cardC.height); g.drawImage(cardCv(chars, hi), 0, 0); refresh(cardM); lastChars = chars; lastHi = hi;
-    }
-    // строки исходов: въезжают в гнёзда, на «Каждый исход» выходят вперёд и расходятся
-    const sp = EZ.inOut(seg(t, tEach - 0.1, tEach + 0.9));
-    const mk = ramp(t, tMkt - 0.2, 0.4);
-    rows.forEach((m, i) => {
-      const a = EZ.out(seg(t, tEx + 0.35 + i * 0.12, tEx + 0.9 + i * 0.12));
-      m.position.set(lerp(0, i ? 2.4 : -2.4, sp), lerp(rowY(i), CY - 0.15, sp), 0.06 + a * 0.06 + sp * 2.8);
-      m.scale.setScalar(lerp(1, 0.55, sp)); m.rotation.y = lerp(0, i ? -0.08 : 0.08, sp);
-      const swap = EZ.inOut(seg(sp, 0.25, 0.75));
-      alpha(m, a * (1 - swap));
-      const tl = tiles[i]; tl.position.copy(m.position); tl.position.x = lerp(i ? 1.2 : -1.2, i ? 2.55 : -2.55, sp); tl.rotation.copy(m.rotation);
-      tl.scale.setScalar(lerp(0.6, 1, swap)); alpha(tl, swap);
-      if (i === 0 && Math.abs(mk - lastMk) > 0.02) {
-        for (const r of rows) { const g = r.userData.cv.getContext('2d'); g.clearRect(0, 0, 1400, 132); g.drawImage(rowCv(r.userData.l, r.userData.hot, mk), 0, 0); refresh(r); }
-        lastMk = mk;
-      }
+    // карточка выплывает на «событие», шаблон вопроса — на «вопрос», вопрос про снег печатается после «Например»
+    const ca = EZ.out(seg(t, tEv - 0.35, tEv + 0.6));
+    cardG.position.set(0, CY - (1 - ca) * 0.5, -3.5 * (1 - ca));
+    const ph = q(ramp(t, tQ - 0.1, 0.35) * (1 - ramp(t, tEx, 0.35)));
+    const chars = Math.round(nChars * seg(t, tQ0 - 0.05, tQ1 - 0.1)), hi = q(ramp(t, tSnow - 0.3, 0.45));
+    const st = `${ph}|${chars}|${hi}`;
+    if (st !== cardSt) { drawCard(cardC, { ph, chars, hi }); cardF.material.map.needsUpdate = true; cardSt = st; }
+
+    // строки: выезжают из глубины в гнёзда на «исходами»; на «Каждый исход» выходят вперёд и расходятся
+    const sp = EZ.inOut(seg(t, tEach - 0.1, tEach + 0.95));
+    rows.forEach((r, i) => {
+      const a = EZ.out(seg(t, tOutc - 0.2 + i * 0.14, tOutc + 0.45 + i * 0.14));
+      const la = q(ramp(t, (i ? tNo : tYes) - 0.12, 0.3)), pa = q(ramp(t, tQ1 + 0.05 + i * 0.1, 0.35));
+      const rs = `${la}|${pa}`;
+      if (rs !== r.st) { drawRow(r.c, { ...r, la, pa }); r.f.material.map.needsUpdate = true; r.st = rs; }
+      r.g.visible = a > 0.001;
+      r.g.position.set(lerp(rowX, 0, sp), lerp(rowY(i), CY - 0.05 - i * 1.75, sp) - (1 - a) * 0.15, cardG.position.z + 0.15 + (1 - a) * -1.2 + sp * 3.0);
+      r.g.scale.setScalar(lerp(1, 0.86, sp));
+      r.tag.material.opacity = ramp(t, tMkt - 0.25, 0.4);
+      // на «да»/«нет» строка чуть выходит вперёд
+      const pop = Math.max(0, Math.sin(Math.PI * seg(t, (i ? tNo : tYes) - 0.1, (i ? tNo : tYes) + 0.5)));
+      r.g.position.z += pop * 0.25;
     });
-    // на расхождении карточка отступает назад
-    cardG.position.z -= sp * 1.6; cardG.position.y += sp * 0.2; if (sp > 0) alpha(cardG, ca * (1 - 0.6 * sp));
+    // карточка отступает и темнеет (цветом, без прозрачности)
+    cardG.position.z -= sp * 4.5; cardG.position.y += sp * 0.75;
+    cardF.material.color.setScalar(lerp(1, 0.22, sp));
     // снег
-    const sa = ramp(t, tRem - 0.2, 1.2); flakes.visible = sa > 0.01; flakes.material.opacity = sa * 0.9; flakes.userData.update(t);
-    // камера: лёгкий дрейф
+    const sa = ramp(t, tRem - 0.2, 1.2); flakes.visible = sa > 0.01; flakes.material.opacity = sa * 0.85; flakes.userData.update(t);
+    // камера: медленный наезд, без рывков
     const k = seg(t, s.start - 1, s.end + 1);
-    camera.position.set(lerp(1.4, 0.4, k), lerp(1.2, 0.9, k), lerp(24.5, 22.8, k)); camera.lookAt(0.3, 0.3, 0);
+    camera.position.set(lerp(0.8, 0.2, k), lerp(0.9, 0.7, k), lerp(20.5, 18.8, k)); camera.lookAt(0.1, 0.05, 0);
     sync();
-    const focus = camera.position.distanceTo(new THREE.Vector3(0, 0.3, lerp(up > 0.5 ? 0.6 : 0, 2.8, EZ.inOut(seg(t, tEach, tEach + 0.9)))));
-    return { focus, aperture: 240, maxBlur: 13, bloom: [0.6, 0.55, 0.92], vig: 0.55, ca: 0.9, tm: 0, lock: 1 };
+    // фокус на строках, когда они впереди; карточка позади мягко уходит в расфокус
+    const fz = lerp(0.1, 0.55, sp);
+    const focus = camera.position.distanceTo(new THREE.Vector3(0, CY, fz));
+    return { focus, aperture: 110 * sp, maxBlur: 7, bloom: [0.5, 0.5, 0.95], vig: 0.5, ca: 0.6, tm: 0, lock: 1 };
   }
-  function overlay(ctx, t) { section(ctx, '02 / Событие'); illus(ctx, ramp(t, tEx, 0.4)); }
+  // цепочка «СОБЫТИЕ → ИСХОДЫ → РЫНКИ» — чёткая подпись сверху (2D), текущий шаг оранжевым
+  const steps = [['СОБЫТИЕ', tEv - 0.1], ['ИСХОДЫ', tOutc - 0.1], ['РЫНКИ', tEach - 0.1]];
+  function overlay(ctx, t) {
+    section(ctx, '02 / Событие'); illus(ctx, ramp(t, tEx, 0.4));
+    const size = 30, gap = 64;
+    font(ctx, 500, size, F.mono); ctx.letterSpacing = `${0.08 * size}px`;
+    const ws = steps.map(([s]) => ctx.measureText(s).width); ctx.letterSpacing = '0px';
+    const tw = ws.reduce((a, b) => a + b, 0) + gap * 2 * (steps.length - 1);
+    let x = (W - tw) / 2; const y = 100;
+    steps.forEach(([s, ts], i) => {
+      const on = ramp(t, ts, 0.3), cur = on * (1 - (steps[i + 1] ? ramp(t, steps[i + 1][1], 0.3) : 0));
+      ctx.save(); ctx.globalAlpha = 0.28 + 0.72 * on;
+      txt(ctx, s, x, y, { w: 500, size, fam: F.mono, col: cur > 0.5 ? C.or : on > 0.5 ? C.t1 : C.t3, track: 0.08 });
+      ctx.restore();
+      x += ws[i];
+      if (i < steps.length - 1) { ctx.save(); ctx.globalAlpha = 0.28 + 0.72 * ramp(t, steps[i + 1][1], 0.3); txt(ctx, '→', x + gap, y, { w: 500, size, fam: F.text, col: C.or, align: 'center' }); ctx.restore(); x += gap * 2; }
+    });
+  }
   return { scene, camera, frame, overlay };
 }
