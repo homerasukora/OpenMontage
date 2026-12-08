@@ -1,8 +1,8 @@
-// Сцена 1 · хук (оранжевый режим). Два чёрных монолита с именами «Polymarket» и «Kalshi» (только текст) вырастают
+// Сцена 1 · хук (оранжевый режим). Два монолита из дымчатого стекла с логотипами Polymarket и Kalshi вырастают
 // из оранжевого стола на свои слова; на «при чём тут Pulse Market» сверху опускается тёмный экран-терминал и встаёт
 // на монолит Polymarket; на «четыре вопроса» перед монолитами падают четыре карточки «?». Камера — один пролёт.
 import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, orangeSet, inkMat, lerp, seg, ramp, E as EZ } from './fx.js';
-import { face, pulseScreen, kicker } from './kit.js';
+import { face, pulseScreen, glassM, ink as inkFace, logoCv, brands } from './kit.js';
 
 function nameFace(s) {
   const c = cv(1000, 300), g = c.getContext('2d');
@@ -11,12 +11,13 @@ function nameFace(s) {
 }
 function qCard() {
   const c = cv(400, 520), g = c.getContext('2d');
-  txt(g, '?', 200, 380, { w: 800, size: 340, col: C.or, align: 'center' });
+  txt(g, '?', 200, 380, { w: 800, size: 340, col: '#FFF4EC', align: 'center' });
   return c;
 }
 
 export async function build({ E, cue, mus, wt, SC }) {
   const { renderer, env } = E;
+  await brands();
   const scene = new THREE.Scene(); scene.background = new THREE.Color(C.or);
   const camera = new THREE.PerspectiveCamera(30, W / 1080, 0.2, 300);
   const { wall, key } = orangeSet(scene, { shadow: [-16, 16, 16, -16], w: 300, h: 300 });
@@ -27,23 +28,26 @@ export async function build({ E, cue, mus, wt, SC }) {
 
   // монолиты: растут из стола (масштаб по высоте от основания)
   const MH = 5.2, MW = 3.4, MD = 1.4;
-  const mono = (x, name) => {
+  // монолиты из дымчатого стекла, на лицевой грани — официальные логотипы
+  const smoke = glassM({ att: '#6A2A08', attD: 2.6, rough: 0.1, thick: 1.2, irid: 0.35 });
+  const mono = (x, kind) => {
     const g = new THREE.Group(); g.position.set(x, 0, 0);
-    const geo = new RoundedBoxGeometry(MW, MH, MD, 5, 0.14); geo.translate(0, MH / 2, 0);
-    const b = new THREE.Mesh(geo, ink); b.castShadow = b.receiveShadow = true;
-    const f = face(nameFace(name), renderer, 300); f.position.set(0, MH * 0.62, MD / 2 + 0.01);
+    const geo = new RoundedBoxGeometry(MW, MH, MD, 6, 0.22); geo.translate(0, MH / 2, 0);
+    const b = new THREE.Mesh(geo, smoke); b.castShadow = true;
+    const f = kind === 'poly' ? inkFace(logoCv('poly', { w: 1000, h: 420 }), renderer, 300) : inkFace(logoCv('kalshi', { w: 760, h: 760 }), renderer, 300);
+    f.position.set(0, MH * 0.6, MD / 2 + 0.012);
     g.add(b, f); scene.add(g); return g;
   };
-  const mP = mono(-3.0, 'Polymarket'), mK = mono(3.0, 'Kalshi');
+  const mP = mono(-3.0, 'poly'), mK = mono(3.0, 'kalshi');
   // экран Pulse Market (тёмный, знак — оригинальный PNG)
-  const scr = pulseScreen(renderer); scr.scale.setScalar(0.78); scene.add(scr);
+  const scr = pulseScreen(renderer); scr.scale.setScalar(0.7); scene.add(scr);
   scr.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   // четыре карточки «?»
   const qc = qCard(), qs = [];
   for (let i = 0; i < 4; i++) {
     const g = new THREE.Group();
-    const b = new THREE.Mesh(new RoundedBoxGeometry(1.25, 1.6, 0.16, 4, 0.12), ink); b.castShadow = true;
-    const f = face(qc, renderer, 320); f.position.z = 0.085;
+    const b = new THREE.Mesh(new RoundedBoxGeometry(1.25, 1.6, 0.2, 5, 0.16), smoke); b.castShadow = true;
+    const f = inkFace(qc, renderer, 320); f.position.z = 0.105;
     g.add(b, f); scene.add(g); qs.push(g);
   }
 
@@ -56,7 +60,7 @@ export async function build({ E, cue, mus, wt, SC }) {
 
   // пролёт камеры
   const KP = [[0, -0.6, 0.9, 10.5, -3.0, 3.0, 0], [1.9, 1.2, 1.5, 11.5, 0.6, 3.1, 0], [3.7, -0.8, 7.5, 17.0, -1.8, 3.4, 0],
-    [6.0, 1.4, 7.6, 20.5, -0.3, 2.9, 0.4], [10.4, 1.9, 8.0, 22.5, 0, 2.7, 1.2], [tEnd + 1.2, 2.2, 8.3, 23.5, 0, 2.6, 1.6]];
+    [6.0, 1.4, 7.9, 22.0, -0.3, 3.2, 0.4], [10.4, 1.9, 8.4, 24.5, 0, 3.05, 1.2], [tEnd + 1.2, 2.2, 8.7, 25.5, 0, 2.95, 1.6]];
   const P = new THREE.CatmullRomCurve3(KP.map((k) => new THREE.Vector3(k[1], k[2], k[3])), false, 'centripetal');
   const L = new THREE.CatmullRomCurve3(KP.map((k) => new THREE.Vector3(k[4], k[5], k[6])), false, 'centripetal');
   const uAt = (t) => {
@@ -72,7 +76,7 @@ export async function build({ E, cue, mus, wt, SC }) {
     // экран опускается сверху и встаёт на монолит Polymarket
     const d = EZ.out(seg(t, tPM - 0.25, tPM + 0.7));
     scr.visible = d > 0.001;
-    scr.position.set(-3.0, lerp(14, MH + 1.15, d), lerp(-1.5, 0.15, d)); scr.rotation.set(lerp(-1.1, -0.22, d), lerp(0.6, 0.12, d), 0);
+    scr.position.set(-3.0, lerp(14, MH + 1.05, d), lerp(-1.5, 0.15, d)); scr.rotation.set(lerp(-1.1, -0.22, d), lerp(0.6, 0.12, d), 0);
     scr.position.y += Math.sin(t * 1.4) * 0.04 * d;
     // карточки «?»
     qs.forEach((g, i) => {

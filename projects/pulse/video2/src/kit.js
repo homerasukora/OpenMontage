@@ -25,16 +25,17 @@ export const redraw = (m) => { m.material.map.needsUpdate = true; };
 // стеклянная плита с лицом-холстом
 export function slab(c, renderer, { px = PX, thick = 0.14, r = 0.2, bright = 1 } = {}) {
   const w = c.width / px, h = c.height / px, g = new THREE.Group();
-  const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, thick, 5, Math.min(r, h / 2 - 0.01)), glassMat()); b.castShadow = true;
+  const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, thick, 6, Math.min(r, h / 2 - 0.01)), glassM({ rough: 0.2, att: '#AEB6C8', attD: 6 }));
   const f = face(c, renderer, px, { bright }); f.position.z = thick / 2 + 0.004;
   g.add(b, f); g.userData.face = f; g.userData.body = b; g.userData.w = w; g.userData.h = h;
   return g;
 }
 // тёмный холст-карточка как на сайте
-export function darkCard(w, h, { r = 30, hot = false, bg = '#1A1B20' } = {}) {
+export function darkCard(w, h, { r = 30, hot = false, bg = '#1A1B20', a = 0.58 } = {}) {
   const c = cv(w, h), g = c.getContext('2d');
-  g.fillStyle = bg; rr(g, 0, 0, w, h, r); g.fill();
-  g.strokeStyle = hot ? 'rgba(255,110,40,.55)' : 'rgba(255,255,255,.1)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, r - 1); g.stroke();
+  g.globalAlpha = a; g.fillStyle = bg; rr(g, 0, 0, w, h, r); g.fill(); g.globalAlpha = 1;
+  const hl = g.createLinearGradient(0, 0, 0, h * 0.5); hl.addColorStop(0, 'rgba(255,255,255,.07)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; rr(g, 0, 0, w, h, r); g.fill();
+  g.strokeStyle = hot ? 'rgba(255,110,40,.6)' : 'rgba(255,255,255,.2)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, r - 1); g.stroke();
   return [c, g];
 }
 // чёрная плашка для оранжевого режима
@@ -47,7 +48,7 @@ export function inkCard(w, h, r = 56) {
 export function tagCv(s, { hot = false, size = 38, dark = false } = {}) {
   const m = cv(4, 4).getContext('2d'); font(m, 500, size, F.mono); m.letterSpacing = `${0.08 * size}px`;
   const w = Math.ceil(m.measureText(s).width) + 110, h = Math.round(size * 2.3), c = cv(w, h), g = c.getContext('2d');
-  g.fillStyle = dark ? 'rgba(11,11,12,.92)' : 'rgba(26,27,32,.94)'; rr(g, 0, 0, w, h, h / 2); g.fill();
+  g.fillStyle = dark ? 'rgba(11,11,12,.92)' : 'rgba(30,31,38,.72)'; rr(g, 0, 0, w, h, h / 2); g.fill();
   g.strokeStyle = hot ? 'rgba(255,110,40,.7)' : 'rgba(255,255,255,.14)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, h / 2 - 1); g.stroke();
   g.fillStyle = hot ? C.or : C.t2; g.beginPath(); g.arc(h / 2, h / 2, size * 0.26, 0, 7); g.fill();
   txt(g, s, h / 2 + size * 0.6, h / 2 + size * 0.36, { w: 500, size, fam: F.mono, col: hot ? C.or : C.t1, track: 0.08 });
@@ -62,7 +63,16 @@ export function darkStage(scene, renderer, env, { y = -3.1, glow = [0, 0.6, -9, 
   const top = new THREE.DirectionalLight('#dfe4ff', 0.9); top.position.set(-4, 10, 6); scene.add(top);
   const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(7, 6, 10); scene.add(key);
   const rim = new THREE.DirectionalLight(C.or, 4); rim.position.set(0, 3, -10); scene.add(rim);
+  solidBack(scene);
   return { top, key, rim };
+}
+// зарево и пол — «непрозрачные» (рисуются в проходе, который видит стекло с преломлением), иначе стекло за ними серое
+export function solidBack(scene) {
+  scene.children.forEach((m) => {
+    if (!m.material) return;
+    if (m.material.isShaderMaterial) { m.material.transparent = false; m.material.depthWrite = true; }
+    else if (m.material.blending === THREE.AdditiveBlending) { m.material.transparent = false; m.renderOrder = -1; }
+  });
 }
 
 // ── монета: тело-цилиндр + лицо-холст спереди (читается, когда группа не повёрнута) ──
@@ -127,14 +137,14 @@ export function kalshiStation(renderer) {
 // Polymarket: цепочка блоков (блокчейн) + монета USDC
 export function polyStation(renderer) {
   const root = new THREE.Group(), blocks = [];
-  const bm = graphite('#1E1F25');
+  // стеклянные блоки с синеватым оттенком, внутри — светящееся ядро; звенья — оранжевое стекло
+  const bm = glassM({ rough: 0.1, att: '#2E5CFF', attD: 2.2, thick: 1.2 }), core = glowMat(1.1, '#6F8BFF');
   for (let i = 0; i < 4; i++) {
     const b = new THREE.Group();
-    const cube = new THREE.Mesh(new RoundedBoxGeometry(1.2, 1.2, 1.2, 4, 0.14), bm); cube.castShadow = cube.receiveShadow = true;
-    const edge = new THREE.Mesh(new RoundedBoxGeometry(1.24, 0.08, 1.24, 2, 0.03), glowMat(1.2 + (i === 3 ? 0.8 : 0)));
-    edge.position.y = 0.3;
-    b.add(cube, edge); b.position.set(-2.4 + i * 1.6, 0.6 + (i % 2) * 0.0, 0); root.add(b); blocks.push(b);
-    if (i < 3) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.45, 12), glowMat(1.6)); l.rotation.z = Math.PI / 2; l.position.set(-2.4 + i * 1.6 + 0.8, 0.6, 0); root.add(l); }
+    const cube = new THREE.Mesh(new RoundedBoxGeometry(1.2, 1.2, 1.2, 6, 0.18), bm);
+    const k = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.42, 0.42, 3, 0.08), core);
+    b.add(cube, k); b.position.set(-2.4 + i * 1.6, 0.6 + (i % 2) * 0.0, 0); root.add(b); blocks.push(b);
+    if (i < 3) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.45, 16), orangeGlass({ rough: 0.1, attD: 0.5 })); l.rotation.z = Math.PI / 2; l.position.set(-2.4 + i * 1.6 + 0.8, 0.6, 0); root.add(l); }
   }
   const u = usdc(renderer, 0.62); u.position.set(0.2, 0.62, 1.4); root.add(u);
   root.userData = { blocks, coin: u };
@@ -165,10 +175,10 @@ export function nameplate(renderer, name, sub) { return slab(nameCv(name, sub), 
 // ── кошелёк и ключ ──
 export function wallet(renderer) {
   const root = new THREE.Group();
-  const body = new THREE.Mesh(new RoundedBoxGeometry(3.0, 2.0, 0.7, 5, 0.22), graphite('#24252B')); body.castShadow = true;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(3.0, 2.0, 0.7, 6, 0.26), glassM({ rough: 0.14, att: '#AEB6C8', attD: 3, thick: 1.2 }));
   const flap = new THREE.Group();
-  const fl = new THREE.Mesh(new RoundedBoxGeometry(3.04, 0.9, 0.76, 4, 0.2), graphite('#2C2D34')); fl.position.y = -0.3; flap.add(fl);
-  const strap = new THREE.Mesh(new RoundedBoxGeometry(0.8, 0.42, 0.2, 3, 0.08), glowMat(1.5)); strap.position.set(1.1, -0.42, 0.34); flap.add(strap);
+  const fl = new THREE.Mesh(new RoundedBoxGeometry(3.04, 0.9, 0.76, 5, 0.22), orangeGlass({ rough: 0.12 })); fl.position.y = -0.3; flap.add(fl);
+  const strap = new THREE.Mesh(new RoundedBoxGeometry(0.8, 0.42, 0.2, 3, 0.08), graphite('#2A2B31')); strap.position.set(1.1, -0.42, 0.34); flap.add(strap);
   flap.position.y = 0.75; root.add(body, flap);
   root.userData = { flap, body };
   return root;
@@ -214,3 +224,99 @@ export function counter(ctx, n, name, a = 1) {
   ctx.restore();
 }
 export { toScreen, lerp, seg, ramp, EZ };
+
+// ════════ liquid glass ════════
+// прозрачное стекло с преломлением (transmission): фон за ним размывается и подкрашивается
+export function glassM({ tint = '#ffffff', rough = 0.22, thick = 0.8, att = '#ffffff', attD = 6, ior = 1.45, env = 1.0, irid = 0.25 } = {}) {
+  return new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: rough, transmission: 1, thickness: thick, ior,
+    attenuationColor: new THREE.Color(att), attenuationDistance: attD, clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1,
+    envMapIntensity: env, iridescence: irid, iridescenceIOR: 1.3, iridescenceThicknessRange: [120, 420] });
+}
+export const orangeGlass = (o = {}) => glassM({ tint: '#FFB08A', att: '#FF4D00', attD: 1.6, rough: 0.2, ...o });
+// надпись на стекле: прозрачный фон, мягкие края, глубину не пишет
+export function ink(c, renderer, px = PX, bright = 1) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(c.width / px, c.height / px),
+    new THREE.MeshBasicMaterial({ map: tex(c, renderer), transparent: true, depthWrite: false, toneMapped: false }));
+  m.material.color = new THREE.Color(bright, bright, bright); m.renderOrder = 10; m.userData.cv = c; return m;
+}
+// стеклянная карточка: тело-стекло + надпись-холст на лицевой стороне
+export function glassCard(c, renderer, { px = PX, thick = 0.18, r = 0.22, mat = null, bright = 1, w = null, h = null } = {}) {
+  const W0 = w ?? c.width / px, H0 = h ?? c.height / px, g = new THREE.Group();
+  const b = new THREE.Mesh(new RoundedBoxGeometry(W0, H0, thick, 6, Math.min(r, H0 / 2 - 0.01)), mat || glassM());
+  const f = ink(c, renderer, px, bright); f.position.z = thick / 2 + 0.006;
+  g.add(b, f); g.userData = { body: b, face: f, w: W0, h: H0 }; return g;
+}
+// холст под стекло (без фона): только текст и графика
+export const clearCv = (w, h) => { const c = cv(w, h); return [c, c.getContext('2d')]; };
+
+// логотипы площадок: официальные файлы (assets/brands), без изменений
+const BR = {};
+export const BRANDS = BR;
+export async function brands() {
+  if (BR.done) return BR;
+  const load = async (k, src) => { const im = new Image(); im.src = src; await im.decode(); BR[k] = im; };
+  await Promise.all([load('poly', 'assets/brands/polymarket-logo-white.png'), load('polyIcon', 'assets/brands/polymarket-icon-white.png'),
+    load('kalshi', 'assets/brands/kalshi-logo.png')]);
+  BR.pulse = logoImg(); BR.done = true; return BR;
+}
+// холст с логотипом: poly — белый логотип Polymarket; kalshi — плитка Kalshi; pulse — знак + «Pulse Market»
+export function logoCv(kind, { w = 1200, h = 520 } = {}) {
+  const [c, g] = clearCv(w, h);
+  if (kind === 'poly') { const im = BR.poly, s = Math.min((w * 0.86) / im.width, (h * 0.5) / im.height); g.drawImage(im, (w - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s); }
+  if (kind === 'kalshi') { const im = BR.kalshi, s = Math.min(w, h) * 0.86 / im.width; g.drawImage(im, (w - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s); }
+  if (kind === 'pulse') {
+    const L = BR.pulse || logoImg(); let lh = h * 0.3;
+    const meas = (lh) => { font(g, 700, lh * 0.82, F.disp); g.letterSpacing = `${-0.02 * lh * 0.82}px`; const a = g.measureText('Pulse').width, b = g.measureText('Market').width; g.letterSpacing = '0px'; return [a, b, lh * L.width / L.height + lh * 0.3 + a + lh * 0.22 + b]; };
+    let [w1, w2, tot] = meas(lh); if (tot > w * 0.86) { lh *= w * 0.86 / tot; [w1, w2, tot] = meas(lh); }
+    const lw = lh * L.width / L.height, x0 = (w - tot) / 2, yb = h / 2 + lh * 0.3;
+    g.drawImage(L, x0, h / 2 - lh / 2, lw, lh);
+    txt(g, 'Pulse', x0 + lw + lh * 0.3, yb, { w: 700, size: lh * 0.82, col: C.t1, track: -0.02 });
+    txt(g, 'Market', x0 + lw + lh * 0.3 + w1 + lh * 0.22, yb, { w: 700, size: lh * 0.82, col: C.or, track: -0.02 });
+    void w2;
+  }
+  return c;
+}
+
+// ── 2D-стекло (оверлей): размытая подложка из уже нарисованного кадра + тон + блик + кромка ──
+export function glass2D(ctx, x, y, w, h, r, { tint = 'rgba(255,255,255,.07)', blur = 16, hot = false, dark = false } = {}) {
+  const k = ctx.getTransform().a, a = ctx.globalAlpha;
+  if (a <= 0.01) return;
+  ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = `blur(${(blur * k).toFixed(1)}px)`;
+  const m = blur * 2, sx = Math.max(0, (x - m) * k), sy = Math.max(0, (y - m) * k), sw = Math.min(ctx.canvas.width - sx, (w + 2 * m) * k), sh = Math.min(ctx.canvas.height - sy, (h + 2 * m) * k);
+  ctx.drawImage(ctx.canvas, sx, sy, sw, sh, sx, sy, sw, sh);
+  ctx.filter = 'none'; ctx.setTransform(k, 0, 0, ctx.canvas.height / H, 0, 0);
+  ctx.fillStyle = dark ? 'rgba(11,11,12,.55)' : hot ? 'rgba(255,77,0,.16)' : tint; ctx.fillRect(x, y, w, h);
+  const gl = ctx.createLinearGradient(0, y, 0, y + h); gl.addColorStop(0, 'rgba(255,255,255,.16)'); gl.addColorStop(0.45, 'rgba(255,255,255,.02)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gl; ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  ctx.save(); rr(ctx, x + 1, y + 1, w - 2, h - 2, r - 1);
+  const e = ctx.createLinearGradient(x, y, x + w * 0.6, y + h); e.addColorStop(0, hot ? 'rgba(255,140,80,.85)' : 'rgba(255,255,255,.42)'); e.addColorStop(0.5, 'rgba(255,255,255,.06)'); e.addColorStop(1, hot ? 'rgba(255,90,20,.45)' : 'rgba(255,255,255,.18)');
+  ctx.strokeStyle = e; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+}
+// стеклянная пилюля с текстом
+export function pill2D(ctx, s, cx, cy, { size = 26, hot = false, a = 1, mono = true, col = null } = {}) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  font(ctx, mono ? 500 : 600, size, mono ? F.mono : F.disp); ctx.letterSpacing = mono ? `${0.1 * size}px` : '0px';
+  const tw = ctx.measureText(s).width; ctx.letterSpacing = '0px';
+  const h = size * 2.1, w = tw + size * 2.4;
+  glass2D(ctx, cx - w / 2, cy - h / 2, w, h, h / 2, { hot });
+  txt(ctx, s, cx, cy + size * 0.36, { w: mono ? 500 : 600, size, fam: mono ? F.mono : F.disp, col: col || (hot ? '#FFD2BC' : C.t1), align: 'center', track: mono ? 0.1 : -0.01 });
+  ctx.restore();
+}
+// индикатор этапов 1–5: стеклянная полоса сверху, по ней переезжает оранжевый «ползунок»
+export const STEPS5 = ['ВХОД', 'ПОПОЛНЕНИЕ', 'СКРИНЕР', 'АНАЛИТИКА', 'TP / SL'];
+export function stepBar(ctx, pos, a = 1) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const w = 1100, h = 74, x = (W - w) / 2, y = 42, sw = w / 5;
+  glass2D(ctx, x, y, w, h, h / 2);
+  const p = Math.max(0, Math.min(4, pos)), sx = x + p * sw + 6;
+  glass2D(ctx, sx, y + 6, sw - 12, h - 12, (h - 12) / 2, { hot: true });
+  STEPS5.forEach((s, i) => {
+    const d = Math.abs(p - i), on = Math.max(0, 1 - d);
+    txt(ctx, s, x + sw * i + sw / 2, y + h / 2 + 9, { w: 600, size: 25, fam: F.mono, col: i <= p + 0.5 ? (on > 0.5 ? '#FFFFFF' : C.t2) : C.t3, align: 'center', track: 0.1 });
+  });
+  ctx.restore();
+}

@@ -1,13 +1,13 @@
 // Сцена 11 · «как выбрать — четыре вопроса» (оранжевый режим, закрывает петлю из хука).
-// Четыре чёрные карточки лежат на столе лицом вниз; на «Первый… Четвёртый» встают по очереди. На CTA — складываются
+// Четыре карточки из дымчатого стекла лежат на столе лицом вниз; на «Первый… Четвёртый» встают по очереди. На CTA — складываются
 // в стопку слева, справа крупно вопрос к зрителю.
 import { THREE, RoundedBoxGeometry, C, F, W, H, cv, txt, rr, orangeSet, inkMat, lerp, seg, ramp, E as EZ } from './fx.js';
-import { face } from './kit.js';
+import { glassM, ink as inkFace } from './kit.js';
 
 const Q = [['ПОПОЛНЕНИЕ', ['$ или', 'стейблкоины?']], ['БИРЖА', ['Нужна', 'регулируемая?']], ['ИНСТРУМЕНТЫ', ['Скринер', 'и аналитика?']], ['ВХОД И ЯЗЫК', ['Почта', 'и русский?']]];
 function icon(g, k, x, y) {
-  g.save(); g.translate(x, y); g.strokeStyle = C.or; g.fillStyle = C.or; g.lineWidth = 16; g.lineCap = 'round'; g.lineJoin = 'round';
-  if (k === 0) { g.beginPath(); g.arc(-50, 0, 70, 0, 7); g.stroke(); txt(g, '$', -50, 30, { w: 800, size: 90, col: C.or, align: 'center' }); g.beginPath(); g.arc(70, 0, 70, 0, 7); g.stroke(); txt(g, 'USD', 70, 16, { w: 800, size: 40, col: C.or, align: 'center' }); }
+  g.save(); g.translate(x, y); g.strokeStyle = '#FFFFFF'; g.fillStyle = '#FFFFFF'; g.lineWidth = 16; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (k === 0) { g.beginPath(); g.arc(-50, 0, 70, 0, 7); g.stroke(); txt(g, '$', -50, 30, { w: 800, size: 90, col: '#FFFFFF', align: 'center' }); g.beginPath(); g.arc(70, 0, 70, 0, 7); g.stroke(); txt(g, 'USD', 70, 16, { w: 800, size: 40, col: '#FFFFFF', align: 'center' }); }
   if (k === 1) { g.beginPath(); g.moveTo(0, -85); g.lineTo(75, -55); g.lineTo(70, 20); g.quadraticCurveTo(50, 70, 0, 90); g.quadraticCurveTo(-50, 70, -70, 20); g.lineTo(-75, -55); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-30, 0); g.lineTo(-5, 25); g.lineTo(35, -25); g.stroke(); }
   if (k === 2) { [[-70, 40], [-20, 90], [30, 60], [80, 130]].forEach(([bx, h]) => { rr(g, bx - 20, 80 - h, 40, h, 8); g.fill(); }); g.fillRect(-100, 86, 210, 10); }
   if (k === 3) { g.beginPath(); rr(g, -95, -60, 190, 125, 14); g.stroke(); g.beginPath(); g.moveTo(-90, -52); g.lineTo(0, 15); g.lineTo(90, -52); g.stroke(); }
@@ -15,8 +15,8 @@ function icon(g, k, x, y) {
 }
 function cardCv(k) {
   const c = cv(720, 920), g = c.getContext('2d');
-  txt(g, String(k + 1), 60, 160, { w: 800, size: 150, col: C.or, track: -0.03 });
-  txt(g, Q[k][0], 660, 92, { w: 500, size: 34, fam: F.mono, col: 'rgba(242,243,245,.55)', align: 'right', track: 0.1 });
+  txt(g, String(k + 1), 60, 160, { w: 800, size: 150, col: '#FFFFFF', track: -0.03 });
+  txt(g, Q[k][0], 660, 92, { w: 500, size: 34, fam: F.mono, col: 'rgba(255,240,230,.8)', align: 'right', track: 0.1 });
   icon(g, k, 360, 390);
   Q[k][1].forEach((s, i) => txt(g, s, 60, 690 + i * 92, { w: 700, size: 78, col: '#F2F3F5', track: -0.02 }));
   return c;
@@ -30,11 +30,13 @@ export async function build({ E, cue, mus, wt, SC, HIDE }) {
   wall.rotation.x = -Math.PI / 2; key.position.set(-8, 18, 12); key.shadow.camera.updateProjectionMatrix();
   const ink = inkMat(); ink.clearcoat = 0.7; ink.clearcoatRoughness = 0.06; ink.envMap = env; ink.envMapIntensity = 0.2;
   const CW = 3.4, CH = 4.35;
+  // карточки из дымчатого стекла (как монолиты в хуке)
+  const smoke = glassM({ att: '#5A2206', attD: 1.7, rough: 0.12, thick: 1.0, irid: 0.35 });
   const cards = [0, 1, 2, 3].map((k) => {
     const g = new THREE.Group(), piv = new THREE.Group(); g.add(piv); scene.add(g);
-    const geo = new RoundedBoxGeometry(CW, CH, 0.18, 4, 0.2); geo.translate(0, CH / 2, 0);
-    const b = new THREE.Mesh(geo, ink); b.castShadow = b.receiveShadow = true;
-    const f = face(cardCv(k), renderer, 212); f.position.set(0, CH / 2, 0.095);
+    const geo = new RoundedBoxGeometry(CW, CH, 0.26, 6, 0.26); geo.translate(0, CH / 2, 0);
+    const b = new THREE.Mesh(geo, smoke); b.castShadow = true;
+    const f = inkFace(cardCv(k), renderer, 212); f.position.set(0, CH / 2, 0.135);
     piv.add(b, f); return { g, piv };
   });
   const s = SC.choose;

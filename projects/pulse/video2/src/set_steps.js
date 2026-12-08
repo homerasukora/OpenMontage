@@ -1,4 +1,4 @@
-// Сцены 4–8 · пять удобств терминала, счётчик «1 / 5 … 5 / 5». Станции стоят в ряд, камера переезжает между ними.
+// Сцены 4–8 · пять удобств терминала; сверху стеклянная полоса «этап N из 5» с ползунком. Станции стоят в ряд, камера переезжает между ними.
 // 1 Вход: окно входа (почта печатается, «Войти через Google», пароль перечёркивается) → 3D-кошелёк → из него выезжает ключ.
 // 2 Пополнение: шесть сетей-каналов сходятся в торговый счёт Polygon, по каналам катятся USDC/USDT; плашка «от $15».
 // 3 Скринер: таблица рынков, пять наборов; на «Без фаворита» и «Скоро закрытие» строки пересортировываются.
@@ -6,7 +6,7 @@
 // исполнение чуть ниже уровня; затем завершённый рынок — монеты сами катятся в кошелёк. Всё — «Иллюстрация».
 import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, font, logoImg, illus, mirror, lerp, seg, ramp, E as EZ } from './fx.js';
 import { glossFloor, glowPlane } from '../styles/src/ui.js';
-import { face, redraw, slab, graphite, glassMat, glowMat, darkCard, tagCv, usdc, usdt, wallet, keyObj, counter, kicker } from './kit.js';
+import { face, redraw, slab, graphite, glassMat, glowMat, darkCard, tagCv, usdc, usdt, wallet, keyObj, glassM, orangeGlass, solidBack, stepBar, pill2D } from './kit.js';
 
 const PX = 190;
 const SX = { login: 0, deposit: 30, screener: 60, analytics: 90, tpsl: 120, pay: 137 };
@@ -14,8 +14,8 @@ const SX = { login: 0, deposit: 30, screener: 60, analytics: 90, tpsl: 120, pay:
 // ── 1 · окно входа ──
 function drawLogin(c, { chars, gHi, pw, gone }) {
   const g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
-  g.fillStyle = '#16171B'; rr(g, 0, 0, w, h, 40); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, 39); g.stroke();
+  g.fillStyle = 'rgba(22,23,27,.55)'; rr(g, 0, 0, w, h, 40); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, 39); g.stroke();
   const L = logoImg(), lh = 64, lw = lh * L.width / L.height; g.drawImage(L, 60, 56, lw, lh);
   const w1 = txt(g, 'Pulse', 60 + lw + 20, 110, { w: 700, size: 52, col: C.t1, track: -0.02 }); txt(g, 'Market', 60 + lw + 20 + w1 + 12, 110, { w: 700, size: 52, col: C.or, track: -0.02 });
   txt(g, 'Вход', 60, 230, { w: 700, size: 76, col: C.t1, track: -0.02 });
@@ -113,7 +113,7 @@ const PATH = [0.3, 0.33, 0.29, 0.36, 0.42, 0.39, 0.47, 0.53, 0.5, 0.58, 0.63, 0.
 const LVL = 0.72;
 function drawChart(c, { prog, sell, gap }) {
   const g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
-  g.fillStyle = '#15161A'; rr(g, 0, 0, w, h, 36); g.fill(); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, 35); g.stroke();
+  g.fillStyle = 'rgba(21,22,26,.55)'; rr(g, 0, 0, w, h, 36); g.fill(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, 35); g.stroke();
   const x0 = 70, x1 = 1040, yT = 90, yB = h - 90, Y = (v) => yB - (yB - yT) * v;
   g.fillStyle = 'rgba(255,255,255,.05)'; for (let k = 0; k <= 4; k++) g.fillRect(x0, yT + (yB - yT) * k / 4, x1 - x0 + 200, 2);
   // уровни: тейк-профит (оранжевый пунктир) и стоп-лосс (серый)
@@ -163,35 +163,36 @@ export async function build({ E, cue, mus, wt, SC }) {
   const top = new THREE.DirectionalLight('#dfe4ff', 0.9); top.position.set(-4, 10, 6); scene.add(top);
   const rim = new THREE.DirectionalLight(C.or, 4); rim.position.set(0, 3, -10); scene.add(rim);
   const keyL = new THREE.DirectionalLight('#ffffff', 1.3); keyL.position.set(7, 6, 10); scene.add(keyL);
+  solidBack(scene);
   const groups = [];
   const G = (x) => { const g = new THREE.Group(); g.position.x = x; scene.add(g); groups.push(g); return g; };
 
   // 1 · вход
   const g1 = G(SX.login);
   const lc = cv(1000, 1000); drawLogin(lc, { chars: 0, gHi: 0, pw: 0, gone: 0 });
-  const win = new THREE.Group(); const wb = new THREE.Mesh(new RoundedBoxGeometry(1000 / PX, 1000 / PX, 0.14, 5, 0.2), glassMat()); const wf = face(lc, renderer, PX); wf.position.z = 0.075; win.add(wb, wf);
+  const win = new THREE.Group(); const wb = new THREE.Mesh(new RoundedBoxGeometry(1000 / PX, 1000 / PX, 0.2, 6, 0.26), glassM({ rough: 0.2, att: '#AEB6C8', attD: 6 })); const wf = face(lc, renderer, PX); wf.position.z = 0.105; win.add(wb, wf);
   win.position.set(-3.1, 0.3, 0); win.rotation.y = 0.12; win.scale.setScalar(1.12); g1.add(win);
-  const wal = wallet(renderer); wal.position.set(3.9, -1.0, 0.5); wal.rotation.y = -0.25; g1.add(wal);
+  const wal = wallet(renderer); wal.position.set(3.9, -0.35, 0.5); wal.rotation.y = -0.25; g1.add(wal);
   const key = keyObj(); key.scale.setScalar(0.8); g1.add(key);
   const tagAuto = face(tagCv('СОЗДАН АВТОМАТИЧЕСКИ', { size: 34 }), renderer, 125), tagKey = face(tagCv('ЭКСПОРТ КЛЮЧА', { hot: true, size: 34 }), renderer, 125);
-  tagAuto.position.set(3.9, -2.55, 1.4); tagKey.position.set(3.9, 2.85, 1.0); g1.add(tagAuto, tagKey);
+  tagAuto.position.set(3.9, -2.05, 1.4); tagKey.position.set(3.9, 3.05, 1.0); g1.add(tagAuto, tagKey);
   const wLight = new THREE.PointLight(C.or, 0, 8, 2); wLight.position.set(3.6, 0.5, 3); g1.add(wLight);
 
   // 2 · пополнение
   const g2 = G(SX.deposit);
   const NETS = ['BSC', 'Polygon', 'Ethereum', 'Base', 'Arbitrum', 'Optimism'];
   const ACC = new THREE.Vector3(3.0, 0.1, 0);
-  const tubeOff = graphite('#2A2B31'), tubeOn = glowMat(1.5);
+  const tubeOff = glassM({ rough: 0.15, att: '#AEB6C8', attD: 3 }), tubeOn = orangeGlass({ rough: 0.1, attD: 0.6 });
   const curves = NETS.map((_, i) => { const y = 2.0 - i * 0.88; return new THREE.CubicBezierCurve3(new THREE.Vector3(-4.6, y, 0), new THREE.Vector3(-1.8, y, 0), new THREE.Vector3(0.2, 0.1, 0), ACC.clone()); });
-  const tubes = curves.map((cu) => { const m = new THREE.Mesh(new THREE.TubeGeometry(cu, 80, 0.09, 10, false), tubeOff); g2.add(m); return m; });
+  const tubes = curves.map((cu) => { const m = new THREE.Mesh(new THREE.TubeGeometry(cu, 80, 0.13, 14, false), tubeOff); g2.add(m); return m; });
   const netCv = (s) => { const c = cv(420, 100), g = c.getContext('2d'); txt(g, s, 410, 70, { w: 600, size: 54, col: C.t1, align: 'right', track: -0.01 }); return c; };
   NETS.forEach((s, i) => { const f = face(netCv(s), renderer, 190); f.position.set(-4.9 - 1.1, 2.0 - i * 0.88, 0); g2.add(f); });
   const accC = (() => { const [c, g] = darkCard(900, 560, { r: 40, hot: true, bg: '#16171B' }); txt(g, 'ТОРГОВЫЙ СЧЁТ', 60, 110, { w: 500, size: 38, fam: F.mono, col: C.or, track: 0.1 }); txt(g, 'Polygon', 60, 270, { w: 800, size: 120, col: C.t1, track: -0.03 }); txt(g, 'USDC', 60, 420, { w: 600, size: 56, fam: F.mono, col: C.t2 }); return c; })();
   const acc = slab(accC, renderer, { px: 200 }); acc.position.set(5.6, 0.1, 0); g2.add(acc);
   const min = slab((() => { const [c, g] = darkCard(700, 300, { r: 44, bg: '#16171B' }); txt(g, 'от', 60, 200, { w: 500, size: 70, fam: F.text, col: C.t2 }); txt(g, '$15', 640, 222, { w: 800, size: 170, col: C.or, align: 'right', track: -0.03 }); return c; })(), renderer, { px: 210 });
-  min.position.set(5.6, -2.3, 0.6); g2.add(min);
-  const bigU = usdc(renderer, 0.85), bigT = usdt(renderer, 0.85); bigU.position.set(-1.6, 3.0, 1); bigT.position.set(0.5, 3.0, 1); g2.add(bigU, bigT);
-  const flow = []; for (let j = 0; j < 18; j++) { const m = (j % 2 ? usdt : usdc)(renderer, 0.27); g2.add(m); flow.push(m); }
+  min.position.set(5.6, 2.25, 0.6); g2.add(min);
+  const bigU = usdc(renderer, 0.85), bigT = usdt(renderer, 0.85); bigU.position.set(-1.6, 2.55, 1); bigT.position.set(0.5, 2.55, 1); g2.add(bigU, bigT);
+  const flow = []; for (let j = 0; j < 6; j++) { const m = (j % 2 ? usdt : usdc)(renderer, 0.27); g2.add(m); flow.push(m); }
 
   // 3 · скринер
   const g3 = G(SX.screener);
@@ -219,7 +220,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   // 5 · TP/SL и выплаты
   const g5 = G(SX.tpsl);
   const chC = cv(1500, 860); drawChart(chC, { prog: 0, sell: 0, gap: 0 });
-  const ch = new THREE.Group(); const chB = new THREE.Mesh(new RoundedBoxGeometry(1500 / PX, 860 / PX, 0.14, 5, 0.2), glassMat()); const chF = face(chC, renderer, PX); chF.position.z = 0.075; ch.add(chB, chF);
+  const ch = new THREE.Group(); const chB = new THREE.Mesh(new RoundedBoxGeometry(1500 / PX, 860 / PX, 0.2, 6, 0.26), glassM({ rough: 0.2, att: '#AEB6C8', attD: 6 })); const chF = face(chC, renderer, PX); chF.position.z = 0.105; ch.add(chB, chF);
   ch.position.set(-0.2, 0.2, 0); ch.scale.setScalar(1.08); g5.add(ch);
   const tagMkt = face(tagCv('ПРОДАЖА ПО РЫНКУ', { hot: true, size: 36 }), renderer, 125); tagMkt.position.set(1.8, 3.25, 0.8); g5.add(tagMkt);
   const gP = G(SX.pay);
@@ -228,7 +229,6 @@ export async function build({ E, cue, mus, wt, SC }) {
   const pay = []; for (let j = 0; j < 6; j++) { const m = usdc(renderer, 0.36); gP.add(m); pay.push(m); }
   const tagPay = face(tagCv('АВТОМАТИЧЕСКИ', { hot: true, size: 34 }), renderer, 125); tagPay.position.set(3.8, 1.6, 1.2); gP.add(tagPay);
 
-  const sync = mirror(scene, groups, { y: FY, refl: 0.1 });
 
   // ── время ──
   const w = (id, s, n = 1) => wt(id, s, n);
@@ -260,7 +260,7 @@ export async function build({ E, cue, mus, wt, SC }) {
     const wu = EZ.back(seg(t, L.wal - 0.15, L.wal + 0.45)); wal.visible = wu > 0.002; wal.scale.setScalar(Math.max(0.002, wu) * 1.3); wal.rotation.y = -0.25 + (1 - wu) * 1.5;
     wal.userData.flap.rotation.x = -0.9 * EZ.inOut(seg(t, L.key - 0.4, L.key)) ;
     const ku = EZ.out(seg(t, L.key - 0.1, L.key + 0.8));
-    key.visible = ku > 0.01; key.position.set(lerp(3.6, 2.9, ku), lerp(-0.5, 1.5, ku), lerp(0.5, 1.5, ku)); key.rotation.set(0.2, -0.3 + Math.sin(t * 1.3) * 0.15 * ku, lerp(1.4, 0.15, ku));
+    key.visible = ku > 0.01; key.position.set(lerp(3.6, 2.9, ku), lerp(0.15, 2.0, ku), lerp(0.5, 1.5, ku)); key.rotation.set(0.2, -0.3 + Math.sin(t * 1.3) * 0.15 * ku, lerp(1.4, 0.15, ku));
     const au = EZ.back(seg(t, L.auto - 0.1, L.auto + 0.3)); tagAuto.visible = au > 0.01; tagAuto.scale.setScalar(Math.max(0.01, au));
     const eu = EZ.back(seg(t, L.exp - 0.1, L.exp + 0.3)); tagKey.visible = eu > 0.01; tagKey.scale.setScalar(Math.max(0.01, eu));
     wLight.intensity = 20 * wu;
@@ -268,9 +268,9 @@ export async function build({ E, cue, mus, wt, SC }) {
     tubes.forEach((m, i) => { m.material = t > D.six + i * 0.1 ? tubeOn : tubeOff; });
     [[bigU, D.u], [bigT, D.t]].forEach(([m, t0]) => { const u = EZ.back(seg(t, t0 - 0.1, t0 + 0.4)), o = EZ.inOut(seg(t, D.six + 0.2, D.six + 0.9)); m.visible = u > 0.01 && o < 0.99; m.scale.setScalar(Math.max(0.01, u * (1 - o))); m.rotation.y = (1 - u) * 5 + Math.sin(t) * 0.2; });
     flow.forEach((m, j) => {
-      const i = j % 6, st = D.six + 0.3 + i * 0.1 + Math.floor(j / 6) * 0.45;
-      const ph = (t - st) * 0.38; m.visible = ph > 0 && t < SC.deposit.end + 1.5;
-      if (m.visible) { curves[i].getPoint(ph % 1, m.position); m.position.z += 0.05; const sc = Math.min(1, (ph % 1) / 0.08, (1 - (ph % 1)) / 0.08); m.scale.setScalar(Math.max(0.01, sc)); }
+      const i = j, st = D.six + 0.3 + i * 0.12;
+      const ph = (t - st) * 0.5; m.visible = ph > 0 && ph < 1;
+      if (m.visible) { curves[i].getPoint(ph, m.position); m.position.z += 0.05; const sc = Math.min(1, ph / 0.08, (1 - ph) / 0.08); m.scale.setScalar(Math.max(0.01, sc)); }
     });
     acc.scale.setScalar(1 + 0.06 * Math.max(0, Math.sin(Math.PI * seg(t, D.poly - 0.1, D.poly + 0.5))));
     acc.userData.face.material.color.setScalar(lerp(0.75, 1.1, ramp(t, D.poly - 0.2, 0.4)));
@@ -307,22 +307,16 @@ export async function build({ E, cue, mus, wt, SC }) {
     for (const [tt, xs] of TR) { const u = EZ.inOut(seg(t, tt - 0.6, tt + 0.6)); if (u > 0) { const xp = x; x = lerp(xp, xs, u); bump = Math.max(bump, Math.sin(Math.PI * u)); } }
     camera.position.set(x + 0.4, 1.2 + bump * 0.6, 21.5 + bump * 3);
     camera.lookAt(x, 0.15, 0);
-    sync();
     return { focus: 21.5, aperture: 0, maxBlur: 8, bloom: [0.55, 0.5, 0.92], vig: 0.55, ca: 0.8, tm: 0, lock: 1 };
   }
-  const STEP = [[L.one, 1, 'ВХОД'], [D.two, 2, 'ПОПОЛНЕНИЕ'], [S.three, 3, 'СКРИНЕР'], [A.four, 4, 'АНАЛИТИКА'], [T.five, 5, 'TP / SL']];
+  const STEP = [L.one, D.two, S.three, A.four, T.five];
   function overlay(ctx, t) {
-    let cur = null; STEP.forEach((s) => { if (t >= s[0] - 0.15) cur = s; });
-    if (cur) {
-      const nx = STEP[STEP.indexOf(cur) + 1], a = ramp(t, cur[0] - 0.15, 0.3) * (nx ? 1 - ramp(t, nx[0] - 0.7, 0.3) : 1);
-      counter(ctx, cur[1], cur[2], a);
-      if (cur[1] === 5) {
-        const b = ramp(t, T.beta - 0.1, 0.3) * a; ctx.save(); ctx.globalAlpha *= b;
-        ctx.fillStyle = C.or; rr(ctx, 300, 120, 150, 58, 29); ctx.fill(); txt(ctx, 'BETA', 375, 162, { w: 700, size: 34, fam: F.mono, col: C.ink, align: 'center', track: 0.1 }); ctx.restore();
-      }
-    }
+    // полоса «этап N из 5»: стеклянная, ползунок переезжает вместе с камерой
+    let pos = 0; TR.slice(0, 4).forEach(([tt]) => { pos += EZ.inOut(seg(t, tt - 0.5, tt + 0.5)); });
+    stepBar(ctx, pos, ramp(t, STEP[0] - 0.4, 0.4));
+    pill2D(ctx, 'BETA', 410 + 220 * 4.5, 166, { size: 24, hot: true, a: ramp(t, T.beta - 0.1, 0.3) });
     illus(ctx, ramp(t, SC.login.start, 0.4));
-    kicker(ctx, 'ПРИ ПЕРЕВОДЕ ИЗ ДРУГОЙ СЕТИ ДЕЙСТВУЕТ КОМИССИЯ ЗА КОНВЕРТАЦИЮ', ramp(t, D.go, 0.4) * (1 - ramp(t, SC.deposit.end + 0.2, 0.3)), { y: 250, size: 26 });
+    pill2D(ctx, 'ПРИ ПЕРЕВОДЕ ИЗ ДРУГОЙ СЕТИ — КОМИССИЯ ЗА КОНВЕРТАЦИЮ', W / 2, 168, { size: 22, a: ramp(t, D.go, 0.4) * (1 - ramp(t, SC.deposit.end + 0.2, 0.3)) });
   }
   return { scene, camera, frame, overlay };
 }
