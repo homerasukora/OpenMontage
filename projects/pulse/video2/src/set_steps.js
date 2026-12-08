@@ -62,7 +62,7 @@ function drawTabs(c, n, act) {
   }
 }
 function screenerBase() {
-  const [c, g] = darkCard(1640, 1080, { r: 40, bg: '#131418' });
+  const [c, g] = darkCard(1640, 1250, { r: 40, bg: '#131418' });   // высота — под все 6 строк с полем снизу
   txt(g, 'Скринер', 70, 110, { w: 700, size: 64, col: C.t1, track: -0.02 });
   txt(g, 'РЫНОК', 100, 330, { w: 500, size: 30, fam: F.mono, col: C.t3, track: 0.1 });
   txt(g, 'ДА', 1170, 330, { w: 500, size: 30, fam: F.mono, col: C.t3, align: 'right', track: 0.1 });
@@ -193,12 +193,13 @@ export async function build({ E, cue, mus, wt, SC }) {
   const acc = slab(accC, renderer, { px: 200 }); acc.position.set(5.6, 0.1, 0); g2.add(acc);
   const min = slab((() => { const [c, g] = darkCard(700, 300, { r: 44, bg: '#16171B' }); txt(g, 'от', 60, 200, { w: 500, size: 70, fam: F.text, col: C.t2 }); txt(g, '$15', 640, 222, { w: 800, size: 170, col: C.or, align: 'right', track: -0.03 }); return c; })(), renderer, { px: 210 });
   min.position.set(5.6, 2.25, 0.6); g2.add(min);
+  g2.position.x -= 0.7;   // счёт Polygon не упирается в правый край кадра
   const bigU = usdc(renderer, 0.85), bigT = usdt(renderer, 0.85); bigU.position.set(-1.6, 2.55, 1); bigT.position.set(0.5, 2.55, 1); g2.add(bigU, bigT);
   const flow = []; for (let j = 0; j < 6; j++) { const m = (j % 2 ? usdt : usdc)(renderer, 0.27); g2.add(m); flow.push(m); }
 
   // 3 · скринер
   const g3 = G(SX.screener);
-  const sb = slab(screenerBase(), renderer, { px: PX }); sb.position.set(0, 0.2, -0.2); g3.add(sb);
+  const sb = slab(screenerBase(), renderer, { px: PX }); sb.position.set(0, 0.2 + (1080 - 1250) / PX / 2, -0.2); g3.add(sb);
   const tabC = cv(1500, 100); drawTabs(tabC, 0, -1); const tabF = face(tabC, renderer, PX); tabF.position.set(-1640 / PX / 2 + 70 / PX + 1500 / PX / 2, 0.2 + 1080 / PX / 2 - 190 / PX, 0.05); g3.add(tabF);
   const rows = MK.map((d) => { const n = face(rowCv(d, false), renderer, PX), h = face(rowCv(d, true), renderer, PX); h.visible = false; const g = new THREE.Group(); g.add(n, h); g3.add(g); return { g, n, h, d }; });
   g3.scale.setScalar(0.92); g3.position.y = 0.35;
@@ -213,9 +214,9 @@ export async function build({ E, cue, mus, wt, SC }) {
   base4.position.set(0, 0.25, -0.4); g4.add(base4);
   const ringC = cv(480, 420); ringC.getContext('2d').drawImage(ringCv(0), 0, 0);
   const W4 = [
-    [face(curveCv(), renderer, PX), -4.44 + 2.63, 1.3], [face(barsCv(), renderer, PX), 2.755, 1.3],
-    [face(ringC, renderer, PX), -4.44 + 1.265, -1.1], [face(timerCv(), renderer, PX), -0.445, -1.1],
-    [face(bwCv('ЛУЧШАЯ', '+$3.20', true), renderer, PX), 2.755, -1.1 + 0.58], [face(bwCv('ХУДШАЯ', '−$2.10', false), renderer, PX), 2.755, -1.1 - 0.58],
+    [face(curveCv(), renderer, PX), -4.44 + 2.63, 0.95], [face(barsCv(), renderer, PX), 2.755, 0.95],   // ниже заголовка «Аналитика»
+    [face(ringC, renderer, PX), -4.44 + 1.265, -1.45], [face(timerCv(), renderer, PX), -0.445, -1.45],
+    [face(bwCv('ЛУЧШАЯ', '+$3.20', true), renderer, PX), 2.755, -1.45 + 0.58], [face(bwCv('ХУДШАЯ', '−$2.10', false), renderer, PX), 2.755, -1.45 - 0.58],
   ];
   W4.forEach(([m]) => g4.add(m));
 
@@ -224,7 +225,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   const chC = cv(1500, 860); drawChart(chC, { prog: 0, sell: 0, gap: 0 });
   const ch = new THREE.Group(); const chB = new THREE.Mesh(new RoundedBoxGeometry(1500 / PX, 860 / PX, 0.2, 6, 0.26), glassM({ rough: 0.2, att: '#AEB6C8', attD: 6 })); const chF = face(chC, renderer, PX); chF.position.z = 0.105; ch.add(chB, chF);
   ch.position.set(-0.2, 0.2, 0); ch.scale.setScalar(1.08); g5.add(ch);
-  const tagMkt = face(tagCv('ПРОДАЖА ПО РЫНКУ', { hot: true, size: 36 }), renderer, 125); tagMkt.position.set(1.8, 3.25, 0.8); g5.add(tagMkt);
+  const tagMkt = face(tagCv('ПРОДАЖА ПО РЫНКУ', { hot: true, size: 36 }), renderer, 125); tagMkt.position.set(1.6, -0.05, 0.8); g5.add(tagMkt);
   const gP = G(SX.pay);
   const done = slab(doneCv(), renderer, { px: 200 }); done.position.set(-3.6, 0.4, 0); done.rotation.y = 0.15; gP.add(done);
   const wal2 = wallet(renderer); wal2.position.set(3.8, -1.2, 0.4); wal2.rotation.y = -0.3; gP.add(wal2);

@@ -101,7 +101,7 @@ export async function build({ E, cue, mus, wt, SC }) {
     exThick.visible = xk > 0.01; exThick.scale.setScalar(Math.max(0.01, xk)); exThin.visible = xn > 0.01; exThin.scale.setScalar(Math.max(0.01, xn));
     // C · карточка события выезжает поверх стаканов
     const ea = EZ.out(seg(t, tIn - 0.1, tIn + 0.6)) * (1 - EZ.inOut(seg(t, tIf - 0.3, tIf + 0.3)));
-    ev.visible = ea > 0.01; ev.position.set(BX - 0.6, 0.4 - (1 - ea) * 1.5, 4 + (1 - ea) * -2); ev.scale.setScalar(Math.max(0.01, ea) * 1.05);
+    ev.visible = ea > 0.01; ev.position.set(BX - 0.6, 1.45 - (1 - ea) * 1.5, 4 + (1 - ea) * -2); ev.scale.setScalar(Math.max(0.01, ea) * 1.05);
     B.position.z = -2.5 * ea;
     // D · Kalshi
     const kg = EZ.back(seg(t, tReg - 0.2, tReg + 0.5)); K.visible = kg > 0.002; K.scale.set(1, Math.max(0.002, kg), 1);

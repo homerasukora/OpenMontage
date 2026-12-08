@@ -122,8 +122,8 @@ export async function build({ E, cue, mus, wt, SC }) {
     asks[0].position.x = X0 + out * 6; asks[0].scale.y = asks[0].scale.z = 1 - out * 0.4; asks[0].visible = out < 0.98;
     // плашки
     const cm = EZ.back(seg(t, tCheap - 0.3, tCheap + 0.2)), ct = EZ.back(seg(t, tTake + 0.2, tTake + 0.7));
-    chipM.visible = cm > 0.01; chipM.scale.setScalar(Math.max(0.01, cm) * 1.75); chipM.position.set(BX - 6.9, -1.2 + 0.4 * cm, 1.2);
-    chipT.visible = ct > 0.01; chipT.scale.setScalar(Math.max(0.01, ct) * 1.75); chipT.position.set(BX + 6.0, 2.8 - 0.3 * ct, 1.2);
+    chipM.visible = cm > 0.01; chipM.scale.setScalar(Math.max(0.01, cm) * 1.5); chipM.position.set(BX - 6.8, -1.2 + 0.4 * cm, 1.2);
+    chipT.visible = ct > 0.01; chipT.scale.setScalar(Math.max(0.01, ct) * 1.5); chipT.position.set(BX + 5.2, 2.8 - 0.3 * ct, 1.2);
     // камера: матрица → стакан
     const m = EZ.inOut(seg(t, tU - 0.5, tU + 0.6)), k = seg(t, s.start, s.end);
     camera.position.set(lerp(A[0], B[0], m) + 0.3 * k, lerp(A[1], B[1], m), lerp(A[2], B[2], m) - 0.8 * k);

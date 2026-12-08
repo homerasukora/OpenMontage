@@ -103,10 +103,10 @@ function buildA(renderer) {
       g.fillStyle = 'rgba(0,0,0,.30)'; g.beginPath(); g.moveTo(0.01, 1.22); g.lineTo(-0.08, 0.9); g.lineTo(0.09, 0.88); g.closePath(); g.fill();   // нос
       g.fillStyle = 'rgba(0,0,0,.26)'; g.beginPath(); g.roundRect(-0.15, 0.62, 0.3, 0.045, 0.02); g.fill();                    // рот
     } });
-  const up = part({ w: 1.1, h: L1 + 1.1, x0: -0.55, y0: -L1 - 0.55, shape: (g) => limb(g, L1, 0.96, 0.8), fill: paper('#43454D', '#34363D'), rim: [0.85, 0.55] });
-  const fo = part({ w: 1.0, h: L2 + 1.0, x0: -0.5, y0: -L2 - 0.5, shape: (g) => limb(g, L2, 0.8, 0.66), fill: paper('#3F4149', '#33353C'), rim: [0.6, 0.6],
-    detail: (g) => { g.fillStyle = '#5A5D66'; g.fillRect(-0.5, -L2 + 0.02, 1.0, 0.16); } });
-  const hands = [0, 1, 2].map((m) => part({ w: 1.4, h: 1.5, x0: -0.7, y0: -1.3, shape: (g) => handPath(g, m), fill: paper('#8A8D95', '#6E7179'), rim: [0.7, 0.2] }));
+  const up = part({ w: 0.9, h: L1 + 0.9, x0: -0.45, y0: -L1 - 0.45, shape: (g) => limb(g, L1, 0.68, 0.58), fill: paper('#3C3E46', '#30323A'), rim: [0.85, 0.55] });
+  const fo = part({ w: 0.8, h: L2 + 0.8, x0: -0.4, y0: -L2 - 0.4, shape: (g) => limb(g, L2, 0.58, 0.5), fill: paper('#3A3C44', '#30323A'), rim: [0.6, 0.6],
+    detail: (g) => { g.fillStyle = '#5A5D66'; g.fillRect(-0.4, -L2 + 0.02, 0.8, 0.13); } });
+  const hands = [0, 1, 2].map((m) => part({ w: 1.4, h: 1.5, x0: -0.7, y0: -1.3, shape: (g) => handPath(g, m, 0.8), fill: paper('#8A8D95', '#6E7179'), rim: [0.7, 0.2] }));
   return { torso, head, face, up, fo, hands, opt: { basic: false, emi: 0.55, shadow: true } };
 }
 // ── B · «Визор» ──
@@ -237,10 +237,10 @@ export function host25d(kind, renderer) {
       rig.arms.forEach((A, i) => {
         const s = A.side; tmp.copy(P.hands[i]); root.worldToLocal(tmp);
         const pt = P.point?.[i] ?? 0, op = P.open?.[i] ?? 0, y0 = 0.045 + i * 0.006;
-        const S = V3(s * SH[0] + tx0, SH[1] - 0.12, 0.06), B0 = V3(s * 1.72 + tx0, y0, 0.6);
+        const S = V3(s * 1.5 + tx0, 2.3, 0.06), B0 = V3(s * 1.62 + tx0, y0, 0.6);   // рукав начинается под линией плеч
         const rest = V3(s * 0.72 + tx0, y0, 2.55), opn = V3(s * 3.1 + tx0, y0, 2.0);
         const T = rest.clone().lerp(V3(tmp.x, y0, tmp.z), pt).lerp(opn, op * (1 - pt));
-        const R = L2 + 0.95, dv = T.clone().sub(B0); dv.y = 0; const d = dv.length(), dir = dv.normalize();
+        const R = L2 + 0.78, dv = T.clone().sub(B0); dv.y = 0; const d = dv.length(), dir = dv.normalize();
         const E = d > R ? T.clone().addScaledVector(dir, -R) : B0.clone(); E.y = y0;
         const ud = E.clone().sub(S), ul = ud.length(), yA = ud.multiplyScalar(-1 / ul);
         const zA = V3(0, 0.25, 1); zA.addScaledVector(yA, -zA.dot(yA)).normalize(); const xA = new THREE.Vector3().crossVectors(yA, zA);
