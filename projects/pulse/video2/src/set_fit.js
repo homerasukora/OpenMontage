@@ -2,7 +2,7 @@
 // с логотипами Kalshi · Polymarket · Pulse Market. Над каждой по словам встают теги; активная плита чуть приподнята,
 // её пьедестал — оранжевое стекло.
 import { THREE, C, W, lerp, seg, ramp, E as EZ } from './fx.js';
-import { darkStage, face, tagCv, glassM, orangeGlass, glassCard, logoCv, brands } from './kit.js';
+import { darkStage, face, tagCv, glassM, orangeGlass, glassCard, logoCv, brands, glint } from './kit.js';
 
 export async function build({ E, cue, mus, wt, SC }) {
   const { renderer, env } = E;
@@ -11,6 +11,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   const camera = new THREE.PerspectiveCamera(24, W / 1080, 0.3, 200);
   const FY = -2.6;
   const { rim } = darkStage(scene, renderer, env, { y: FY, glow: [0, 1.5, -12, 46, 20, 0.3], warm: [0, -30] });
+  glint(scene);
   rim.intensity = 0.6; // контровой блик на крышке центрального пьедестала давал жёлтое пятно
   const s = SC.fit;
   const X = [-6.0, 0, 6.0], peds = [];

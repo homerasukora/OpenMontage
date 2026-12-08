@@ -6,7 +6,7 @@
 // исполнение чуть ниже уровня; затем завершённый рынок — монеты сами катятся в кошелёк. Всё — «Иллюстрация».
 import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, font, logoImg, illus, mirror, lerp, seg, ramp, E as EZ } from './fx.js';
 import { glossFloor, glowPlane } from '../styles/src/ui.js';
-import { face, redraw, slab, graphite, glassMat, glowMat, darkCard, tagCv, usdc, usdt, wallet, keyObj, glassM, orangeGlass, solidBack, stepBar, pill2D } from './kit.js';
+import { face, redraw, slab, graphite, glassMat, glowMat, darkCard, tagCv, usdc, usdt, wallet, keyObj, glassM, orangeGlass, solidBack, stepBar, pill2D, floorGrid, dust, glint } from './kit.js';
 
 const PX = 190;
 const SX = { login: 0, deposit: 30, screener: 60, analytics: 90, tpsl: 120, pay: 137 };
@@ -164,6 +164,8 @@ export async function build({ E, cue, mus, wt, SC }) {
   const rim = new THREE.DirectionalLight(C.or, 4); rim.position.set(0, 3, -10); scene.add(rim);
   const keyL = new THREE.DirectionalLight('#ffffff', 1.3); keyL.position.set(7, 6, 10); scene.add(keyL);
   solidBack(scene);
+  floorGrid(scene, renderer, { y: FY, cx: 68, w: 200, d: 36, cell: 1.2 });
+  dust(scene, renderer, { n: 700, center: [68, FY + 4.5, -2], box: [180, 12, 14] });
   const groups = [];
   const G = (x) => { const g = new THREE.Group(); g.position.x = x; scene.add(g); groups.push(g); return g; };
 

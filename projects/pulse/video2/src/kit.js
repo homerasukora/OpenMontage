@@ -47,16 +47,16 @@ export function inkCard(w, h, r = 56) {
 // «● ЯРЛЫК» моно
 export function tagCv(s, { hot = false, size = 38, dark = false } = {}) {
   const m = cv(4, 4).getContext('2d'); font(m, 500, size, F.mono); m.letterSpacing = `${0.08 * size}px`;
-  const w = Math.ceil(m.measureText(s).width) + 110, h = Math.round(size * 2.3), c = cv(w, h), g = c.getContext('2d');
+  const tw = Math.ceil(m.measureText(s).width), w = tw + Math.round(size * 2.2), h = Math.round(size * 2.3), c = cv(w, h), g = c.getContext('2d');
   g.fillStyle = dark ? 'rgba(11,11,12,.92)' : 'rgba(30,31,38,.72)'; rr(g, 0, 0, w, h, h / 2); g.fill();
-  g.strokeStyle = hot ? 'rgba(255,110,40,.7)' : 'rgba(255,255,255,.14)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, h / 2 - 1); g.stroke();
-  g.fillStyle = hot ? C.or : C.t2; g.beginPath(); g.arc(h / 2, h / 2, size * 0.26, 0, 7); g.fill();
-  txt(g, s, h / 2 + size * 0.6, h / 2 + size * 0.36, { w: 500, size, fam: F.mono, col: hot ? C.or : C.t1, track: 0.08 });
+  const hl = g.createLinearGradient(0, 0, 0, h); hl.addColorStop(0, 'rgba(255,255,255,.12)'); hl.addColorStop(0.5, 'rgba(255,255,255,0)'); g.fillStyle = hl; rr(g, 0, 0, w, h, h / 2); g.fill();
+  g.strokeStyle = hot ? 'rgba(255,110,40,.7)' : 'rgba(255,255,255,.22)'; g.lineWidth = 3; rr(g, 1.5, 1.5, w - 3, h - 3, h / 2 - 1); g.stroke();
+  txt(g, s, w / 2, h / 2 + size * 0.36, { w: 500, size, fam: F.mono, col: hot ? C.or : C.t1, align: 'center', track: 0.08 });
   return c;
 }
 
 // тёмная студия: зарево, глянцевый пол, верхний и контровой свет
-export function darkStage(scene, renderer, env, { y = -3.1, glow = [0, 0.6, -9, 34, 17, 0.6], warm = [0, -3] } = {}) {
+export function darkStage(scene, renderer, env, { y = -3.1, glow = [0, 0.6, -9, 34, 17, 0.6], warm = [0, -3], grid = true, dustOn = true } = {}) {
   scene.background = new THREE.Color('#08090B'); scene.environment = env;
   glowPlane(scene, renderer, { x: glow[0], y: glow[1], z: glow[2], w: glow[3], h: glow[4], opacity: glow[5] });
   glossFloor(scene, [], { y, center: [0, -1], warm });
@@ -64,6 +64,8 @@ export function darkStage(scene, renderer, env, { y = -3.1, glow = [0, 0.6, -9, 
   const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(7, 6, 10); scene.add(key);
   const rim = new THREE.DirectionalLight(C.or, 4); rim.position.set(0, 3, -10); scene.add(rim);
   solidBack(scene);
+  if (grid) floorGrid(scene, renderer, { y, cx: glow[0] });
+  if (dustOn) dust(scene, renderer, { center: [glow[0], y + 4.5, -2] });
   return { top, key, rim };
 }
 // зарево и пол — «непрозрачные» (рисуются в проходе, который видит стекло с преломлением), иначе стекло за ними серое
@@ -255,15 +257,14 @@ export const BRANDS = BR;
 export async function brands() {
   if (BR.done) return BR;
   const load = async (k, src) => { const im = new Image(); im.src = src; await im.decode(); BR[k] = im; };
-  await Promise.all([load('poly', 'assets/brands/polymarket-logo-white.png'), load('polyIcon', 'assets/brands/polymarket-icon-white.png'),
-    load('kalshi', 'assets/brands/kalshi-logo.png')]);
+  await Promise.all([load('poly', 'assets/brands/polymarket-logo-white.png'), load('polyIcon', 'assets/brands/polymarket-icon-white.png')]);
   BR.pulse = logoImg(); BR.done = true; return BR;
 }
 // холст с логотипом: poly — белый логотип Polymarket; kalshi — плитка Kalshi; pulse — знак + «Pulse Market»
 export function logoCv(kind, { w = 1200, h = 520 } = {}) {
   const [c, g] = clearCv(w, h);
   if (kind === 'poly') { const im = BR.poly, s = Math.min((w * 0.86) / im.width, (h * 0.5) / im.height); g.drawImage(im, (w - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s); }
-  if (kind === 'kalshi') { const im = BR.kalshi, s = Math.min(w, h) * 0.86 / im.width; g.drawImage(im, (w - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s); }
+  if (kind === 'kalshi') kalshiWord(g, w / 2, h / 2, Math.min(h * 0.42, w * 0.86 / 2.75));
   if (kind === 'pulse') {
     const L = BR.pulse || logoImg(); let lh = h * 0.3;
     const meas = (lh) => { font(g, 700, lh * 0.82, F.disp); g.letterSpacing = `${-0.02 * lh * 0.82}px`; const a = g.measureText('Pulse').width, b = g.measureText('Market').width; g.letterSpacing = '0px'; return [a, b, lh * L.width / L.height + lh * 0.3 + a + lh * 0.22 + b]; };
@@ -319,4 +320,51 @@ export function stepBar(ctx, pos, a = 1) {
     txt(ctx, s, x + sw * i + sw / 2, y + h / 2 + 9, { w: 600, size: 25, fam: F.mono, col: i <= p + 0.5 ? (on > 0.5 ? '#FFFFFF' : C.t2) : C.t3, align: 'center', track: 0.1 });
   });
   ctx.restore();
+}
+
+// Kalshi: у площадки знак — само слово; пишем его фирменным зелёным (#00D296), по центру (cx, cy), высота кегля size
+export const KALSHI = '#00D296';
+export function kalshiWord(g, cx, cy, size) {
+  txt(g, 'Kalshi', cx, cy + size * 0.36, { w: 700, size, col: KALSHI, align: 'center', track: -0.03 });
+}
+
+// ════════ детали: «живая» камера, пыль в свете, бегущий блик, сетка пола ════════
+// всё, что надо обновлять каждый кадр, кладём в scene.userData.tick — film.js вызывает это перед рендером
+export const onTick = (scene, f) => { (scene.userData.tick ||= []).push(f); };
+// пылинки в контровом свете: медленно поднимаются, мягкие, тёплые
+export function dust(scene, renderer, { n = 260, box = [34, 12, 14], center = [0, 0.5, -1], size = 0.07, warm = true } = {}) {
+  const c = cv(64, 64), g = c.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.4, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+  let sd = 17; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const base = [], pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) base.push([R() - 0.5, R(), R() - 0.5, 0.3 + R() * 0.7, R() * 6.28]);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const col = warm ? new THREE.Color(1.0, 0.62, 0.4) : new THREE.Color(0.9, 0.9, 1.0);
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex(c, renderer), size, transparent: true, depthWrite: false, toneMapped: false, color: col, opacity: 0.55, blending: THREE.AdditiveBlending }));
+  pts.frustumCulled = false; scene.add(pts);
+  onTick(scene, (t) => {
+    for (let i = 0; i < n; i++) {
+      const [x, y, z, sp, ph] = base[i], yy = ((y + t * 0.025 * sp) % 1 + 1) % 1;
+      pos[i * 3] = center[0] + x * box[0] + Math.sin(t * 0.35 + ph) * 0.3;
+      pos[i * 3 + 1] = center[1] + (yy - 0.5) * box[1];
+      pos[i * 3 + 2] = center[2] + z * box[2] + Math.cos(t * 0.3 + ph) * 0.2;
+    }
+    geo.attributes.position.needsUpdate = true;
+  });
+  return pts;
+}
+// бегущие блики: окружение (env map) медленно поворачивается — отражения мягко плывут по стеклу и глянцу
+export function glint(scene, { amp = 0.5, period = 9 } = {}) {
+  onTick(scene, (t) => { scene.environmentRotation.set(Math.sin(t * 0.37) * 0.08, Math.sin(t * 2 * Math.PI / period) * amp, 0); });
+}
+// тонкая сетка пола (как на сайте): плитка-клетка с повтором, к краям гаснет; аддитивная и «непрозрачная», чтобы её видело стекло
+export function floorGrid(scene, renderer, { y = -3, cx = 0, cz = -2, w = 70, d = 36, cell = 1.2, k = 0.11 } = {}) {
+  const c = cv(128, 128), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 3); g.fillRect(0, 0, 3, 128);
+  const t = tex(c, renderer); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / cell, d / cell); t.anisotropy = 8; t.needsUpdate = true;
+  const geo = new THREE.PlaneGeometry(w, d, 24, 24), cols = [], P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i) / (w / 2), z = P.getY(i) / (d / 2), f = Math.max(0, 1 - Math.hypot(x * 1.0, z * 1.25)) ** 1.6 * k; cols.push(f, f, f); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, vertexColors: true, blending: THREE.AdditiveBlending, transparent: false, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(cx, y + 0.004, cz); m.renderOrder = 1; scene.add(m); return m;
 }

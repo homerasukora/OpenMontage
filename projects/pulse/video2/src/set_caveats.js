@@ -4,7 +4,7 @@
 // спред подсвечен. «На странице события» — карточка «Ликвидность / Спред». В конце — станция Kalshi.
 import { THREE, RoundedBoxGeometry, C, F, W, cv, txt, rr, illus, mirror, lerp, seg, ramp, E as EZ } from './fx.js';
 import { glossFloor, glowPlane } from '../styles/src/ui.js';
-import { face, slab, graphite, glowMat, darkCard, tagCv, coin, polyStation, pulseScreen, kalshiStation, label, kicker, headline, glassM, orangeGlass, glassCard, clearCv, logoCv, brands, pill2D, solidBack, toScreen } from './kit.js';
+import { face, slab, graphite, glowMat, darkCard, tagCv, coin, polyStation, pulseScreen, kalshiStation, label, kicker, headline, glassM, orangeGlass, glassCard, clearCv, logoCv, brands, pill2D, solidBack, toScreen, floorGrid, dust, glint } from './kit.js';
 
 export async function build({ E, cue, mus, wt, SC }) {
   const { renderer, env } = E;
@@ -18,6 +18,9 @@ export async function build({ E, cue, mus, wt, SC }) {
   const keyL = new THREE.DirectionalLight('#ffffff', 1.3); keyL.position.set(7, 6, 10); scene.add(keyL);
   const rim = new THREE.DirectionalLight(C.or, 4); rim.position.set(0, 3, -10); scene.add(rim);
   solidBack(scene);
+  floorGrid(scene, renderer, { y: FY, cx: 23, w: 110, d: 36 });
+  dust(scene, renderer, { n: 450, center: [23, FY + 4.5, -2], box: [90, 12, 14] });
+  glint(scene);
   const s = SC.caveats;
 
   // A · экран на цепочке, сделки и комиссия
@@ -59,7 +62,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   const ev = slab(evC, renderer, { px: 200 }); scene.add(ev);
   // D · Kalshi
   const K = kalshiStation(renderer); K.position.set(46, FY, 0); K.rotation.y = 0.12; scene.add(K);
-  const KL = glassCard(logoCv('kalshi', { w: 640, h: 640 }), renderer, { px: 300, thick: 0.2, r: 0.2, mat: glassM({ rough: 0.08, att: '#00D296', attD: 6 }) }); scene.add(KL);
+  const KL = glassCard(logoCv('kalshi', { w: 960, h: 480 }), renderer, { px: 300, thick: 0.2, r: 0.2, mat: glassM({ rough: 0.08, att: '#00D296', attD: 6 }) }); scene.add(KL);
 
   const tDep = wt('caveats', 'зависит'), tSet = wt('caveats', 'набор'), tEach = wt('caveats', 'каждой'), tHold = wt('caveats', 'удерживается');
   const tBefore = wt('caveats', 'Перед'), tLiq = wt('caveats', 'ликвидность', 2), tSpr = wt('caveats', 'спред'), tThin = wt('caveats', 'тонким'), tEx = wt('caveats', 'исполнения'), tDiff = wt('caveats', 'отличаться');

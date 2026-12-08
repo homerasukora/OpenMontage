@@ -108,9 +108,19 @@ export async function boot(scale = 1) {
     phrases: PHR.map((p) => ({ t0: +p.t0.toFixed(3), t1: +(p.t1 + 0.25).toFixed(3), text: p.words.join(' ').replace(/ /g, ' ') })) };
 }
 
+// «живая» камера: поверх ключей сета — медленный дрейф и лёгкая ручная дрожь (детерминированные синусы)
+function handheld(cam, t, k = 1) {
+  const n = (f, p) => Math.sin(t * f + p) * 0.6 + Math.sin(t * f * 2.13 + p * 1.7) * 0.4;
+  cam.position.x += k * (0.05 * n(0.31, 1.0) + 0.012 * n(1.7, 4.0));
+  cam.position.y += k * (0.04 * n(0.27, 2.0) + 0.010 * n(1.9, 5.0));
+  cam.rotateZ(k * 0.0022 * n(0.23, 3.0));
+  cam.updateMatrixWorld();
+}
 function drawSet(name, t, c2d, a = 1) {
   const S = SETS[name];
   const post = S.frame(t);
+  if (S.scene.userData.tick) S.scene.userData.tick.forEach((f) => f(t));
+  if (name !== 'final' && name !== 'risk') handheld(S.camera, t, name === 'choose' || name === 'hook' ? 0.6 : 1);
   E.render(post, S.scene, S.camera);
   c2d.save(); c2d.globalAlpha = a; c2d.drawImage(E.renderer.domElement, 0, 0, W, H); c2d.restore();
   return S;

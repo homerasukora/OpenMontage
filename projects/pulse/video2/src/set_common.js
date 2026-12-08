@@ -2,7 +2,7 @@
 // на свои слова. B — 3D-стакан заявок (иллюстрация): заявка-«кирпич» встаёт в стакан (добавляет ликвидность — обычно
 // дешевле), встречная заявка забирает уровень (дороже). Плашка «Тип заявки влияет на комиссию».
 import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, font, illus, mirror, lerp, seg, ramp, E as EZ } from './fx.js';
-import { darkStage, face, redraw, graphite, glowMat, darkCard, label, kicker, headline, glassM, orangeGlass, glassCard, ink, clearCv, brands, pill2D, BRANDS } from './kit.js';
+import { darkStage, face, redraw, graphite, glowMat, darkCard, label, kicker, headline, glassM, orangeGlass, glassCard, ink, clearCv, brands, pill2D, BRANDS, kalshiWord, glint } from './kit.js';
 
 const PXT = 190, TW = 1820, TH = 900;
 const COLS = [[880, 'Kalshi'], [1230, 'Polymarket'], [1600, 'Pulse Market']];
@@ -12,7 +12,7 @@ function tableCv(lit) {
   const [c, g] = clearCv(TW, TH);
   // заголовки столбцов — официальные логотипы
   const B = BRANDS, put = (im, cx, cy, h) => { const w = h * im.width / im.height; g.drawImage(im, cx - w / 2, cy - h / 2, w, h); };
-  put(B.kalshi, COLS[0][0], 118, 170); put(B.poly, COLS[1][0], 122, 290 * B.poly.height / B.poly.width);
+  kalshiWord(g, COLS[0][0], 122, 66); put(B.poly, COLS[1][0], 122, 290 * B.poly.height / B.poly.width);
   { const L = B.pulse, lh = 44, lw = lh * L.width / L.height; font(g, 700, 46, F.disp); const w1 = g.measureText('Pulse').width, w2 = g.measureText('Market').width, tot = lw + 14 + w1 + 10 + w2, x0 = COLS[2][0] - tot / 2;
     g.drawImage(L, x0, 128 - lh / 2, lw, lh); txt(g, 'Pulse', x0 + lw + 14, 138, { w: 700, size: 46, col: C.t1, track: -0.02 }); txt(g, 'Market', x0 + lw + 14 + w1 + 10, 138, { w: 700, size: 46, col: C.or, track: -0.02 }); }
   g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(50, 205, TW - 100, 4);
@@ -44,6 +44,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   const camera = new THREE.PerspectiveCamera(24, W / 1080, 0.3, 200);
   const FY = -3.2;
   darkStage(scene, renderer, env, { y: FY, glow: [6, 1, -10, 50, 18, 0.32] });
+  glint(scene);
   const s = SC.common;
 
   // A · матрица

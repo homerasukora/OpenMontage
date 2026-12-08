@@ -34,7 +34,7 @@ export async function build({ E, cue, mus, wt, SC }) {
     const g = new THREE.Group(); g.position.set(x, 0, 0);
     const geo = new RoundedBoxGeometry(MW, MH, MD, 6, 0.22); geo.translate(0, MH / 2, 0);
     const b = new THREE.Mesh(geo, smoke); b.castShadow = true;
-    const f = kind === 'poly' ? inkFace(logoCv('poly', { w: 1000, h: 420 }), renderer, 300) : inkFace(logoCv('kalshi', { w: 760, h: 760 }), renderer, 300);
+    const f = kind === 'poly' ? inkFace(logoCv('poly', { w: 1000, h: 420 }), renderer, 300) : inkFace(logoCv('kalshi', { w: 1000, h: 420 }), renderer, 300);
     f.position.set(0, MH * 0.6, MD / 2 + 0.012);
     g.add(b, f); scene.add(g); return g;
   };

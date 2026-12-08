@@ -3,7 +3,7 @@
 // плита поднимается и откидывается, как створка, — устройство открывается: Kalshi — биржа с печатью CFTC и монетами $,
 // Polymarket — цепочка блоков и USDC, Pulse Market — экран-терминал, к которому от цепочки Polymarket идёт стеклянный мост.
 import { THREE, C, W, lerp, seg, ramp, E as EZ } from './fx.js';
-import { darkStage, kalshiStation, polyStation, pulseScreen, glassM, glassCard, logoCv, brands, pill2D, toScreen, glowMat } from './kit.js';
+import { darkStage, kalshiStation, polyStation, pulseScreen, glassM, glassCard, logoCv, brands, pill2D, toScreen, glowMat, glint } from './kit.js';
 
 export async function build({ E, cue, mus, wt, SC }) {
   const { renderer, env } = E;
@@ -12,6 +12,7 @@ export async function build({ E, cue, mus, wt, SC }) {
   const camera = new THREE.PerspectiveCamera(24, W / 1080, 0.3, 200);
   const FY = -2.6;
   darkStage(scene, renderer, env, { y: FY, glow: [0, 1.5, -12, 46, 20, 0.34] });
+  glint(scene);
   const X = [-6.6, 0, 6.6], PW = 4.4, PH = 3.2;
   const tint = ['#00D296', '#2E5CFF', '#FF4D00'];
   const plates = ['kalshi', 'poly', 'pulse'].map((k, i) => {
