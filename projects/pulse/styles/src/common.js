@@ -92,37 +92,39 @@ void main(){
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-export function engine(canvas, { bg = C.void, fov = 30 } = {}) {
+// scale: рендер в W·scale × H·scale (превью 480p = 0.4444); размытие и bloom пересчитываются, логика кадра — в 1920×1080
+export function engine(canvas, { bg = C.void, fov = 30, scale = 1 } = {}) {
+  const SW = 2 * Math.round(W * scale / 2), SH = 2 * Math.round(H * scale / 2);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  renderer.setPixelRatio(1); renderer.setSize(SW, SH, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(bg);
   const camera = new THREE.PerspectiveCamera(fov, W / H, 0.3, 200);
   const pm = new THREE.PMREMGenerator(renderer);
   const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  const rtA = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
-  rtA.depthTexture = new THREE.DepthTexture(W, H);
-  const rtB = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
+  const rtA = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType, samples: 4 });
+  rtA.depthTexture = new THREE.DepthTexture(SW, SH);
+  const rtB = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType });
   const dofQ = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DOF, depthTest: false, depthWrite: false,
-    uniforms: { tColor: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 10 }, aperture: { value: 0 }, maxBlur: { value: 12 }, cnear: { value: 0.3 }, cfar: { value: 200 } } }));
+    uniforms: { tColor: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2(SW, SH) }, focus: { value: 10 }, aperture: { value: 0 }, maxBlur: { value: 12 }, cnear: { value: 0.3 }, cfar: { value: 200 } } }));
   const gradeQ = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GRADE, depthTest: false, depthWrite: false,
-    uniforms: { tColor: { value: null }, res: { value: new THREE.Vector2(W, H) }, vig: { value: 0.5 }, ca: { value: 0.8 }, exposure: { value: 1 }, lift: { value: 0 }, tm: { value: 1 }, lock: { value: 0 }, tint: { value: new THREE.Color(C.or) } } }));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.5, 1.0);
+    uniforms: { tColor: { value: null }, res: { value: new THREE.Vector2(SW, SH) }, vig: { value: 0.5 }, ca: { value: 0.8 }, exposure: { value: 1 }, lift: { value: 0 }, tm: { value: 1 }, lock: { value: 0 }, tint: { value: new THREE.Color(C.or) } } }));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(SW, SH), 0.6, 0.5, 1.0);
   // p: { focus, aperture, maxBlur, bloom:[s,r,t], vig, ca, exposure, lift }
-  function render(p = {}) {
+  function render(p = {}, sc = scene, cam = camera) {
     const u = dofQ.material.uniforms;
-    renderer.setRenderTarget(rtA); renderer.setClearColor(scene.background, 1); renderer.clear(); renderer.render(scene, camera);
-    u.tColor.value = rtA.texture; u.tDepth.value = rtA.depthTexture; u.cnear.value = camera.near; u.cfar.value = camera.far;
-    u.focus.value = p.focus ?? 10; u.aperture.value = p.aperture ?? 0; u.maxBlur.value = p.maxBlur ?? 12;
+    renderer.setRenderTarget(rtA); renderer.setClearColor(sc.background, 1); renderer.clear(); renderer.render(sc, cam);
+    u.tColor.value = rtA.texture; u.tDepth.value = rtA.depthTexture; u.cnear.value = cam.near; u.cfar.value = cam.far;
+    u.focus.value = p.focus ?? 10; u.aperture.value = (p.aperture ?? 0) * scale; u.maxBlur.value = (p.maxBlur ?? 12) * scale;
     renderer.setRenderTarget(rtB); renderer.clear(); dofQ.render(renderer);
     const [bs, br, bt] = p.bloom || [0.6, 0.5, 1.0];
     bloom.strength = bs; bloom.radius = br; bloom.threshold = bt; bloom.render(renderer, null, rtB, 0, false);
     const g = gradeQ.material.uniforms;
-    g.tColor.value = rtB.texture; g.vig.value = p.vig ?? 0.5; g.ca.value = p.ca ?? 0.8; g.exposure.value = p.exposure ?? 1; g.lift.value = p.lift ?? 0; g.tm.value = p.tm ?? 1; g.lock.value = p.lock ?? 0;
+    g.tColor.value = rtB.texture; g.vig.value = p.vig ?? 0.5; g.ca.value = (p.ca ?? 0.8) * scale; g.exposure.value = p.exposure ?? 1; g.lift.value = p.lift ?? 0; g.tm.value = p.tm ?? 1; g.lock.value = p.lock ?? 0;
     renderer.setRenderTarget(null); gradeQ.render(renderer);
   }
-  return { renderer, scene, camera, env, render };
+  return { renderer, scene, camera, env, render, scale, SW, SH };
 }
 
 // ── холсты и текстуры ────────────────────────────────────────
