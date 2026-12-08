@@ -102,14 +102,15 @@ function drawSet(name, t, c2d, a = 1) {
   c2d.save(); c2d.globalAlpha = a; c2d.drawImage(E.renderer.domElement, 0, 0, W, H); c2d.restore();
   return S;
 }
-function drawCaptions(c2d, t, dark) {
+function drawCaptions(c2d, t, dark, style) {
   if (HIDE.some(([a, b]) => t >= a && t < b)) return;
   const p = PHR.find((x) => t >= x.show0 && t < x.show1);
   if (!p) return;
   let act = -1; p.t.forEach((x, i) => { if (t >= x - 0.04) act = i; });
   const a = Math.min(1, (t - p.show0) / 0.1, (p.show1 - t) / 0.1);
   c2d.save(); c2d.globalAlpha = clamp(a);
-  if (dark) subs(c2d, p.words, act, { col: C.ink, acc: '#FFFFFF', shade: false });
+  if (style) subs(c2d, p.words, act, style);
+  else if (dark) subs(c2d, p.words, act, { col: C.ink, acc: '#FFFFFF', shade: false });
   else subs(c2d, p.words, act);
   c2d.restore();
 }
@@ -133,9 +134,9 @@ export function renderAt(t) {
   const now = B ? (u > 0.5 ? B : A) : A, ink = SETS[now].ink;
   const orangeNow = typeof ink === 'function' ? ink(t) : !!ink;
   if (!(now === 'orange' && t > 40)) watermark(c2d, { dark: SETS[now].wm ?? orangeNow });
-  drawCaptions(c2d, t, orangeNow);
+  drawCaptions(c2d, t, orangeNow, !orangeNow && SETS[now].subStyle ? SETS[now].subStyle : null);
   grain(c2d, 0.055);
   // затемнение в начале и в конце
-  const fin = clamp(t / 0.35), fout = clamp((TM.total - t) / 0.8);
+  const fin = clamp(t / 0.15), fout = clamp((TM.total - t) / 0.8);
   if (fin < 1 || fout < 1) { c2d.fillStyle = `rgba(0,0,0,${1 - Math.min(fin, fout)})`; c2d.fillRect(0, 0, W, H); }
 }

@@ -3,7 +3,7 @@
 //     25 клеток из 100 поднимаются белыми столбиками, плашка «ВЕРОЯТНОСТЬ 25%?» → на «почти» переворачивается в «≈ 25%».
 // B · «Что такое рынок предсказаний…»: экран «Прогнозы» сайта (RU) — тёмная панель на оранжевом. На «по словам» гаснут
 //     вопросы, на «по цене» загораются проценты; на «Через минуту…» камера подъезжает к рынку про снег (25%).
-import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, logoImg, orangeSet, inkMat, lerp, seg, ramp, E as EZ, illus, section } from './fx.js';
+import { THREE, RoundedBoxGeometry, C, F, W, cv, tex, txt, rr, logoImg, orangeSet, inkMat, lerp, seg, ramp, E as EZ, illus, section, snow } from './fx.js';
 
 const WHITE = () => new THREE.MeshLambertMaterial({ color: '#F2F3F5', emissive: '#F2F3F5', emissiveIntensity: 0.78 });
 
@@ -30,13 +30,16 @@ function inkChip(label, value, { w = 960, h = 330, acc = false } = {}) {
 export async function buildA({ E, cue, mus, wt }) {
   const { renderer } = E;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(C.or);
-  const camera = new THREE.PerspectiveCamera(24, W / 1080, 0.3, 200);
-  const { wall, key } = orangeSet(scene, { shadow: [-14, 14, 14, -14] });
+  const camera = new THREE.PerspectiveCamera(34, W / 1080, 0.2, 300);
+  const { wall, key } = orangeSet(scene, { shadow: [-14, 14, 14, -14], w: 260, h: 260 });
   wall.rotation.x = -Math.PI / 2;
   key.position.set(-7, 17, 9); key.shadow.camera.updateProjectionMatrix();
+  // блик: тёплый белый свет скользит над полем и пробегает по кромкам клеток
+  const sweep = new THREE.PointLight('#FFF4EA', 0, 7, 2); scene.add(sweep);
 
   // поле 10×10: 1 клетка = 1¢ = 1%; дальние 25 клеток — «Да»
   const ink = inkMat(), white = WHITE();
+  ink.clearcoat = 0.6; ink.clearcoatRoughness = 0.06; ink.specularIntensity = 0.8;
   const geo = new RoundedBoxGeometry(0.84, 1, 0.84, 4, 0.09); geo.translate(0, 0.5, 0);
   const cells = [];
   for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
@@ -50,12 +53,27 @@ export async function buildA({ E, cue, mus, wt }) {
   const c2a = inkChip('ВЕРОЯТНОСТЬ', '25%?'), c2b = inkChip('ВЕРОЯТНОСТЬ', '≈ 25%', { acc: true });
   const ch2 = face(c2a, renderer, 200, { shadow: true }); const t2b = tex(c2b, renderer), t2a = ch2.material.map;
   scene.add(ch1, ch2);
+  // первые снежинки — намёк на тему снега (редкие)
+  const flakes = snow(scene, renderer, { n: 70, box: [34, 16, 26], center: [3, 6, 2], size: 0.14, seed: 4 });
 
-  const t0 = wt('hook', 'Цена'), tV = wt('hook', 'вероятность'), tAlm = wt('hook', 'почти'), tEnd = wt('hook', 'Что');
-  cue(t0 - 0.05, 'card', 0.9); cue(tV, 'riser', 0.7); for (let k = 0; k < 3; k++) cue(tV + 0.25 + k * 0.22, 'tick', 0.45); cue(tAlm, 'flip', 0.9);
+  const t0 = wt('hook', 'Цена'), tV = wt('hook', 'вероятность'), tR = wt('hook', 'рынке'), tAlm = wt('hook', 'почти'), tEnd = wt('hook', 'Что');
+  cue(0.05, 'whoosh', 0.5); cue(t0 - 0.05, 'card', 0.9); cue(tV, 'riser', 0.7); for (let k = 0; k < 3; k++) cue(tV + 0.25 + k * 0.22, 'tick', 0.45);
+  cue(2.35, 'whoosh', 0.55); cue(tR - 0.15, 'card', 0.75); cue(tAlm, 'flip', 0.9);
   mus(0, 'intro');
 
-  const camT = new THREE.Vector3();
+  // пролёт камеры: низко над полем (столбики вырастают перед камерой) → кран вверх с облётом → общий план с плашками
+  const KP = [[0, -7.4, 0.75, 9.4, -1.6, 0.5, -1], [1.4, -4.2, 1.05, 6.4, -0.4, 0.9, -3.5], [2.5, -0.6, 2.9, 7.4, 0.8, 1.1, -2.6],
+    [3.6, 0.2, 13.5, 17.8, 2.6, 0.5, 0.2], [4.6, 0.9, 21.6, 20.4, 3.1, 0.4, 1.0], [tEnd + 0.4, 1.3, 24.4, 21.4, 3.2, 0.4, 1.2]];
+  const P = new THREE.CatmullRomCurve3(KP.map((k) => new THREE.Vector3(k[1], k[2], k[3])), false, 'centripetal');
+  const L = new THREE.CatmullRomCurve3(KP.map((k) => new THREE.Vector3(k[4], k[5], k[6])), false, 'centripetal');
+  const uAt = (t) => {
+    let i = 0; while (i < KP.length - 2 && t > KP[i + 1][0]) i++;
+    const v = Math.min(1, Math.max(0, (t - KP[i][0]) / (KP[i + 1][0] - KP[i][0])));
+    // сглаживание скорости только на концах пути
+    const w = i === KP.length - 2 ? 1 - Math.pow(1 - v, 2) : v;
+    return (i + w) / (KP.length - 1);
+  };
+  const look = new THREE.Vector3();
   function frame(t) {
     // столбики «Да»: волна от дальнего ряда
     for (const q of cells) {
@@ -64,26 +82,39 @@ export async function buildA({ E, cue, mus, wt }) {
       q.m.scale.y = lerp(0.2, 1.65, u);
       q.m.material = u > 0.08 ? white : ink;
     }
-    // камера: медленный облёт сверху
-    const k = seg(t, 0, tEnd + 0.4);
-    const az = lerp(-0.26, -0.1, EZ.inOut(k)), dist = lerp(33, 31, k), el = 0.92;
-    camera.position.set(Math.sin(az) * dist * Math.cos(el) + 3.0, Math.sin(el) * dist, Math.cos(az) * dist * Math.cos(el) + 2.4);
-    camT.set(3.2, 0.4, 1.2); camera.lookAt(camT);
-    // плашка 1 — падает на «Цена»; плашка 2 — на «вероятность»
-    const a1 = EZ.back(seg(t, t0 - 0.15, t0 + 0.4)), a2 = EZ.back(seg(t, tV + 0.35, tV + 0.9));
-    ch1.visible = a1 > 0.01; ch2.visible = a2 > 0.01; const CS = 1.25;
-    ch1.position.set(10.2, 1.6, -1.6 + (1 - a1) * -2); ch1.scale.setScalar(CS * Math.max(0.01, a1));
-    ch2.position.set(10.2, 0.9, 2.2 + (1 - a2) * -2); ch2.scale.setScalar(CS * Math.max(0.01, a2));
+    // камера
+    const u = uAt(t);
+    P.getPoint(u, camera.position); L.getPoint(u, look);
+    camera.up.set(Math.sin(0.06 * (1 - seg(t, 0, 3.2))), 1, 0).normalize();
+    camera.lookAt(look);
+    const fov = lerp(34, 24, EZ.inOut(seg(t, 1.6, 4.4)));
+    if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    // блик пробегает по полю
+    const sw = seg(t, 0.2, 5.4);
+    sweep.position.set(lerp(-7, 8, sw), 1.6, lerp(3, -3, sw)); sweep.intensity = 22 * Math.sin(Math.PI * sw);
+    // плашка 1 висит над полем в пролёте, затем перелетает на место справа; плашка 2 — на «рынке»
+    const CS = 1.25;
+    const a1 = EZ.back(seg(t, t0 - 0.15, t0 + 0.4)), m1 = EZ.inOut(seg(t, 2.3, 4.0));
+    ch1.visible = a1 > 0.01;
+    ch1.position.set(lerp(0.6, 10.2, m1), lerp(2.3, 1.6, m1) + (1 - a1) * 1.5, lerp(-8.5, -1.6, m1));
+    ch1.scale.setScalar(Math.max(0.01, a1) * lerp(0.9, CS, m1));
+    const a2 = EZ.back(seg(t, tR - 0.25, tR + 0.3));
+    ch2.visible = a2 > 0.01; ch2.position.set(10.2, 0.9, 2.2 + (1 - a2) * -2); ch2.scale.setScalar(CS * Math.max(0.01, a2));
     for (const m of [ch1, ch2]) m.quaternion.copy(camera.quaternion);
     // «почти»: плашка переворачивается, «25%?» → «≈ 25%»
     const f = seg(t, tAlm - 0.08, tAlm + 0.42);
     ch2.material.map = f < 0.5 ? t2a : t2b;
     ch2.customDepthMaterial.map = ch2.material.map;
     ch2.rotateX((f < 0.5 ? f : f - 1) * Math.PI);
-    return { focus: 18, aperture: 0, bloom: [0.08, 0.4, 1.6], vig: 0.22, ca: 0.4, tm: 0, lock: 1 };
+    // снег
+    const sa = ramp(t, 3.0, 1.2); flakes.visible = sa > 0.01; flakes.material.opacity = sa * 0.9; flakes.userData.update(t + 6);
+    // в низком пролёте — малая глубина резкости (макро), к общему плану кадр резкий
+    const ap = 70 * (1 - ramp(t, 1.2, 1.2));
+    return { focus: camera.position.distanceTo(look), aperture: ap, maxBlur: 6, bloom: [0.1, 0.4, 1.5], vig: 0.26, ca: 0.4, tm: 0, lock: 1 };
   }
   function overlay(ctx, t) { section(ctx, '01 / Определение', { dark: true }); }
-  return { scene, camera, frame, overlay, ink: true };
+  // в низком пролёте под субтитрами чёрные клетки — субтитры светлые; с общего плана — чёрные на оранжевом
+  return { scene, camera, frame, overlay, ink: (t) => t >= 3.2, wm: true, subStyle: { col: 'rgba(242,243,245,.82)', acc: '#FFFFFF' } };
 }
 
 // ── B · экран «Прогнозы» ──
@@ -154,6 +185,7 @@ export async function buildB({ E, cue, mus, wt, SC }) {
   const hl = face(frameCv(), renderer, PX, { fade: true }); hl.material.opacity = 0; rows[0].g.add(hl); hl.position.z = -0.002;
   hl.material.blending = THREE.AdditiveBlending;
 
+  const flakesB = snow(scene, renderer, { n: 60, box: [36, 18, 10], center: [0, 1, 3], size: 0.13, seed: 6 });
   const tIn = wt('hook', 'Что') - 0.25, tSl = wt('hook', 'словам'), tCe = wt('hook', 'цене'), tTh = wt('hook', 'Через'), tEnd = SC.hook.end + 0.6;
   cue(tIn + 0.35, 'card', 0.8); cue(tSl - 0.05, 'tick', 0.5); cue(tCe - 0.05, 'pop', 0.85); cue(tTh, 'slide', 0.7);
   mus(wt('hook', 'рынок', 1), 'beat');
@@ -177,6 +209,7 @@ export async function buildB({ E, cue, mus, wt, SC }) {
       r.g.position.z = 0.174 + (i ? 0 : foc * 0.55);
     });
     hl.material.opacity = foc;
+    flakesB.material.opacity = 0.85; flakesB.userData.update(t + 6);
     // камера: спокойный план → наезд на «снег 25%»
     const p = pushOn(t), d = seg(t, tIn, tTh);
     const ry = panel.position.y + y0 - rowYc(0) / PX;
