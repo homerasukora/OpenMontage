@@ -10,7 +10,7 @@ const py = (p) => YB - (YB - YT) * p / PMAX;
 
 function chartBase() {
   const [c, g] = panelBase(CW, CH, 'Цена доли «Да»');
-  txt(g, 'Будет ли в Москве снежный покров 1 января?', 60, 170, { w: 600, size: 50, col: C.t1, track: -0.02 });
+  txt(g, 'Будет ли в Москве снежный покров 1 января?', 60, 146, { w: 600, size: 50, col: C.t1, track: -0.02 });
   g.setLineDash([3, 9]); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 2;
   for (let p = 0; p <= PMAX; p += 10) { const y = py(p); g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke(); txt(g, `${p}¢`, CW - 50, y + 9, { w: 400, size: 26, fam: F.text, col: C.t3, align: 'right' }); }
   g.setLineDash([]);
@@ -87,7 +87,7 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
     p += 6 * EZ.out(seg(t, tNews - 0.1, tNews + 0.6)) - 3 * EZ.inOut(seg(t, tDeals, tDeals + 1.5));
     p += noise(t * 2.3 + 7) * 2.2 * seg(t, tDeals - 0.2, tDeals + 0.4);
     p -= 2.5 * EZ.inOut(seg(t, tThaw, tThaw + 0.8));
-    p -= 11.5 * EZ.inOut(seg(t, tDrop + 0.2, tDrop + 1.2));
+    p -= 11.5 * EZ.inOut(seg(t, tDrop + 0.2, tDrop + 1.8));
     return Math.max(2, p);
   };
   const news = [[tNews - 0.05, 'НОВОСТЬ'], [tThaw + 0.05, 'ПРОГНОЗ: ОТТЕПЕЛЬ']];
@@ -104,10 +104,10 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
     for (const [tn, label] of news) {
       if (t < tn) continue;
       const a = seg(t, tn, tn + 0.3), x = X0 + (X1 - X0) * xs(tn);
-      g.globalAlpha = a; g.setLineDash([5, 8]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, YT - 10); g.lineTo(x, YB); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = a; g.setLineDash([5, 8]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, YT + 2); g.lineTo(x, YB); g.stroke(); g.setLineDash([]);
       g.font = `500 26px ${F.mono}`; const w = g.measureText(label).width + 44;
-      g.fillStyle = 'rgba(30,31,37,.95)'; rr(g, x - w / 2, YT - 70, w, 50, 14); g.fill(); g.strokeStyle = 'rgba(255,110,40,.6)'; g.lineWidth = 2; rr(g, x - w / 2, YT - 70, w, 50, 14); g.stroke();
-      txt(g, label, x, YT - 36, { w: 500, size: 26, fam: F.mono, col: C.t1, align: 'center' });
+      g.fillStyle = 'rgba(30,31,37,.95)'; rr(g, x - w / 2, YT - 50, w, 48, 14); g.fill(); g.strokeStyle = 'rgba(255,110,40,.6)'; g.lineWidth = 2; rr(g, x - w / 2, YT - 50, w, 48, 14); g.stroke();
+      txt(g, label, x, YT - 17, { w: 500, size: 26, fam: F.mono, col: C.t1, align: 'center' });
       g.globalAlpha = 1;
     }
     // заливка и линия
@@ -126,7 +126,8 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
     head.position.set(CX + (hx - CW / 2) / PX, CY + (CH / 2 - hy) / PX, 0.34);
     // плашка-вопрос у головы линии
     const qa = ramp(t, tAsk - 0.1, 0.35, EZ.out) * (1 - ramp(t, tSell - 0.4, 0.3));
-    const qv = t > tDrop + 1.0 ? `${Math.round(price(t))}¢` : '?';
+    // на вопросе — «?», с началом падения число бежит вместе с линией: 25¢ → 24¢ → … → 14¢
+    const qv = t > tDrop + 0.15 ? `${Math.round(price(t))}¢` : '?';
     if (qv !== lastQ) { const g = qc.getContext('2d'); g.clearRect(0, 0, qc.width, qc.height); g.drawImage(chipCv('ЦЕНА «ДА»', qv, { hot: true, w: 760, h: 170 }), 0, 0); refresh(q); lastQ = qv; }
     q.position.set(head.position.x - 1.9, CY + 0.45, 1.0); alpha(q, qa);
     q.scale.setScalar(1 + 0.05 * Math.max(0, Math.sin((t - tAsk) * 5)) * seg(t, tAsk, tAsk + 0.3) * (1 - seg(t, tDrop - 0.3, tDrop)));

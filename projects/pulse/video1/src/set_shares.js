@@ -152,7 +152,7 @@ export async function build({ E, cue, mus, HIDE, SC, wt }) {
       let ang = EZ.inOut(fy) * Math.PI - EZ.inOut(fb) * Math.PI + EZ.inOut(fz) * Math.PI;
       const lift = Math.sin(fy * Math.PI) + Math.sin(fb * Math.PI) + Math.sin(fz * Math.PI);
       m.position.y += lift * 0.55;
-      m.rotation.set(ang, 0, 0);
+      m.rotation.set(ang, Math.PI / 2, 0);   // поворот вокруг оси жетона: надписи читаются зрителем
       const grey = fz > 0.5;
       m.material = grey ? [sideG, daG, zeroG] : [sideO, daO, oneO];
       if (fy > 0.5 && fb < 0.5) flipped++;

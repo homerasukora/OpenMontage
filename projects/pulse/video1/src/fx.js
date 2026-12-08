@@ -1,6 +1,8 @@
 // Общие помощники ролика: время по словам озвучки, огибающие, прозрачность слоёв, стеклянные плашки, снег.
 import { THREE, C, F, W, H, cv, tex, txt, rr, rng, clamp } from '../styles/src/common.js';
 export * from '../styles/src/common.js';
+// метка раздела «+ 01 / …» в правом верхнем углу убрана по просьбе владельца (лишняя каша в кадре)
+export function section() {}
 
 export let TM = null;
 export const SC = {};
@@ -110,7 +112,7 @@ export function snow(scene, renderer, { n = 700, box = [30, 16, 18], center = [0
 export function illus(ctx, a = 1, dark = false) {
   if (a <= 0.01) return;
   ctx.save(); ctx.globalAlpha = a;
-  txt(ctx, 'ИЛЛЮСТРАЦИЯ', W - 72, 136, { w: 500, size: 22, fam: F.mono, col: dark ? 'rgba(11,11,12,.7)' : C.t3, align: 'right', track: 0.12 });
+  txt(ctx, 'ИЛЛЮСТРАЦИЯ', W - 72, 92, { w: 500, size: 22, fam: F.mono, col: dark ? 'rgba(11,11,12,.7)' : C.t3, align: 'right', track: 0.12 });
   ctx.restore();
 }
 
