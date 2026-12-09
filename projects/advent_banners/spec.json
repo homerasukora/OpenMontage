@@ -30,5 +30,21 @@
  "B4": {
   "name": "Don't miss + инфоповод",
   "html": "<b>Хук:</b> <code>Don't miss the $200 prize pool</code> + инфоповод сверху<br><b>Строка:</b> <code>A new task every day in our Telegram.</code><br><b>Кнопка:</b> Join the channel<br><b>Визуал:</b> парень ночью с телефоном.<br><b>Важно:</b> сумма в креативе — тестировать отдельно от B1–B2."
+ },
+ "A5": {
+  "name": "$200 от P2P-комьюнити",
+  "html": "<b>Инфоповод:</b> Trader's New Year Advent Calendar<br><b>Хук:</b> <code>$200 from the P2P community</code><br><b>Строка:</b> <code>Tasks, prizes and P2P tips in one channel.</code><br><b>Кнопка:</b> Join the Telegram channel (иконка Telegram)<br><b>Визуал:</b> парень показывает в камеру экран телефона с лентой канала."
+ },
+ "A6": {
+  "name": "Join the P2P community",
+  "html": "<b>Инфоповод:</b> Trader's New Year Advent Calendar<br><b>Хук:</b> <code>Join the P2P community</code><br><b>Строка:</b> <code>We're giving away $200 this New Year.</code><br><b>Кнопка:</b> Join the Telegram channel<br><b>Визуал:</b> компания 3–4 молодых трейдеров вместе, праздничные огни."
+ },
+ "B5": {
+  "name": "P2P community · $200 giveaway",
+  "html": "<b>Инфоповод:</b> Trader's New Year Advent Calendar<br><b>Хук:</b> <code>P2P community $200 giveaway</code><br><b>Строка:</b> <code>A new task every day in our channel.</code><br><b>Кнопка:</b> Join the Telegram channel<br><b>Визуал:</b> двое трейдеров в кафе с телефоном.<br><b>Важно:</b> сумма в креативе — тестировать отдельно от B1–B2."
+ },
+ "B6": {
+  "name": "Your P2P community",
+  "html": "<b>Инфоповод:</b> Trader's New Year Advent Calendar<br><b>Хук:</b> <code>Your P2P community</code><br><b>Строка:</b> <code>$200 New Year giveaway inside.</code><br><b>Кнопка:</b> Join the Telegram channel<br><b>Визуал:</b> телефон с лентой канала Ganesha Pay, внизу экрана плашка «New Year giveaway».<br><b>Важно:</b> сумма в креативе — тестировать отдельно от B1–B2."
  }
 }

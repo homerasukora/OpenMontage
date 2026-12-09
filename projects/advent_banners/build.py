@@ -11,6 +11,7 @@ FONT_CSS = f"""
 @font-face{{font-family:Cormorant;src:url(data:font/ttf;base64,{b64(FONTS + '/CormorantItalic.ttf')}) format('truetype');font-style:italic;font-weight:300 700}}
 @font-face{{font-family:Cormorant;src:url(data:font/ttf;base64,{b64(FONTS + '/Cormorant.ttf')}) format('truetype');font-style:normal;font-weight:300 700}}"""
 LOGO_URI = "data:image/png;base64," + b64(LOGO)
+TG_URI = "data:image/png;base64," + b64(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tg_icon.png"))
 
 PERSON_SVG = """<svg viewBox="0 0 100 120" class="sil"><circle cx="50" cy="32" r="20"/><path d="M10 118c0-26 18-44 40-44s40 18 40 44z"/></svg>"""
 
@@ -24,6 +25,11 @@ def doors(open_day=15, big=False):
 
 def person(label, style):
     return f"<div class='person' style='{style}'>{PERSON_SVG}<div class='plabel'>ЗДЕСЬ ЧЕЛОВЕК<br><b>{html.escape(label)}</b></div></div>"
+
+def phone():
+    posts = "".join(f"<div class='post{' gold' if i == 1 else ''}'><b></b><i></i><i class='s'></i></div>" for i in range(3))
+    return (f"<div class='phone'><div class='notch'></div><div class='chead'><img src='{LOGO_URI}'><span>channel</span></div>{posts}"
+            "<div class='pgift'>🎁 New Year giveaway</div></div>")
 
 B = []   # (id, group, hook_html, kicker, sub, cta, foot, extra_html)
 # ---------- influencers: amounts allowed, all facts from the Advent deck ----------
@@ -69,6 +75,28 @@ B.append(dict(id="B4", group="mb", kicker="", event="Trader's New Year Advent Ca
   foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Парень 22–28 ночью смотрит в телефон, лицо подсвечено экраном, вокруг тёплые огни", "left:560px;top:540px;width:450px;height:460px")))
 
+# ---------- the Telegram channel as the P2P community: 2 for influencers, 2 for media buyers ----------
+B.append(dict(id="A5", group="infl", kicker="", event="Trader's New Year Advent Calendar", tg=True,
+  hook="<span class='num'>$200</span><br><em style='font-size:88px'>from the P2P community</em>",
+  sub="Tasks, prizes and P2P tips in one channel.", cta="Join the Telegram channel",
+  foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
+  extra=person("Парень 23–28 показывает экран телефона в камеру (лента Telegram-канала), улыбается, новогодние огни на фоне", "left:470px;top:560px;width:540px;height:440px")))
+B.append(dict(id="A6", group="infl", kicker="", event="Trader's New Year Advent Calendar", tg=True,
+  hook="<em>Join the</em><br><span class='num s' style='font-size:118px'>P2P community</span>",
+  sub="We're giving away $200 this New Year.", cta="Join the Telegram channel",
+  foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
+  extra=person("Компания 3–4 молодых индийских трейдеров (парни и девушка) смеются вместе с телефонами и ноутбуком, праздничные огни", "left:400px;top:540px;width:610px;height:460px")))
+B.append(dict(id="B5", group="mb", kicker="", event="Trader's New Year Advent Calendar", tg=True,
+  hook="<em>P2P community</em><br><span class='num s' style='font-size:122px'>$200 giveaway</span>",
+  sub="A new task every day in our channel.", cta="Join the Telegram channel",
+  foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
+  extra=person("Двое трейдеров (парень и девушка) 23–28 за столиком в кафе, смотрят в телефон и обсуждают, тёплый вечерний свет", "left:470px;top:540px;width:540px;height:460px")))
+B.append(dict(id="B6", group="mb", kicker="", event="Trader's New Year Advent Calendar", tg=True,
+  hook="<em>Your P2P</em><br><span class='num s'>community</span>",
+  sub="$200 New Year giveaway inside.", cta="Join the Telegram channel",
+  foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
+  extra=phone()))
+
 CSS = FONT_CSS + """
 *{box-sizing:border-box;margin:0}
 body{background:#050605;color:#E6D6A8;font-family:Manrope,sans-serif;padding:40px}
@@ -90,6 +118,8 @@ body{background:#050605;color:#E6D6A8;font-family:Manrope,sans-serif;padding:40p
 .sub{position:absolute;left:78px;bottom:300px;font-size:40px;font-weight:600;line-height:1.25;color:#F4EFE2;z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .cta{position:absolute;left:78px;bottom:170px;padding:26px 44px;border-radius:999px;background:linear-gradient(180deg,#E8CB86,#CFA54A);color:#0A0B0A;font-weight:800;font-size:38px;z-index:3;box-shadow:0 10px 40px rgba(207,165,74,.35)}
 .cta:after{content:" ↓";}
+.cta.tg{padding-left:96px}
+.cta.tg:before{content:"";position:absolute;left:30px;top:50%;width:52px;height:52px;margin-top:-26px;background:url(""" + TG_URI + """) center/contain no-repeat}
 .foot{position:absolute;left:78px;right:78px;bottom:78px;font-size:21px;line-height:1.35;color:rgba(244,239,226,.55);z-index:3}
 .person{position:absolute;border:3px dashed rgba(226,194,122,.85);border-radius:40px;background:rgba(207,165,74,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:1}
 .person .sil{width:34%;fill:rgba(226,194,122,.28)}
@@ -107,6 +137,15 @@ body{background:#050605;color:#E6D6A8;font-family:Manrope,sans-serif;padding:40p
 .streak div{padding:16px 30px;border-radius:999px;border:1.5px solid rgba(207,165,74,.7);background:rgba(10,11,10,.6);font-weight:800;font-size:34px;color:#E6D6A8}
 .streak div:before{content:"🔥 ";}
 .streak .hot{background:linear-gradient(180deg,#E8CB86,#CFA54A);color:#0A0B0A}
+.phone{position:absolute;right:90px;top:520px;width:390px;height:530px;border-radius:52px;border:3px solid rgba(226,194,122,.8);background:linear-gradient(180deg,#111612,#0A0B0A);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(207,165,74,.18);padding:58px 26px 26px;z-index:1;overflow:hidden}
+.phone .notch{position:absolute;top:16px;left:50%;width:120px;height:26px;margin-left:-60px;border-radius:20px;background:#000}
+.phone .chead{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(207,165,74,.25);margin-bottom:16px}
+.phone .chead img{height:30px}.phone .chead span{font-size:22px;color:rgba(230,214,168,.7);font-weight:600}
+.phone .post{border-radius:18px;background:rgba(15,61,46,.55);border:1px solid rgba(207,165,74,.25);padding:16px;margin-bottom:14px}
+.phone .post b{display:block;height:64px;border-radius:10px;background:linear-gradient(135deg,rgba(207,165,74,.25),rgba(15,61,46,.6));margin-bottom:12px}
+.phone .post i{display:block;height:10px;border-radius:6px;background:rgba(244,239,226,.35);margin-bottom:8px}.phone .post i.s{width:60%}
+.phone .post.gold{background:linear-gradient(180deg,rgba(232,203,134,.25),rgba(15,61,46,.6));border-color:rgba(232,203,134,.7)}
+.phone .pgift{position:absolute;left:26px;right:26px;bottom:26px;border-radius:999px;background:linear-gradient(180deg,#E8CB86,#CFA54A);color:#0A0B0A;font-weight:800;font-size:24px;text-align:center;padding:14px 0}
 /* page */
 h1{font-family:Cormorant;font-style:italic;font-weight:600;font-size:54px;color:#CFA54A;margin:0 0 6px}
 h2{font-family:Cormorant;font-style:italic;font-weight:600;font-size:40px;color:#CFA54A;margin:46px 0 8px}
@@ -126,7 +165,7 @@ h2{font-family:Cormorant;font-style:italic;font-weight:600;font-size:40px;color:
 def banner_html(b):
     return (f"<div class='banner {b['group']}' id='{b['id']}'><div class='frame'></div><div class='glowline'></div>"
             f"<img class='logo' src='{LOGO_URI}'>" + (f"<div class='kicker'>{b['kicker']}</div>" if b['kicker'] else '') + (f"<div class='event'><i></i>{b['event']}<i></i></div>" if b.get('event') else '') + f"<div class='hook{' ev' if b.get('event') else ''}'>{b['hook']}</div>"
-            f"{b['extra']}<div class='sub'>{b['sub']}</div><div class='cta'>{b['cta']}</div>" + (f"<div class='foot'>{b['foot']}</div>" if b['foot'] else '') + "</div>")
+            f"{b['extra']}<div class='sub'>{b['sub']}</div><div class='cta{' tg' if b.get('tg') else ''}'>{b['cta']}</div>" + (f"<div class='foot'>{b['foot']}</div>" if b['foot'] else '') + "</div>")
 
 SPEC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "spec.json")))
 def cell(b):
