@@ -27,45 +27,45 @@ def person(label, style):
 
 B = []   # (id, group, hook_html, kicker, sub, cta, foot, extra_html)
 # ---------- influencers: amounts allowed, all facts from the Advent deck ----------
-B.append(dict(id="A1", group="infl", kicker="",
+B.append(dict(id="A1", group="infl", kicker="", event="Trader's New Year Advent Calendar",
   hook="<span class='num'>$200</span><br><em>prize pool</em>",
   sub="One task a day. 5 winners.", cta="Join the giveaway",
   foot="Top-1 $70 · Top-2 $40 · 3 × $30 drawn among players with 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Парень 23–28 на спортивном байке, ночной город в огнях, в руке телефон с таблицей лидеров (без пачек денег)", "left:470px;top:540px;width:540px;height:460px")))
-B.append(dict(id="A2", group="infl", kicker="",
+B.append(dict(id="A2", group="infl", kicker="", event="Trader's New Year Advent Calendar",
   hook="<em>Win up to</em><br><span class='num'>$70</span>",
   sub="Top the leaderboard.", cta="Join the giveaway",
   foot="Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Девушка 25–28, гламурное платье с глубоким вырезом, радуется, в руках веер купюр (≈ $70), гирлянды", "left:470px;top:520px;width:540px;height:480px")))
-B.append(dict(id="A3", group="infl", kicker="",
+B.append(dict(id="A3", group="infl", kicker="", event="Trader's New Year Advent Calendar",
   hook="<em>17 tasks.</em><br><span class='num s'>$200</span><em style='font-size:92px'> prize pool*</em>",
   sub="A new P2P task every day.", cta="Start via link",
   foot="*$200 shared by 5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027 · full terms in the bot",
   extra=doors(15)))
-B.append(dict(id="A4", group="infl", kicker="",
+B.append(dict(id="A4", group="infl", kicker="", event="Trader's New Year Advent Calendar",
   hook="<span class='num s'>₹18,500*</span><br><em>prize pool</em>",
   sub="Top-2 and 3 lucky players win.", cta="Join the giveaway",
   foot="*$200 total ≈ ₹18,500 (check the rate before publishing) · paid in USDT · 5 winners · results Jan 4, 2027",
   extra=person("Двое друзей 23–30 празднуют: один показывает на камеру, второй смотрит в телефон; тёплый вечерний свет, гирлянды", "left:440px;top:540px;width:570px;height:460px")))
 # ---------- media buyers: no currency, no amounts, no win / earn / payout / money, no crypto ----------
-B.append(dict(id="B1", group="mb", kicker="",
+B.append(dict(id="B1", group="mb", kicker="", event="Trader's New Year Advent Calendar",
   hook="<span class='num s' style='font-size:136px'>Experienced</span><br><em>in P2P?</em>",
-  sub="This Telegram channel is for you.", cta="Start via link",
+  sub="17 days of P2P tasks start Dec 15.", cta="Join the channel",
   foot="",
-  extra=person("Индиец 25–32 за компьютером, работает: монитор с абстрактным дашбордом, сосредоточен и уверен, вечер, свет от экрана", "left:430px;top:500px;width:580px;height:500px")))
-B.append(dict(id="B2", group="mb", kicker="",
-  hook="<span class='num s'>Learn P2P</span><br><em>in tasks</em>",
-  sub="Free lessons inside.", cta="Start via link",
+  extra=person("Индиец 25–32 за компьютером, работает: монитор с абстрактным дашбордом, сосредоточен и уверен, вечер, свет от экрана", "left:430px;top:540px;width:580px;height:460px")))
+B.append(dict(id="B2", group="mb", kicker="", event="",
+  hook="<em>The Trader's</em><br><span class='num s'>New Year</span><br><em>Advent Calendar</em>",
+  sub="17 P2P tasks · starts Dec 15.", cta="Join the channel",
   foot="",
-  extra=person("Девушка 22–27 с ноутбуком или телефоном, спокойная улыбка, уютная комната с гирляндой (без откровенного образа)", "left:470px;top:540px;width:540px;height:460px")))
-B.append(dict(id="B3", group="mb", kicker="",
-  hook="<span class='num s'>Do tasks.</span><br><em>Earn points.</em>",
-  sub="Top 5 get prizes.", cta="Start via link",
-  foot="",
-  extra=person("Парень 23–28 на спортивном байке днём, смотрит в телефон с таблицей лидеров (без денег, без логотипов брендов)", "left:470px;top:540px;width:540px;height:460px")))
-B.append(dict(id="B4", group="mb", kicker="",
+  extra=doors(15)))
+B.append(dict(id="B3", group="mb", kicker="", event="Trader's New Year Advent Calendar",
+  hook="<span class='num'>$200</span><br><em>prize pool</em>",
+  sub="Top 5 traders win. Dec 15–31.", cta="Join the channel",
+  foot="Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
+  extra=person("Парень 23–28 на спортивном байке днём, смотрит в телефон с таблицей лидеров (без денег, без логотипов брендов)", "left:470px;top:560px;width:540px;height:440px")))
+B.append(dict(id="B4", group="mb", kicker="", event="Trader's New Year Advent Calendar",
   hook="<em>Don't miss the</em><br><span class='num s'>$200</span><em style='font-size:92px'> prize pool</em>",
-  sub="Missed tasks burn.", cta="Start via link",
+  sub="A new task every day in our Telegram.", cta="Join the channel",
   foot="5 winners: Top-1 $70 · Top-2 $40 · 3 × $30 drawn among 120+ points · paid in USDT · results Jan 4, 2027",
   extra=person("Парень 22–28 ночью смотрит в телефон, лицо подсвечено экраном, вокруг тёплые огни", "left:560px;top:540px;width:450px;height:460px")))
 
@@ -83,6 +83,10 @@ body{background:#050605;color:#E6D6A8;font-family:Manrope,sans-serif;padding:40p
 .hook .num{font-weight:800;font-size:200px;letter-spacing:-.03em;background:linear-gradient(180deg,#F6E7BF 0%,#E2C27A 45%,#B98A32 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
 .hook .num.s{font-size:150px}
 .hook em{font-family:Cormorant;font-style:italic;font-weight:600;font-size:118px;color:#E6D6A8;letter-spacing:-.01em;font-feature-settings:"lnum" 1}
+.event{position:absolute;top:158px;left:78px;display:flex;align-items:center;gap:18px;font-family:Cormorant;font-style:italic;font-weight:600;font-size:50px;color:#E2C27A;letter-spacing:.01em;z-index:3}
+.event i{display:block;width:46px;height:2px;background:linear-gradient(90deg,transparent,#CFA54A)}
+.event i:last-child{background:linear-gradient(90deg,#CFA54A,transparent)}
+.hook.ev{top:228px}
 .sub{position:absolute;left:78px;bottom:300px;font-size:40px;font-weight:600;line-height:1.25;color:#F4EFE2;z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .cta{position:absolute;left:78px;bottom:170px;padding:26px 44px;border-radius:999px;background:linear-gradient(180deg,#E8CB86,#CFA54A);color:#0A0B0A;font-weight:800;font-size:38px;z-index:3;box-shadow:0 10px 40px rgba(207,165,74,.35)}
 .cta:after{content:" ↓";}
@@ -121,7 +125,7 @@ h2{font-family:Cormorant;font-style:italic;font-weight:600;font-size:40px;color:
 
 def banner_html(b):
     return (f"<div class='banner {b['group']}' id='{b['id']}'><div class='frame'></div><div class='glowline'></div>"
-            f"<img class='logo' src='{LOGO_URI}'>" + (f"<div class='kicker'>{b['kicker']}</div>" if b['kicker'] else '') + f"<div class='hook'>{b['hook']}</div>"
+            f"<img class='logo' src='{LOGO_URI}'>" + (f"<div class='kicker'>{b['kicker']}</div>" if b['kicker'] else '') + (f"<div class='event'><i></i>{b['event']}<i></i></div>" if b.get('event') else '') + f"<div class='hook{' ev' if b.get('event') else ''}'>{b['hook']}</div>"
             f"{b['extra']}<div class='sub'>{b['sub']}</div><div class='cta'>{b['cta']}</div>" + (f"<div class='foot'>{b['foot']}</div>" if b['foot'] else '') + "</div>")
 
 SPEC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "spec.json")))
