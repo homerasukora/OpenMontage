@@ -41,7 +41,7 @@ tt = 0.0
 for i in range(1, 17):
     p = f"{i:02d}"; OFF[p] = tt
     sg = json.load(open(f"{A}/seg/p{p}.json"))
-    CLIPS.append(dict(f=f"{A}/wan/p{p}.mp4", t0=tt, sec=p, segs=sg["segs"], L=sg["len"], vd=dur(f"{A}/wan/p{p}.mp4")))
+    CLIPS.append(dict(f=f"{A}/wan/p{p}.mp4", t0=tt, sec=p, segs=sg["segs"], L=sg["len"], jumps=sg.get("jumps", []), vd=dur(f"{A}/wan/p{p}.mp4")))
     for w in script_words(i, json.load(open(f"{A}/asr_w/p{p}.json"))):
         RAW.append(dict(w=w["w"], s=round(tt + w["s"], 3), e=round(tt + w["e"], 3), sec=p))
     tt += sg["len"]
@@ -304,6 +304,8 @@ def clip_time(c, tl):
 def cam_view(frame, mode):
     if mode == "full": return frame.astype(np.float32)
     if mode == "punch": x0, y0, cw = 150, 40, 1670
+    elif mode == "punch_z": x0, y0, cw = 250, 50, 1500                # tighter framing after a jump cut
+    elif mode == "left_z": x0, y0, cw = 470, 90, 1400
     else: x0, y0, cw = 384, 60, 1536
     ch = int(cw * 9 / 16)
     return cv2.resize(np.ascontiguousarray(frame[y0:y0 + ch, x0:x0 + cw]), (W, H), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
@@ -492,6 +494,13 @@ def mode_at(t):
             "06": (False, "left"), "07": (True, None), "08": (False, "left"), "09": (True, None), "10": (True, None),
             "11": (False, "left"), "12": (True, None), "13": (True, None), "14": (False, "punch"), "15": (True, None),
             "16": (True, None)}[p]
+
+def mode_z(t):
+    fs, cm = mode_at(t)
+    if fs or cm not in ("left", "punch"): return fs, cm
+    c = next(c for c in CLIPS if c["sec"] == max(k for k in o if o[k] <= t + 1e-6))
+    n = sum(1 for j in c["jumps"] if t - c["t0"] >= j)
+    return fs, cm + ("_z" if n % 2 else "")
 
 def title_pill(img, t, key, text, t_in, t_out, ic=None, y=96, x=CX, size=36, h=82):
     draw_pill(img, t, key, text, x, y, t_in, t_out, ic=ic, center=True, size=size, h=h)
@@ -881,7 +890,7 @@ def frame_at(t, frame):
     if fs:
         img = FS_BG.copy(); scene_fs(img, t, frame, p)
     else:
-        img = cam_view(frame, cm) * (1 - GRAD)
+        img = cam_view(frame, mode_z(t)[1]) * (1 - GRAD)
         cam_overlays(img, t, p)
     draw_logo(img, fs)
     if t < SPEECH_END + .05 and p != "16": draw_subs(img, t)
