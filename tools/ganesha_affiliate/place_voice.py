@@ -13,7 +13,8 @@ from scipy.signal import correlate
 A = sys.argv[1]; SR = 48000; FPS = 30
 for d in ("vo_w", "asr_w", "seg", "ca48"): os.makedirs(f"{A}/{d}", exist_ok=True)
 LEAD, TAIL = 0.10, 0.25
-CUTS = {"08": [(6.92, 99)]} if A.rstrip("/").endswith("/aff") else {}                                    # p08: Wan adds an extra phrase at the end
+AFF = A.rstrip("/").endswith("/aff")
+CUTS = {"08": [(6.92, 99)]} if AFF else {}                                    # p08: Wan adds an extra phrase at the end
 snap = lambda x: round(x * FPS) / FPS
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
 
@@ -44,7 +45,7 @@ for p in PARTS:
         m = (x["s"] + x["e"]) / 2; hw = max(.14, (x["e"] - x["s"]) / 2)
         s0, s1 = max(0.0, m - hw), min(len(a) / SR, m + hw)
         seg = a[int(s0 * SR):int(s1 * SR)]; w = len(seg)
-        lo = 0.0 if prev is None else max(0.0, prev - .03); hi = 2.6 if prev is None else prev + 2.2
+        lo = 0.0 if prev is None else max(0.0, prev - (.03 if AFF else .5)); hi = 2.6 if prev is None else prev + 2.2
         k0 = int((s0 + lo) * SR); k1 = min(len(c) - w, int((s0 + hi) * SR)); o, cr = None, 0.0
         if k1 > k0 and (seg ** 2).mean() > 1e-6:
             xx = correlate(c[k0:k1 + w], seg, "valid", method="fft")
@@ -55,8 +56,9 @@ for p in PARTS:
         else:
             oa = asr_off.get(k)
             offs.append(oa if oa is not None else (prev if prev is not None else seg_c)); how.append("a")
-        prev = max(offs[-1], prev) if prev is not None else offs[-1]
-    offs = np.maximum.accumulate(np.array(offs))
+        prev = (max(offs[-1], prev) if AFF else offs[-1]) if prev is not None else offs[-1]
+    offs = np.array(offs)
+    if AFF: offs = np.maximum.accumulate(offs)
     # snap ASR-based offsets to a neighbouring correlated offset when close (ASR is quantised to 80 ms)
     for k in range(len(offs)):
         if how[k] == "a":
@@ -64,18 +66,30 @@ for p in PARTS:
             if near:
                 q = min(near, key=lambda v: abs(v - offs[k]))
                 if abs(q - offs[k]) < .1: offs[k] = q
-    offs = np.maximum.accumulate(offs)
+    if AFF: offs = np.maximum.accumulate(offs)
     # 2) pieces = runs of words with the same offset; cut in the quietest spot of the gap between words
     env = rms(a, int(.01 * SR))
     pieces, b0, k_run = [], 0.0, 0
     for k in range(1, len(tw) + 1):
-        if k == len(tw) or offs[k] - offs[k_run] >= .09:            # gaps under 90 ms are not worth a cut
+        if k == len(tw) or abs(offs[k] - offs[k_run]) >= .09:            # gaps under 90 ms are not worth a cut
             if k == len(tw): b1 = len(a) / SR
             else:
                 g0, g1 = int(tw[k - 1]["e"] * SR) - int(.06 * SR), int(tw[k]["s"] * SR)
                 g0, g1 = max(g0, int(b0 * SR) + 1), max(g1, g0 + 2)
                 b1 = (g0 + int(np.argmin(env[g0:g1]))) / SR
             pieces.append((b0, b1, float(np.median(offs[k_run:k])))); b0 = b1; k_run = k
+    # an offset that goes BACK (Wan spoke faster than our voice): shorten the pause before that piece instead of overlapping
+    for j in range(1, len(pieces)):
+        b0, b1, o = pieces[j]; po = pieces[j - 1][2]
+        if o < po:
+            # the quiet stretch around the cut (voice energy below 4 % of its peak)
+            i0 = i1 = int(b0 * SR); thr = env.max() * .04
+            while i0 > int(pieces[j - 1][0] * SR) + 1 and env[i0 - 1] < thr: i0 -= 1
+            while i1 < int(b1 * SR) - 1 and env[i1] < thr: i1 += 1
+            q0, q1 = i0 / SR + .03, i1 / SR - .03                   # keep 30 ms of air on both sides
+            d = min(po - o, max(0.0, q1 - q0))
+            pieces[j - 1] = (pieces[j - 1][0], q0, po)
+            pieces[j] = (q0 + d, b1, po - d)
     bounds = [q[0] for q in pieces] + [len(a) / SR]
     HOW = "".join(how)
     # 3) where Wan inserted SPEECH (a stutter / repeated start) instead of a pause, cut that stretch out of the clip
