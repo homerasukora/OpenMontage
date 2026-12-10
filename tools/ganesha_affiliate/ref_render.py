@@ -545,7 +545,7 @@ def sc01(img, t):
     e = END("01") - .2; ce = (1480, 500)
     a = life(t, o["01"] + .1, e + .1)
     if a <= 0: return
-    over(img, glass(720, 720, 36, ONYX + (218,), GOLD + (120,)), 1120, 150, a)
+    over(img, glass(720, 720, 36, ONYX + (236,), GOLD + (140,)), 1120, 150, a)
     cps = [cue("01", "people") + .12 * k for k in range(2)] + [cue("01", "friends"), cue("01", "city")] + [cue("01", "telegram") + .15 * k for k in range(2)]
     cn = cue("01", "nothing"); dim = 1 - .55 * ease((t - cn) / .5)
     lines(img, [part_seg(*edge(ce, p, 72, 44), ease((t - c) / .5)) for (p, _), c in zip(NET1, cps)], a * .9 * dim, 3)
@@ -561,19 +561,19 @@ def sc02(img, t):
     e = END("02") - .2; co, cb, ct, cf = cue("02", "once"), cue("02", "bonus"), cue("02", "terms"), cue("02", "fix")
     a = life(t, co - .2, cf + .2)
     if a > 0:
-        X, Y, Wd, Hd = 1430, 150, 440, 330
-        over(img, glass(Wd, Hd), X, Y, a)
-        put_l(img, txt("Referral bonus", 30, "Bold"), X + 28, Y + 44, a)
-        base = Y + Hd - 70; pts = [(X + 40, base), (X + 150, base), (X + 190, base - 160), (X + 230, base), (X + Wd - 40, base)]
+        X, Y, Wd, Hd = 1400, 140, 470, 360
+        over(img, glass(Wd, Hd, 30, ONYX + (236,), GOLD + (200,)), X, Y, a)
+        put_l(img, txt("Referral bonus", 30, "Bold"), X + 28, Y + 46, a)
+        base = Y + Hd - 70; pts = [(X + 40, base), (X + 160, base), (X + 200, base - 120), (X + 240, base), (X + Wd - 40, base)]
         f = ease((t - co) / 1.6) * (len(pts) - 1); seg = []
         for k in range(len(pts) - 1):
             if f > k: seg.append(part_seg(*pts[k], *pts[k + 1], f - k))
         lines(img, seg, a, 4, glow=.8)
-        qb = ease((t - cb) / .4); put(img, cached("coin54", lambda: coin_spr(54)), X + 190, base - 200 - int(20 * (1 - qb)), a * qb * (1 - ease((t - cb - 1.4) / .6)))
-        put(img, txt("once", 28, "SemiBold", MUTED), X + 190, base + 30, a * qb)
+        qb = ease((t - cb) / .4); put(img, cached("coin54", lambda: coin_spr(54)), X + 200, base - 160 - int(20 * (1 - qb)), a * qb * (1 - ease((t - cb - 1.4) / .6)))
+        put(img, txt("once", 28, "SemiBold", MUTED), X + 200, base + 32, a * qb)
         qt = ease((t - ct) / .45)
         if qt > 0:
-            over(img, glass(440, 120, 24, EMERALD + (220,), GOLD + (220,)), X, Y + Hd + 24, a * qt)
+            over(img, glass(Wd, 120, 24, EMERALD + (236,), GOLD + (220,)), X, Y + Hd + 24, a * qt)
             k = int(max(0, t - ct) * 2.2) % 3
             put_l(img, txt(["Terms: v1", "Terms: v2", "Terms: v3"][k], 34, "Bold", GOLD), X + 30, Y + Hd + 84, a * qt)
             put_l(img, txt("change anytime", 28, "SemiBold", MUTED), X + 230, Y + Hd + 84, a * qt)
@@ -583,17 +583,17 @@ def sc02(img, t):
 def sc03(img, frame, t):
     e = END("03") - .2; a = life(t, o["03"], e)
     title_pill(img, t, "p3_t", "With Ganesha Pay", o["03"] + .05, e, size=36, h=82)
-    cu = cue("03", "up"); gauge(img, t, (860, 430), 165, cu, life(t, o["03"] + .1, e), life(t, cu - .1, e), "Referral commission")
+    cu = cue("03", "up"); gauge(img, t, (830, 430), 165, cu, life(t, o["03"] + .1, e), life(t, cu - .1, e), "Referral commission")
     ct = cue("03", "every")
     for k in range(3):
-        people_node(img, (700 + k * 160, 770), t, ct + .15 * k, a, 74, 40)
-    put(img, txt("per trader you bring in", 26, "SemiBold", MUTED), 860, 840, a * ease((t - ct) / .5))
+        people_node(img, (670 + k * 160, 770), t, ct + .15 * k, a, 74, 40)
+    put(img, txt("per trader you bring in", 26, "SemiBold", MUTED), 830, 840, a * ease((t - ct) / .5))
     cl = cue("03", "lifetime"); ql = life(t, cl - .1, e)
     if ql > 0:
-        over(img, glass(760, 430), 1120 + 120, 200, ql)
-        put_l(img, txt("Lifetime", 64, "SemiBold", GOLD, "Cormorant"), 1290, 272, ql)
-        put_l(img, txt("while your traders keep working", 28, "SemiBold"), 1294, 334, ql * ease((t - cue("03", "keep")) / .5))
-        month_line(img, t, 1300, 1830, 520, cl + .2, e - .2, ql)
+        over(img, glass(740, 430, 30, ONYX + (214,), GOLD + (230,)), 1140, 220, ql)
+        put_l(img, txt("Lifetime", 64, "SemiBold", GOLD, "Cormorant"), 1180, 292, ql)
+        put_l(img, txt("while your traders keep working", 28, "SemiBold"), 1184, 354, ql * ease((t - cue("03", "keep")) / .5))
+        month_line(img, t, 1190, 1770, 540, cl + .2, e - .2, ql, n=4, dx=135)
 
 # --- p04: Arnold, step by step
 def sc04(img, t):
@@ -669,7 +669,7 @@ def sc07(img, t):
 def sc08(img, t):
     e = END("08") - .2; a = life(t, o["08"] + .1, e)
     if a <= 0: return
-    over(img, glass(720, 620, 36, ONYX + (218,), GOLD + (120,)), 1120, 150, a)
+    over(img, glass(720, 620, 36, ONYX + (236,), GOLD + (140,)), 1120, 150, a)
     you, ppl = (1300, 400), [(1660, 270), (1700, 430), (1640, 590)]
     cb, cn, ctr, cc = cue("08", "bring"), cue("08", "name"), cue("08", "trust"), cue("08", "clear")
     lines(img, [part_seg(*edge(you, p, 76, 44), ease((t - cb - .15 * k) / .5)) for k, p in enumerate(ppl)], a * .85)
@@ -806,12 +806,12 @@ def sc13(img, frame, t):
         k = min(int(f), len(pts) - 2); put(img, DOT, *along((*pts[k], *pts[k + 1]), min(1, f - k)), a)
 
 # --- p14: it's your team — people appear in rings, grow together
-YOU = (CX, 470)
+YOU = (CX, 500)
 R1 = [(YOU[0] + 200 * math.cos(math.radians(a)), YOU[1] + 175 * math.sin(math.radians(a))) for a in (-135, -45, 45, 135)]
 R2 = []
 for k, (x, y) in enumerate(R1):
     ang = math.atan2(y - YOU[1], x - YOU[0])
-    for da in (-.38, .38): R2.append(((YOU[0] + 420 * math.cos(ang + da), YOU[1] + 300 * math.sin(ang + da)), k))
+    for da in (-.38, .38): R2.append(((YOU[0] + 420 * math.cos(ang + da), YOU[1] + 275 * math.sin(ang + da)), k))
 def team(img, t, t_r1, t_r2, t_grow, a, t_you):
     if a <= 0: return
     if t > t_grow:
@@ -847,9 +847,9 @@ def sc14(img, frame, t):
 # --- p15: your network -> your team
 def sc15(img, t):
     e = END("15") - .2
-    draw_pill(img, t, "p15_a", "Your network", 1380, 300, cue("15", "advice"), e, ic="chat", size=40, h=92)
-    draw_pill(img, t, "p15_b", "Your team", 1380, 420, cue("15", "joined"), e, ic="people", size=40, h=92)
-    if t > cue("15", "joined") - .2: fade_in(img, rgba(icon("down", 44)), 1418, 380, t, cue("15", "joined") - .2, e, slide=0)
+    draw_pill(img, t, "p15_a", "Your network", 1400, 560, cue("15", "advice"), e, ic="chat", size=40, h=92)
+    draw_pill(img, t, "p15_b", "Your team", 1400, 690, cue("15", "joined"), e, ic="people", size=40, h=92)
+    if t > cue("15", "joined") - .2: fade_in(img, rgba(icon("down", 44)), 1438, 646, t, cue("15", "joined") - .2, e, slide=0)
 
 def scene_fs(img, t, frame, p):
     sd = side(p)
