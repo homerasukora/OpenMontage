@@ -35,7 +35,7 @@ def at(r):
         if r < s["r0"] + (s["b"] - s["a"]) or k == len(SEGS) - 1: return k, s, s["a"] + (r - s["r0"])
 
 # graphics crop box (16:9 coords) per part
-BOX = {"01": (1110, 145, 1850, 885), "05": (690, 50, 1740, 870), "06": (1185, 165, 1855, 735), "08": (1215, 165, 1865, 565),
+BOX = {"01": (1110, 145, 1850, 885), "05": (690, 50, 1740, 890), "06": (1185, 165, 1855, 735), "08": (1215, 165, 1865, 630),
        "09": (660, 45, 1760, 830), "10": (660, 45, 1760, 830), "11": (1155, 145, 1865, 585), "12": (640, 50, 1780, 795),
        "13": (630, 165, 1805, 795)}
 AH = 760                                           # Arnold panel height
@@ -54,8 +54,9 @@ DITHER = np.random.default_rng(5).uniform(-1, 1, (VH, VW, 1)).astype(np.float32)
 FADE = np.clip((yy[:AH, :1] - (AH - 260)) / 260, 0, 1)[..., None] ** 1.3     # bottom of the Arnold panel melts into the background
 SEAM = np.zeros((40, VW), np.float32); cv2.line(SEAM, (60, 20), (VW - 60, 20), 1.0, 2, cv2.LINE_AA)
 SEAM = np.maximum(SEAM, cv2.GaussianBlur(SEAM, (0, 0), 6) * .7)
-_wm = Image.open(f"{R.D}/ganesha_wordmark_noir.png").convert("RGBA"); _wm = _wm.resize((230, round(_wm.height * 230 / _wm.width)), Image.LANCZOS)
+_wm = Image.open(f"{R.D}/ganesha_wordmark_noir.png").convert("RGBA"); _wm = _wm.resize((210, round(_wm.height * 210 / _wm.width)), Image.LANCZOS)
 LOGO = rgba(_wm)
+LOGO_Y = 1640
 _pl = Image.new("RGBA", ((230 + 44) * 2, (_wm.height + 32) * 2), (0, 0, 0, 0))
 ImageDraw.Draw(_pl).rounded_rectangle([0, 0, _pl.width - 1, _pl.height - 1], radius=40, fill=ONYX + (200,))
 PLATE = rgba(_pl.resize((_pl.width // 2, _pl.height // 2), Image.LANCZOS))
@@ -144,9 +145,10 @@ def compose(r, frame):
         reg = img[:AH]; reg[:] = reg * (1 - arn_a * (1 - FADE)) + A * arn_a * (1 - FADE)
         sa = arn_a
         img[AH - 20:AH + 20] = img[AH - 20:AH + 20] * (1 - SEAM[..., None] * sa) + np.array(GOLD, np.float32) * SEAM[..., None] * sa
-        put_img(img, PLATE, 32, 150, arn_a); put_img(img, LOGO, 54, 166, arn_a)
     if p == "16": cta(img, t, s["a"])
     else: graphics(img, p, t)
+    la = 1.0 if p != "16" else 1 - ease((t - s["a"]) / .3)       # small logo under the graphics; gone when the CTA card comes in
+    if la > 0: put_img(img, LOGO, (VW - LOGO.shape[1]) // 2, LOGO_Y, la)
     if t < R.SPEECH_END + .05: subs(img, t, s["a"], s["b"])
     return img, k
 
