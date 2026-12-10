@@ -1,17 +1,18 @@
-"""Two 9:16 reels cut from the «Agent Program» YouTube video (same voice, clips and graphics, re-laid out vertically).
+"""Two 9:16 reels cut from a YouTube video («Agent Program» = --src aff, «Referral Program» = --src ref) (same voice, clips and graphics, re-laid out vertically).
 Layout 1080×1920: Arnold on top (1:1 crop of the 1080p clip around the head), gold seam, animated graphics below,
 word subtitles on the seam, CTA end card («Link in bio» for Instagram / «Link in the description» for Shorts).
-usage: reel_render.py <1|2> out.mp4 [--cta bio|desc] [--preview t1,t2,... outdir]"""
+usage: reel_render.py <1|2> out.mp4 [--src aff|ref] [--cta bio|desc] [--preview t1,t2,... outdir]"""
 import sys, importlib.util, numpy as np, cv2, subprocess, math, re
 from PIL import Image, ImageDraw, ImageFilter
 
 REEL = sys.argv[1]; OUTV = sys.argv[2]
 CTA = sys.argv[sys.argv.index("--cta") + 1] if "--cta" in sys.argv else "bio"
+SRC = sys.argv[sys.argv.index("--src") + 1] if "--src" in sys.argv else "aff"
 PREV = [float(x) for x in sys.argv[sys.argv.index("--preview") + 1].split(",")] if "--preview" in sys.argv else None
 PREV_DIR = sys.argv[sys.argv.index("--preview") + 2] if PREV else None
 
 sys.argv = ["aff_render.py", "x"]
-spec = importlib.util.spec_from_file_location("aff", "/home/user/OpenMontage/tools/ganesha_affiliate/aff_render.py")
+spec = importlib.util.spec_from_file_location(SRC, f"/home/user/OpenMontage/tools/ganesha_affiliate/{SRC}_render.py")
 R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 o, cue, ease, over, rgba, fS = R.OFF, R.cue, R.ease, R.over, R.rgba, R.fS
 GOLD, CHAMP, ONYX, EMERALD = R.GOLD, R.CHAMP, R.ONYX, R.EMERALD
@@ -19,13 +20,18 @@ VW, VH, FPS = 1080, 1920, 30
 
 # ---------------- reel plans: (part, from, to) in original video time ----------------
 def part_end(p): return R.END(p) if p != "16" else R.SPEECH_END
-CTA_SEG = ("16", cue("16", "message") - .12, R.SPEECH_END + 2.6)
-PLANS = {
+CTA_SEG = ("16", cue("16", "message" if SRC == "aff" else "talk") - .12, R.SPEECH_END + 2.6)
+PLANS = {} if SRC != "aff" else {
     "1": [("01", o["01"], part_end("01")), ("05", o["05"], part_end("05")), ("06", o["06"], part_end("06")),
           ("08", o["08"], part_end("08")), CTA_SEG],
     "2": [("09", cue("09", "what") - .1, part_end("09")), ("10", o["10"], part_end("10")), ("11", o["11"], part_end("11")),
           ("12", o["12"], part_end("12")), ("13", o["13"], part_end("13")), CTA_SEG],
 }
+if SRC == "ref":
+    PLANS = {"1": [("01", o["01"], part_end("01")), ("02", o["02"], part_end("02")), ("03", o["03"], part_end("03")),
+                   ("07", o["07"], part_end("07")), CTA_SEG],
+             "2": [("10", o["10"], part_end("10")), ("09", o["09"], part_end("09")), ("05", o["05"], part_end("05")),
+                   ("06", o["06"], part_end("06")), CTA_SEG]}
 PLAN = PLANS[REEL]
 SEGS, acc = [], 0.0
 for p, a, b in PLAN: SEGS.append(dict(p=p, a=a, b=b, r0=acc)); acc += b - a
@@ -38,6 +44,9 @@ def at(r):
 BOX = {"01": (1110, 145, 1850, 885), "05": (690, 50, 1740, 890), "06": (1185, 165, 1855, 735), "08": (1215, 165, 1865, 630),
        "09": (660, 45, 1760, 830), "10": (660, 45, 1760, 830), "11": (1155, 145, 1865, 585), "12": (640, 50, 1780, 795),
        "13": (630, 165, 1805, 795)}
+if SRC == "ref":
+    BOX = {"01": (1110, 140, 1850, 880), "02": (1390, 130, 1880, 740), "03": (620, 50, 1890, 870), "07": (1170, 180, 1870, 550),
+           "10": (650, 200, 1770, 840), "09": (640, 50, 1780, 680), "05": (600, 50, 1820, 640), "06": (610, 50, 1810, 700)}
 AH = 760                                           # Arnold panel height
 GX0, GY0, GX1, GY1 = 20, 800, VW - 20, 1610          # graphics area
 MAXSC = 1.45
@@ -84,7 +93,10 @@ def layer16(p, t):
     out = []
     for bg in (0.0, 255.0):
         img = np.full((R.H, R.W, 3), bg, np.float32)
-        if p in ("04", "05", "07", "09", "10", "12", "13", "15"):
+        if SRC == "ref":
+            if R.MODES[p][0]: getattr(R, "sc" + p)(img, None, t)
+            else: R.cam_overlays(img, t, p)
+        elif p in ("04", "05", "07", "09", "10", "12", "13", "15"):
             {"04": R.sc04, "05": R.sc05, "07": R.sc07, "09": R.sc09, "10": R.sc09, "12": R.sc12, "13": R.sc13, "15": R.sc15}[p](img, None, t)
         else: R.cam_overlays(img, t, p)
         out.append(img)
@@ -121,7 +133,8 @@ def subs(img, t, a_seg, b_seg):
             L = sub_layer(ws); put_img(img, L, (VW - L.shape[1]) // 2, AH - 70 - L.shape[0] // 2, min(1, (t - s0) / .1 + .35)); return
 
 # ---------------- CTA ----------------
-END_B = R.card([("Manrope", 30, "Bold", "ASK ABOUT YOUR AGENT COMMISSION", GOLD, .30), ("Manrope", 52, "Bold", "Message our manager", CHAMP, .64)],
+END_B = R.card([("Manrope", 30, "Bold", f"ASK ABOUT YOUR {'AGENT' if SRC == 'aff' else 'REFERRAL'} COMMISSION", GOLD, .30),
+                ("Manrope", 52, "Bold", "Message our manager" if SRC == "aff" else "Talk to our manager", CHAMP, .64)],
                860, 190, icons=[("plane", 64, 44, 63)])
 END_LINK = R.pill("Link in bio" if CTA == "bio" else "Link in the description", ic="down", fill=GOLD + (255,), border=GOLD, fg=ONYX, size=48, h=108, padx=50)
 _lb = Image.open(f"{R.D}/ganesha_wordmark_noir.png").convert("RGBA"); _lb = _lb.resize((480, round(_lb.height * 480 / _lb.width)), Image.LANCZOS)
