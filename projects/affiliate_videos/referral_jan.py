@@ -3,7 +3,7 @@ F = [
 "You already know people who do P2P. Friends from your city, members of your Telegram groups. Right now, that network pays you nothing.",
 "Or it pays you once: a small referral bonus, on terms that change whenever the program wants. Let's fix that.",
 "With Ganesha Pay, you can earn up to five percent from every trader you bring in. Lifetime, for as long as they keep working.",
-"I'm Arnold from Ganesha Pay. Let me show you how our referral program works, step by step.",
+"I'm Arnold. Let me show you how our referral program works, step by step.",
 "First, you invite traders from your network. They get your link, sign up with their email and start onboarding.",
 "Twelve video modules in Ganesha Pay Academy, a test after each one, and a final exam. Only then do they get access to the working dashboard.",
 "So you're not sending your people somewhere unknown. They come in trained, and our support is with them twenty-four seven.",

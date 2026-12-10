@@ -13,14 +13,14 @@ from scipy.signal import correlate
 A = sys.argv[1]; SR = 48000; FPS = 30
 for d in ("vo_w", "asr_w", "seg", "ca48"): os.makedirs(f"{A}/{d}", exist_ok=True)
 LEAD, TAIL = 0.10, 0.25
-CUTS = {"08": [(6.92, 99)]}                                     # p08: Wan adds an extra phrase at the end
+CUTS = {"08": [(6.92, 99)]} if A.rstrip("/").endswith("/aff") else {}                                    # p08: Wan adds an extra phrase at the end
 snap = lambda x: round(x * FPS) / FPS
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
 
 def rms(x, fr): return np.sqrt(np.convolve(x ** 2, np.ones(fr) / fr, "same"))
 
-for i in range(1, 17):
-    p = f"{i:02d}"
+PARTS = sys.argv[2].split(",") if len(sys.argv) > 2 else [f"{i:02d}" for i in range(1, 17)]   # optional: only these parts
+for p in PARTS:
     a, _ = sf.read(f"{A}/vo/p{p}.wav", dtype="float32")
     cpath = f"{A}/ca48/p{p}.wav"
     if not os.path.exists(cpath):
