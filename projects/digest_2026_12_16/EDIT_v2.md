@@ -22,3 +22,12 @@ rupee 51.4–77.9 · AI 77.9–100.8 · AD 2 100.8–107.6 · for India 107.6–
 Facts on screen: interim trade deal (PIB, U.S. Embassy, 15.12); rupee 91.99 close 15.12, strongest since March, May record
 low 96.83 (Reuters/BS, PTI); $100 = ₹9,683 (May) / ₹9,199 (now) at market rate; NVIDIA 14.04% of LTN Compute for ₹218.60 crore
 (L&T filing, 14.12: 2,186 shares × ₹10,00,000); Google $15 bn AI hub in Visakhapatnam, Pichai–Modi meeting (TOI, ET).
+
+## v3 fixes
+- Telegram card: the "LINK IN THE DESCRIPTION" pill is composited at native size (was stretched).
+- Outro: 3D comment bubbles (gold + emerald, typing dots, small hearts) next to "Tell me in the comments".
+- Ad break 1: talking banner rendered with a plain laptop lid (LID_LOGO=none), no logo on the lid.
+- Trade scene: each sector flies as its own 3D model, popping over India on its word in the voice:
+  textile roll, gem + gold ring, leather handbag, ABC toy blocks, fish.
+- Cold open, "the rupee is already reacting": 3D mini chart over the rupee notes, 1 US dollar in rupees,
+  May ₹96.83 → today ₹91.99, "Rupee stronger".

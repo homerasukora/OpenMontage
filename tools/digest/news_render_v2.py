@@ -36,7 +36,7 @@ SH = []
 def shot(t0, t1, kind, **kw): SH.append(dict(t0=t0, t1=t1, kind=kind, **kw))
 img = lambda n: f"{MAT}/img_{n}.jpg"; vid = lambda n: f"{MAT}/vid_{n}.mp4"
 shot(0, wv(9, "cold"), "seq", seq="open")
-shot(wv(9, "cold"), P["cold"]["t1"], "video", src=vid("39761a03"), off=1.0)
+shot(wv(9, "cold"), P["cold"]["t1"], "video", src=vid("39761a03"), off=1.0, ov="rupee_mini")
 shot(*[P["sting"][k] for k in ("t0", "t1")], "sting")
 shot(P["intro"]["t0"], P["intro"]["t1"], "cam", clip=f"{DG}/v2/intro.mp4", off=0, lag=0, tv="intro")
 shot(P["s2"]["t0"], wv(47, "s2"), "photo", src=img("8468d5f8"), z=(1.0, 1.07), c0=(.55, .3), c1=(.6, .3))
@@ -57,7 +57,7 @@ shot(wv(225, "s10"), VZ, "frame", src=img("0e0a2dcf"), box=(1100, 800), cx=.5)
 shot(VZ, P["s10"]["t1"], "seq", seq="vizag")
 shot(P["ad2"]["t0"], P["ad2"]["t1"], "ad", src=AD2)
 shot(P["s11"]["t0"], P["s11"]["t1"], "cam", clip=f"{DG}/cam/seg11.mp4", off=0, lag=0, tv="s11")
-shot(P["outro"]["t0"], P["outro"]["t1"], "cam", clip=f"{DG}/v2/outro.mp4", off=0, lag=.046)
+shot(P["outro"]["t0"], P["outro"]["t1"], "cam", clip=f"{DG}/v2/outro.mp4", off=0, lag=.046, ov="comment")
 shot(P["end"]["t0"], TOTAL, "end")
 WIPES = [P["s2"]["t0"], P["s5"]["t0"], P["s8"]["t0"]]               # news-to-news logo wipes
 GLINT = [P["sting"]["t0"], P["sting"]["t1"], P["end"]["t0"]]
@@ -441,8 +441,8 @@ def tg_card():
     p = 70 * S; x0, y0 = 34 * S, 30 * S; lw = 6 * S
     d.polygon([(x0 + p * .1, y0 + p * .48), (x0 + p * .9, y0 + p * .16), (x0 + p * .68, y0 + p * .86), (x0 + p * .46, y0 + p * .62)], outline=GOLD, width=lw); d.line([(x0 + p * .46, y0 + p * .62), (x0 + p * .9, y0 + p * .16)], fill=GOLD, width=lw)
     d.text((130 * S, 66 * S), "Join our Telegram channel", font=font(XB, 44), fill=WHITE, anchor="lm")
-    im.alpha_composite(Image.fromarray(pill("LINK IN THE DESCRIPTION", 26, h=56, padx=26, arrow=True).astype(np.uint8)).resize((int(486 * S), 56 * S)), (34 * S, 120 * S))
-    return arr(down(im))
+    card = down(im); pl = Image.fromarray(np.clip(pill("LINK IN THE DESCRIPTION", 26, h=56, padx=26, arrow=True), 0, 255).astype(np.uint8), "RGBA")
+    card.alpha_composite(pl, (34, 120)); return arr(card)
 def wipe(f, t):
     for b in WIPES:
         u = (t - b + .35) / .7

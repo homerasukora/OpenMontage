@@ -151,6 +151,45 @@ function sparkles(n, spread, color = GOLD_HI) {
   return p;
 }
 
+
+// ---------- export items (sector models) ----------
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function sectorItem(kind) {
+  const g = new THREE.Group(); const std = (o) => new THREE.MeshStandardMaterial({ envMap: ENV, ...o });
+  if (kind === 'Textiles') {             // fabric roll with a block-print pattern and a loose drape
+    const tex = canvasTex(512, 256, (g2, w, h) => { g2.fillStyle = '#8c1d2c'; g2.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { g2.fillStyle = y % 64 ? '#e0a23a' : '#f2c75c'; g2.fillRect(0, y + 12, w, 6); }
+      for (let x = 16; x < w; x += 48) for (let y = 4; y < h; y += 32) { g2.fillStyle = '#f6e3b0'; g2.beginPath(); g2.ellipse(x + (y % 64 ? 24 : 0), y + 4, 7, 4, .6, 0, 7); g2.fill(); } });
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 1);
+    const cap = canvasTex(128, 128, (g2) => { g2.fillStyle = '#6e1422'; g2.fillRect(0, 0, 128, 128); g2.strokeStyle = '#e0a23a'; g2.lineWidth = 3; g2.beginPath(); for (let a = 0; a < 26; a += .2) { const r = 2 + a * 2.3; g2.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g2.stroke(); });
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .3, 40), [std({ map: tex, roughness: .85 }), std({ map: cap, roughness: .8 }), std({ map: cap, roughness: .8 })]); roll.rotation.z = Math.PI / 2; g.add(roll);
+    const dr = new THREE.Mesh(new THREE.PlaneGeometry(.3, .16, 12, 6), std({ map: tex, roughness: .85, side: THREE.DoubleSide })); const pa = dr.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setZ(i, Math.sin((y + .08) * 14) * .012 + (y + .08) * .25); } dr.geometry.computeVertexNormals(); dr.position.set(0, -.08, .07); dr.rotation.x = .25; g.add(dr);
+  } else if (kind === 'Gems & jewellery') {   // cut gem + gold ring
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.09, 0), new THREE.MeshPhysicalMaterial({ color: 0x3ff0b8, metalness: 0, roughness: .02, envMap: ENV, envMapIntensity: 2.2, clearcoat: 1, flatShading: true, emissive: 0x0a5a40, emissiveIntensity: .35 }));
+    gem.scale.set(1, 1.25, 1); gem.position.x = -.05; g.add(gem);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.075, .016, 16, 48), mGold({ roughness: .18 })); ring.position.set(.1, -.03, 0); ring.rotation.set(.3, .6, 0); g.add(ring);
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(.025, 0), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, envMap: ENV, envMapIntensity: 2.5, flatShading: true })); st.position.set(.1, .05, 0); g.add(st);
+  } else if (kind === 'Leather') {            // leather handbag
+    const lt = std({ color: 0x7a4322, roughness: .55, metalness: .05 });
+    const body = new THREE.Mesh(new RoundedBoxGeometry(.28, .19, .1, 4, .03), lt); g.add(body);
+    const flap = new THREE.Mesh(new RoundedBoxGeometry(.285, .08, .105, 3, .02), std({ color: 0x5e3118, roughness: .5 })); flap.position.y = .06; g.add(flap);
+    const hd = new THREE.Mesh(new THREE.TorusGeometry(.075, .012, 10, 40, Math.PI), lt); hd.position.y = .095; g.add(hd);
+    const cl = new THREE.Mesh(new RoundedBoxGeometry(.04, .03, .02, 2, .006), mGold()); cl.position.set(0, .03, .055); g.add(cl);
+  } else if (kind === 'Toys') {               // ABC toy blocks
+    const cols = ['#e24a3c', '#2f7de1', '#f2c23a']; const L = ['A', 'B', 'C'];
+    const pos = [[-.055, -.045, 0], [.055, -.045, 0], [0, .065, 0]];
+    L.forEach((ch, i) => { const tex = canvasTex(128, 128, (g2) => { g2.fillStyle = cols[i]; g2.fillRect(0, 0, 128, 128); g2.strokeStyle = '#fff6dc'; g2.lineWidth = 8; g2.strokeRect(8, 8, 112, 112); g2.fillStyle = '#fff6dc'; g2.font = '800 84px Manrope'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(ch, 64, 70); });
+      const b = new THREE.Mesh(new RoundedBoxGeometry(.1, .1, .1, 3, .012), std({ map: tex, roughness: .45 })); b.position.set(...pos[i]); b.rotation.y = (i - 1) * .25; g.add(b); });
+  } else if (kind === 'Seafood') {            // fish
+    const sh = new THREE.Shape(); sh.moveTo(-.16, 0); sh.bezierCurveTo(-.1, .09, .06, .09, .11, .015); sh.lineTo(.19, .07); sh.lineTo(.17, 0); sh.lineTo(.19, -.07); sh.lineTo(.11, -.015); sh.bezierCurveTo(.06, -.09, -.1, -.09, -.16, 0);
+    const fish = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: true, bevelThickness: .018, bevelSize: .014, bevelSegments: 4, curveSegments: 24 }), std({ color: 0x9fc6d8, metalness: .85, roughness: .22, envMapIntensity: 1.6 }));
+    fish.geometry.translate(0, 0, -.0175); g.add(fish);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.013, 12, 10), std({ color: 0x0a0b0a, roughness: .2 })); eye.position.set(-.11, .02, .04); g.add(eye);
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(.03, .06, 3), std({ color: 0x7fa9bd, metalness: .8, roughness: .3 })); fin.position.set(-.01, .075, 0); g.add(fin);
+  }
+  return g;
+}
+
 // =================== scenes ===================
 const IN = [79, 22], US = [-97, 38], VIZAG = [83.22, 17.69];
 const S = {};
@@ -169,13 +208,13 @@ S.open = async () => {   // 3.1 s: dotted map, India→US arc, handshake photo p
   } };
 };
 
-S.trade = async () => {  // 12.36 s: containers India→US per sector, then $500 BN
-  const { scene, camera, composer } = base({ bloom: [.5, .45, .82], fov: 34 });
+S.trade = async () => {  // 12.36 s: sector items India→US, then $500 BN
+  const { scene, camera, composer } = base({ bloom: [.38, .45, .9], fov: 34 });
   const pts = await landPoints(.6); const dm = dots(pts, .04, [[...IN, 14], [...US, 18]]); scene.add(dm);
   const A = ll(...IN), B = ll(...US); const ar = arc(A, B, 1.25); scene.add(ar);
   const pA = pin(A), pB = pin(B); scene.add(pA, pB);
   const sectors = [['Textiles', 1.35], ['Gems & jewellery', 2.45], ['Leather', 3.6], ['Toys', 4.3], ['Seafood', 4.95]];
-  const boxes = sectors.map(() => { const m = new THREE.Mesh(new RoundedBoxGeometry(.17, .1, .1, 3, .018), mGold()); scene.add(m); return m; });
+  const boxes = sectors.map(([s]) => { const m = sectorItem(s); scene.add(m); return m; });
   const labs = sectors.map(([s]) => { const l = label([{ t: s, size: 64, c: '#f6f4ec' }], .2, { anchor: [.5, 0] }); scene.add(l); return l; });
   const mapGrp = [dm, ar, pA, pB];
   const big = text3d('$500 BN', .5, .15); scene.add(big);
@@ -185,9 +224,12 @@ S.trade = async () => {  // 12.36 s: containers India→US per sector, then $500
     const k = ease(t / 7); const z = ease(prog(t, 6.9, 1.4));
     camera.position.set(lerp(lerp(.6, .1, k), 0, z), lerp(lerp(3.4, 3.0, k), 1.2, z), lerp(lerp(3.7, 3.3, k), 4.4, z)); camera.lookAt(lerp(.1, 0, z), lerp(0, 1.05, z), lerp(.2, -.2, z));
     ar.userData.update(eout(prog(t, 0, .8))); pA.userData.update(t, prog(t, 0, .3)); pB.userData.update(t, prog(t, .4, .3));
-    sectors.forEach(([s, c], i) => { const u = prog(t, c, 2.4); const b = boxes[i]; b.visible = u > 0 && u < 1;
-      if (b.visible) { const P = ar.userData.curve.getPointAt(eout(u) * .98 + .01); const P2 = ar.userData.curve.getPointAt(Math.min(1, eout(u) * .98 + .03)); b.position.copy(P); b.lookAt(P2); b.scale.setScalar(Math.min(1, u * 8)); }
-      const l = labs[i]; const lk = prog(t, c - .05, .35); const nx = i < sectors.length - 1 ? sectors[i + 1][1] - .12 : c + 1.6; const lo = 1 - prog(t, Math.min(c + 1.6, nx), .18); popSprite(l, lk); l.material.opacity = clamp(lk * 2) * lo; l.position.set(A.x - .1, .6 + prog(t, c, 1.7) * .12, A.z); l.visible = lk > 0 && lo > 0; });
+    sectors.forEach(([s, c], i) => { const b = boxes[i]; const pk = prog(t, c - .05, .45); const u = prog(t, c + .55, 2.3); b.visible = pk > 0 && u < 1;
+      if (b.visible) {
+        if (u <= 0) { b.position.set(A.x, .34, A.z); b.scale.setScalar(Math.max(1e-3, eback(pk) * 1.9)); b.rotation.set(.15, t * 1.6, 0); }
+        else { const e = eout(u) * .97 + .015; const P = ar.userData.curve.getPointAt(e); const P0 = new THREE.Vector3(A.x, .34, A.z); const m = clamp(u * 4);
+          b.position.copy(P0.clone().lerp(P, m)); b.scale.setScalar(lerp(1.9, 1.0, eout(u * 1.6))); b.rotation.set(.15, t * 1.6, 0); } }
+      const l = labs[i]; const lk = prog(t, c - .05, .35); const nx = i < sectors.length - 1 ? sectors[i + 1][1] - .12 : c + 1.6; const lo = 1 - prog(t, Math.min(c + 1.6, nx), .18); popSprite(l, lk); l.material.opacity = clamp(lk * 2) * lo; l.position.set(A.x - .05, .62 + prog(t, c, 1.7) * .1, A.z); l.visible = lk > 0 && lo > 0; });
     const dimk = 1 - .75 * z; dm.material.opacity = .75 * dimk;
     const bk = prog(t, 8.05, .7); big.visible = bk > 0; big.scale.setScalar(Math.max(1e-3, eback(bk))); big.position.set(0, 1.25, .6); big.rotation.set(-.08, lerp(-.9, -.08, eout(bk)) + Math.sin(t * .6) * .04, 0);
     const sk = prog(t, 8.8, .5); sub.visible = sk > 0; sub.material.opacity = sk; sub.position.set(0, .82, .6);
@@ -346,6 +388,51 @@ S.vizag = async () => {  // ~4.2 s: zoom to Visakhapatnam, pin, $15 BN AI hub
   return { dur: 4.2, opaque: true, scene, camera, composer, update: t => {
     const k = ease(t / 4.2); camera.position.set(lerp(V.x - .1, V.x + .05, k), lerp(2.5, 1.8, k), lerp(V.z + 2.2, V.z + 1.6, k)); camera.lookAt(V.x + .15, .05, V.z - .05);
     p.userData.update(t, prog(t, .3, .5)); lab.position.set(V.x + .12, .32, V.z); popSprite(lab, prog(t, .7, .45));
+  } };
+};
+
+
+S.rupee_mini = async () => {  // overlay 2.6 s: 1 US$ in rupees, May vs today
+  const { scene, camera } = base({ opaque: false, fov: 30 });
+  const G = new THREE.Group(); G.position.set(1.3, .42, 0); G.rotation.set(.04, -.22, 0); scene.add(G);
+  const card = new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.62, .05, 4, .08), new THREE.MeshStandardMaterial({ color: 0x0a0d0b, metalness: .3, roughness: .25, envMap: ENV, transparent: true, opacity: .86 })); G.add(card);
+  const rim = new THREE.Mesh(new RoundedBoxGeometry(2.64, 1.66, .03, 4, .09), mGlow(GOLD, { transparent: true, opacity: .95 })); rim.position.z = -.02; G.add(rim);
+  const grid = new THREE.Group(); [-.35, .05, .45].forEach(y => { const l = new THREE.Mesh(new THREE.BoxGeometry(2.1, .004, .004), mGlow(0x3a5a4c)); l.position.set(0, y - .1, .04); grid.add(l); }); G.add(grid);
+  const P0 = new THREE.Vector3(-.82, .32, .06), P1 = new THREE.Vector3(.82, -.3, .06);
+  const curve = new THREE.CubicBezierCurve3(P0, new THREE.Vector3(-.3, .3, .06), new THREE.Vector3(.3, -.28, .06), P1);
+  const TS = 120, RS = 8; const lg = new THREE.TubeGeometry(curve, TS, .018, RS, false); const line = new THREE.Mesh(lg, mGlow(GOLD_HI)); G.add(line);
+  const dotA = new THREE.Mesh(new THREE.SphereGeometry(.055, 24, 16), mGlow(0xbfb6a0)); dotA.position.copy(P0); G.add(dotA);
+  const dotB = new THREE.Mesh(new THREE.SphereGeometry(.065, 24, 16), mGlow(0x5ff0c0)); dotB.position.copy(P1); G.add(dotB);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0x9fffe0 })); glow.scale.setScalar(.5); glow.position.copy(P1); G.add(glow);
+  const ttl = label([{ t: '1 US dollar in rupees', size: 54, c: '#e6d6a8', w: 700 }], .17, { plate: false, anchor: [1, .5] }); ttl.position.set(1.15, .64, .06); G.add(ttl);
+  const lA = label([{ t: 'May', size: 46, w: 600, c: '#a8a08a' }, { t: '₹96.83', size: 84, c: '#cfc6b0' }], .36, { plate: false, anchor: [0, 0] }); lA.position.set(-1.12, .4, .06); G.add(lA);
+  const lB = label([{ t: 'Today', size: 46, w: 600, c: '#cfa54a' }, { t: '₹91.99', size: 92 }], .4, { plate: false, anchor: [1, 1] }); lB.position.set(1.12, -.4, .06); G.add(lB);
+  const tag = label([{ t: '▲ Rupee stronger', size: 58, c: '#5ff0c0' }], .16, { anchor: [0, .5], accent: '#34d399' }); tag.position.set(-1.12, -.62, .06); G.add(tag);
+  return { dur: 2.7, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    const k = eback(prog(t, 0, .4)); G.scale.setScalar(Math.max(1e-3, k)); G.rotation.y = -.22 + Math.sin(t * .8) * .03;
+    lg.setDrawRange(0, Math.floor(TS * eout(prog(t, .45, .8))) * RS * 6);
+    pop(dotA, prog(t, .3, .3)); pop(dotB, prog(t, 1.2, .3)); glow.material.opacity = prog(t, 1.2, .3) * (.7 + .3 * Math.sin(t * 9));
+    popSprite(ttl, prog(t, .2, .3)); popSprite(lA, prog(t, .35, .3)); popSprite(lB, prog(t, 1.25, .3)); popSprite(tag, prog(t, 1.55, .3));
+  } };
+};
+
+S.comment = async () => {  // overlay 8.7 s (outro): 3D comment bubble with typing dots and small hearts
+  const { scene, camera } = base({ opaque: false, fov: 30 });
+  const G = new THREE.Group(); G.position.set(-.52, .72, 0); scene.add(G);
+  const bub = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(-w * .12, -h / 2); s.lineTo(-w * .3, -h / 2 - h * .32); s.lineTo(-w * .02, -h / 2); s.lineTo(w / 2 - r, -h / 2);
+    s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    const g = new THREE.ExtrudeGeometry(s, { depth: .08, bevelEnabled: true, bevelThickness: .04, bevelSize: .035, bevelSegments: 6, curveSegments: 24 }); g.translate(0, 0, -.04); return g; };
+  const back = new THREE.Mesh(bub(.5, .34, .1), new THREE.MeshStandardMaterial({ color: 0x1f8a63, metalness: .4, roughness: .25, envMap: ENV, emissive: 0x0b3d2a })); back.position.set(.3, .2, -.2); back.scale.x = -1; G.add(back);
+  const main = new THREE.Mesh(bub(.62, .42, .12), new THREE.MeshStandardMaterial({ color: GOLD_HI, metalness: .75, roughness: .32, envMap: ENV, envMapIntensity: 1.6, emissive: 0x3a2a08 })); G.add(main);
+  const dots3 = [-.14, 0, .14].map(x => { const d = new THREE.Mesh(new THREE.SphereGeometry(.04, 20, 14), new THREE.MeshStandardMaterial({ color: 0x0a0b0a, metalness: .3, roughness: .3, envMap: ENV })); d.position.set(x, 0, .1); G.add(d); return d; });
+  const hearts = [0, 1, 2].map(i => { const sp = label([{ t: '♥', size: 120, c: i === 1 ? '#5ff0c0' : '#e2c27a' }], .26, { plate: false, anchor: [.5, .5] }); G.add(sp); return sp; });
+  return { dur: 8.7, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    const k = prog(t, 3.0, .45), ko = 1 - ease(prog(t, 8.3, .3)); G.scale.setScalar(Math.max(1e-3, eback(k) * ko)); G.visible = k > 0;
+    G.rotation.set(Math.sin(t * .9) * .06, -.35 + Math.sin(t * .7) * .12, Math.sin(t * 1.1) * .03); G.position.y = .7 + Math.sin(t * 1.4) * .03;
+    dots3.forEach((d, i) => { const ph = (t * 2.2 - i * .22) % 1; d.position.y = Math.max(0, Math.sin(ph * Math.PI * 2)) * .05; });
+    hearts.forEach((h, i) => { const u = ((t - 3.6 - i * .55) % 1.8) / 1.8; const on = t > 3.6 + i * .55; h.visible = on; h.position.set(.28 + i * .07, .25 + u * .45, .12); h.material.opacity = on ? Math.sin(u * Math.PI) : 0; });
   } };
 };
 
