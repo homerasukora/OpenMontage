@@ -123,7 +123,7 @@ def render(t):
     k = next((i for i, x in enumerate(SEG) if x["t0"] <= t < x["t1"]), len(SEG) - 1); s = SEG[k]; f = render_raw(s, t)
     if s["kind"] != "ad":
         if s["kind"] not in ("seq", "behind"): nr.over(f, bug(), (W - bug().shape[1]) / 2, 120)
-        captions(f, t, 1010 if s["kind"] == "split" else 1180 if s["kind"] == "seq" else 140 if s["kind"] == "behind" else 1150)
+        captions(f, t, 1010 if s["kind"] == "split" else 1470 if s["kind"] == "seq" else 140 if s["kind"] == "behind" else 1150)
     for c in [x["t0"] for x in SEG[1:]]:
         if abs(t - c) < .18 and "ad" not in (s["kind"],): f *= 1 + .35 * math.exp(-((t - c) / .05) ** 2)
     return np.clip(f, 0, 255).astype(np.uint8)
