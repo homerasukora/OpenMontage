@@ -436,6 +436,30 @@ S.comment = async () => {  // overlay 8.7 s (outro): 3D comment bubble with typi
   } };
 };
 
+
+S.points = async () => {  // overlay 8.2 s: gold "+15" points coin on the right side
+  const { scene, camera } = base({ opaque: false, fov: 30 });
+  const G = new THREE.Group(); G.position.set(1.78, .05, 0); scene.add(G);
+  const face = canvasTex(512, 512, (g, w, h) => { const rg = g.createRadialGradient(220, 200, 20, 256, 256, 260); rg.addColorStop(0, '#f3d894'); rg.addColorStop(.6, '#cfa54a'); rg.addColorStop(1, '#9c7a33'); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#8a6a2a'; g.lineWidth = 14; g.beginPath(); g.arc(256, 256, 228, 0, 7); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(256, 256, 200, 0, 7); g.stroke();
+    g.fillStyle = '#6e531f'; g.font = '800 190px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+15', 256, 236); g.font = '800 54px Manrope'; g.fillText('POINTS', 256, 360); });
+  face.center.set(.5, .5); face.rotation = Math.PI / 2;
+  const rimTex = canvasTex(1024, 32, (g, w, h) => { g.fillStyle = '#b8903f'; g.fillRect(0, 0, w, h); g.fillStyle = '#e2c27a'; for (let x = 0; x < w; x += 8) g.fillRect(x, 0, 4, h); });
+  rimTex.wrapS = THREE.RepeatWrapping;
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .16, 96), [mGold({ map: rimTex, roughness: .3 }), mGold({ map: face, roughness: .22, color: 0xffffff }), mGold({ map: face, roughness: .22, color: 0xffffff })]);
+  coin.rotation.x = Math.PI / 2; G.add(coin);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xffe3a0 })); halo.scale.setScalar(3.4); halo.position.z = -.3; G.add(halo);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, .012, 8, 160), mGlow(GOLD_HI, { transparent: true })); G.add(ring);
+  const sp = sparkles(60, [3.2, 2.8, 1.2]); sp.position.set(0, -1.4, 0); G.add(sp);
+  return { dur: 8.2, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    const k = prog(t, .05, .75); G.scale.setScalar(Math.max(1e-3, eback(k) * .8)); G.visible = k > 0;
+    coin.rotation.set(Math.PI / 2, 0, 0); coin.rotateZ(0); G.rotation.y = (1 - eout(k)) * Math.PI * 3 + Math.sin(t * 1.2) * .28; G.rotation.x = Math.sin(t * .9) * .08;
+    G.position.y = .05 + Math.sin(t * 1.6) * .05; halo.material.opacity = .55 + .2 * Math.sin(t * 3); ring.scale.setScalar(1 + ((t * .6) % 1) * .35); ring.material.opacity = 1 - ((t * .6) % 1);
+    sp.userData.update(t); sp.material.opacity = clamp(k * 2) * .9;
+  } };
+};
+
 let CUR = null;
 window.setupScene = async (name) => { if (CUR && CUR.scene) CUR.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); CUR = await S[name](); return { dur: CUR.dur, opaque: CUR.opaque }; };
 window.renderAt = (t, fmt = 'png') => { CUR.update(t); if (CUR.composer) CUR.composer.render(); else renderer.render(CUR.scene, CUR.camera); return canvas.toDataURL(fmt === 'jpg' ? 'image/jpeg' : 'image/png', .93); };
