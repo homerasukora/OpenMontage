@@ -10,7 +10,8 @@ import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const W = 1920, H = 1080;
+const VERT = new URLSearchParams(location.search).get('v') === '1';
+const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080; canvasEl0(); function canvasEl0() { const c = document.getElementById('c'); c.width = W; c.height = H; }
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
@@ -286,20 +287,22 @@ S.coins = async () => {  // 9.25 s: 1 US$ = ₹91.99 today vs ₹96.83 in May (c
     for (let i = 0; i < n; i++) { d.position.set(Math.sin(i * 1.7) * .005, .013 + i * .0272, Math.cos(i * 2.3) * .005); d.rotation.y = i * .7; d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.count = 0; m.frustumCulled = false; return m; };
   const R = mkStack(92, GOLD, .95), L = mkStack(97, 0xa08c62, -.95);
   const top = (n) => .026 + n * .0275;
-  const lR = label([{ t: '₹0.00', size: 120 }, { t: 'Today', size: 50, w: 600, c: '#cfa54a' }], .55, { anchor: [.5, 0], plate: false, align: 'center' }); scene.add(lR);
-  const lL = label([{ t: '₹96.83', size: 120, c: '#cfc6b0' }, { t: 'May 2026', size: 50, w: 600, c: '#a8a08a' }], .55, { anchor: [.5, 0], plate: false, align: 'center' }); scene.add(lL);
-  const tag = label([{ t: '▲ Strongest since March', size: 58, c: '#5ff0c0' }], .17, { anchor: [.5, 0], accent: '#34d399' }); scene.add(tag);
-  const ttl = label([{ t: '1 US dollar =', size: 70 }], .3, { anchor: [.5, 0], plate: false, align: 'center' }); scene.add(ttl);
+  const lR = label([{ t: '₹0.00', size: 120 }, { t: 'Today', size: 50, w: 600, c: '#cfa54a' }], VERT ? .72 : .55, { anchor: [.5, 0], plate: false, align: 'center' }); scene.add(lR);
+  const lL = label([{ t: '₹96.83', size: 120, c: '#cfc6b0' }, { t: 'May 2026', size: 50, w: 600, c: '#a8a08a' }], VERT ? .72 : .55, { anchor: [.5, 0], plate: false, align: 'center' }); scene.add(lL);
+  const tag = label([{ t: '▲ Strongest since March', size: 58, c: '#5ff0c0' }], VERT ? .26 : .17, { anchor: [.5, 0], accent: '#34d399' }); scene.add(tag);
+  const ttl = label([{ t: '1 US dollar =', size: 70 }], VERT ? .4 : .3, { anchor: [.5, 0], plate: false, align: 'center' }); scene.add(ttl);
   let lastShown = '';
   return { dur: 9.3, opaque: true, scene, camera, composer, update: t => {
-    const k = ease(prog(t, 4.6, 2.2)); camera.position.set(lerp(1.9, 0, k), lerp(2.3, 2.0, k), lerp(6.2, 7.6, k)); camera.lookAt(lerp(.95, 0, k), lerp(1.85, 1.55, k), 0);
+    const k = ease(prog(t, 4.6, 2.2));
+    if (VERT) { camera.fov = 52; camera.updateProjectionMatrix(); camera.position.set(lerp(.95, 0, k), lerp(2.2, 2.0, k), lerp(4.6, 6.2, k)); camera.lookAt(lerp(.95, 0, k), lerp(1.9, 1.75, k), 0); }
+    else { camera.position.set(lerp(1.9, 0, k), lerp(2.3, 2.0, k), lerp(6.2, 7.6, k)); camera.lookAt(lerp(.95, 0, k), lerp(1.85, 1.55, k), 0); }
     const nR = Math.round(92 * eout(prog(t, .15, 2.3))); R.count = nR; R.instanceMatrix.needsUpdate = true;
     const nL = Math.round(97 * eout(prog(t, 6.0, 1.8))); L.count = nL;
     const vR = (91.99 * nR / 92).toFixed(2); if (vR !== lastShown) { setLabel(lR, [{ t: '₹' + vR, size: 120 }, { t: 'Today', size: 50, w: 600, c: '#cfa54a' }], { plate: false, align: 'center' }); lastShown = vR; }
     lR.position.set(.95, top(nR) + .12, 0); lR.visible = nR > 0;
     lL.position.set(-.95, top(nL) + .12, 0); popSprite(lL, prog(t, 7.4, .4));
-    tag.position.set(2.15, top(nR) - .3, 0); popSprite(tag, prog(t, 3.95, .35));
-    ttl.position.set(0, 3.3, 0); popSprite(ttl, prog(t, 5.0, .4));
+    if (VERT) tag.position.set(.95, top(nR) + .85, 0); else tag.position.set(2.15, top(nR) - .3, 0); popSprite(tag, prog(t, 3.95, .35));
+    ttl.position.set(0, VERT ? 3.75 : 3.3, 0); popSprite(ttl, prog(t, 5.0, .4));
   } };
 };
 
@@ -314,12 +317,12 @@ S.behind = async () => {  // overlay 5.87 s: trade deal / foreign money / cheape
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .95, 48), mDark({ color: 0x232826 })); I3.add(barrel);
   [-.3, 0, .3].forEach(y => { const r = new THREE.Mesh(new THREE.TorusGeometry(.365, .022, 10, 64), mGold()); r.rotation.x = Math.PI / 2; r.position.y = y; I3.add(r); });
   const da = new THREE.Group(); const ds = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .5, 16), mGlow(0x5ff0c0)); da.add(ds); const dh = new THREE.Mesh(new THREE.ConeGeometry(.12, .22, 24), mGlow(0x5ff0c0)); dh.position.y = -.33; dh.rotation.x = Math.PI; da.add(dh); da.position.set(.58, .15, .2); I3.add(da);
-  const xs = [-2.35, 0, 2.35]; const cues = [1.2, 2.5, 4.7];
-  const labs = ['Trade deal', 'Foreign money', 'Cheaper oil'].map(s => { const l = label([{ t: s, size: 64 }], .24, { anchor: [.5, 1] }); scene.add(l); return l; });
+  const xs = [-2.35, 0, 2.35]; const ys = [1.75, 0, -1.75]; const cues = [1.2, 2.5, 4.7];
+  const labs = ['Trade deal', 'Foreign money', 'Cheaper oil'].map(s => { const l = label([{ t: s, size: 64 }], VERT ? .36 : .24, { anchor: [.5, 1] }); scene.add(l); return l; });
   return { dur: 5.9, opaque: false, scene, camera, update: t => {
-    camera.position.set(0, .7, 7.2); camera.lookAt(0, .05, 0);
-    [I1, I2, I3].forEach((g, i) => { const k = prog(t, cues[i], .45); pop(g, k); g.position.set(xs[i], .15 + Math.sin(t * 1.3 + i) * .04, 0); g.rotation.y = Math.sin(t * .7 + i) * .35;
-      const l = labs[i]; l.position.set(xs[i], -.75, 0); popSprite(l, prog(t, cues[i] + .1, .35)); });
+    if (VERT) { camera.fov = 50; camera.updateProjectionMatrix(); camera.position.set(0, .3, 7.6); camera.lookAt(0, -.05, 0); } else { camera.position.set(0, .7, 7.2); camera.lookAt(0, .05, 0); }
+    [I1, I2, I3].forEach((g, i) => { const k = prog(t, cues[i], .45); pop(g, k); const gx = VERT ? -.55 : xs[i], gy = VERT ? ys[i] + .1 : .15; g.position.set(gx, gy + Math.sin(t * 1.3 + i) * .04, 0); g.rotation.y = Math.sin(t * .7 + i) * .35;
+      const l = labs[i]; if (VERT) { l.center.set(0, .5); l.position.set(.25, ys[i] + .1, 0); } else l.position.set(xs[i], -.75, 0); popSprite(l, prog(t, cues[i] + .1, .35)); });
     r1.rotation.z = t * .4; r2.rotation.x = t * .4;
     bars.forEach((b, i) => { const k = eout(prog(t, cues[1] + .15 + i * .1, .5)); b.scale.y = Math.max(.01, b.userData.h * k); b.position.y = -.5 + b.userData.h * k / 2; });
     da.position.y = .15 - ((t * .9) % 1) * .3;
