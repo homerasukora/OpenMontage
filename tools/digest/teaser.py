@@ -10,20 +10,17 @@ from PIL import Image
 SP = "/tmp/claude-0/s/164325057938/scratchpad"; TZ = f"{SP}/teaser"; PTS = f"{SP}/three/out/points"
 W, H, FPS = nr.W, nr.H, nr.FPS
 TVO = f"{TZ}/teaser_vo.wav"; VO = nr.VO
-HOOK_VO, CTA_VO = (0.0, 3.80), (3.98, 11.12)
-CLIPS = [  # (voice a, voice b, episode timeline start for the picture)
-    (0.00, 5.30, 0.00),                     # cold open: trade deal + rupee reacting
-    (29.06, 33.78, 29.06 + .21),            # $500 BN goal
-    (44.54, 50.50, 51.35),                  # rupee below 92, strongest since March (coins)
-    (76.62, 77.36, 82.23),                  # "Nvidia,"
-    (79.90, 86.86, 79.90 + 5.61),           # 14% stake in L&T's AI unit, ₹218 crore (donut)
-    (91.08, 94.94, 91.08 + 5.61)]           # Google's $15 bn AI hub in Visakhapatnam (pin)
-HOOK = 4.3; CTA_PRE = .25; CTA_POST = .9
+HOOK_VO, CTA_VO = (0.0, 3.80), (3.98, 7.27)
+CLIPS = [  # (voice a, voice b, episode timeline start for the picture); flashes are picture only (music)
+    (0.00, 5.30, 0.00),                     # news hook: trade deal + rupee reacting
+    (0, .3, 31.4), (0, .3, 56.5), (0, .3, 89.2), (0, .3, 99.6)]   # flashes: $500 BN, coins, donut, Vizag pin
+HOOK = 4.0; CTA_PRE = .15; CTA_POST = 1.5
 SEG = []; t = 0.0
 SEG.append(dict(kind="hook", t0=0.0, t1=HOOK)); t = HOOK
 for i, (a, b, T) in enumerate(CLIPS): SEG.append(dict(kind="clip", i=i, a=a, b=b, T=T, t0=t, t1=t + (b - a))); t += b - a
 CTA0 = t; SEG.append(dict(kind="cta", t0=t, t1=t + CTA_PRE + (CTA_VO[1] - CTA_VO[0]) + CTA_POST)); TOTAL = SEG[-1]["t1"]; NF = int(round(TOTAL * FPS))
-CUTS = [s["t0"] for s in SEG[1:]]
+CUTS = [SEG[1]["t0"], SEG[2]["t0"], CTA0]                          # glint + whoosh
+FLASH = [s["t0"] for s in SEG[3:-1]]                              # quick flash + tick between the short shots
 GOLD, WHITE, CHAMP, ONYX = nr.GOLD, nr.WHITE, nr.CHAMP, nr.ONYX
 put, text_el, pill, cached, over = nr.put, nr.text_el, nr.pill, nr.cached, nr.over
 XB, SB = nr.XB, nr.SB
@@ -48,13 +45,13 @@ def r_cta(t):
     u = t - CTA0; f = card_bg(); v0 = CTA_PRE - CTA_VO[0]           # word time in the VO file + v0 = time in the CTA
     put(f, u, "c_1", lambda: text_el([(XB, 86, "Watch the full episode", WHITE, 100)]), 124, 230, v0 + 4.08, 1e9, anim="up", dist=36)
     put(f, u, "c_2", lambda: text_el([(XB, 62, "in the P2P Advent Calendar", GOLD, 80)]), 128, 336, v0 + 5.76, 1e9, anim="up")
-    put(f, u, "c_3", lambda: text_el([(SB, 44, "Complete the task and get", CHAMP, 60)]), 130, 470, v0 + 7.36, 1e9, anim="up")
-    put(f, u, "c_4", lambda: pill("+15 POINTS", 44, h=86, padx=40), 130, 548, v0 + 8.72, 1e9, anim="scale")
-    if u >= v0 + 10.0:
-        el = cached("c_link", lambda: pill("LINK BELOW", 52, h=104, padx=48, arrow=True)); p = nr.eback((u - v0 - 10.0) / .4)
-        bob = 8 * math.sin(max(0, u - v0 - 10.4) * 7); sc = .6 + .4 * p
+    put(f, u, "c_3", lambda: text_el([(SB, 44, "Complete the task and get", CHAMP, 60)]), 130, 470, v0 + 6.9, 1e9, anim="up")
+    put(f, u, "c_4", lambda: pill("+15 POINTS", 44, h=86, padx=40), 130, 548, v0 + 7.15, 1e9, anim="scale")
+    if u >= v0 + 7.45:
+        el = cached("c_link", lambda: pill("LINK BELOW", 52, h=104, padx=48, arrow=True)); p = nr.eback((u - v0 - 7.45) / .4)
+        bob = 8 * math.sin(max(0, u - v0 - 7.85) * 7); sc = .6 + .4 * p
         e2 = cv2.resize(el, (max(2, int(el.shape[1] * sc)), max(2, int(el.shape[0] * sc))), interpolation=cv2.INTER_LINEAR)
-        over(f, e2, 130 + (el.shape[1] - e2.shape[1]) / 2, 720 + (el.shape[0] - e2.shape[0]) / 2 + bob, min(1, (u - v0 - 10.0) / .15))
+        over(f, e2, 130 + (el.shape[1] - e2.shape[1]) / 2, 720 + (el.shape[0] - e2.shape[0]) / 2 + bob, min(1, (u - v0 - 7.45) / .15))
     coin(f, u); over(f, nr.BUG, 40, 34)
     return f
 def r_clip(s, t):
@@ -67,6 +64,8 @@ def render(t):
     for c in CUTS:                                                    # flash + glint on every cut
         if abs(t - c) < .2:
             nr.glint(f, (t - c + .2) / .4, .6); f *= 1 + .45 * math.exp(-((t - c) / .05) ** 2)
+    for c in FLASH:
+        if abs(t - c) < .07: f *= 1 + .5 * math.exp(-((t - c) / .035) ** 2)
     return np.clip(f, 0, 255).astype(np.uint8)
 
 def build_audio(out):
@@ -79,23 +78,24 @@ def build_audio(out):
     tv, v = load(TVO), load(VO)
     place(tv, *HOOK_VO, .25)
     for s in SEG:
-        if s["kind"] == "clip": place(v, s["a"], s["b"], s["t0"])
+        if s["kind"] == "clip" and s["i"] == 0: place(v, s["a"], s["b"], s["t0"])
     place(tv, *CTA_VO, CTA0 + CTA_PRE)
     vo /= max(1e-6, np.abs(vo).max()) / .7
     # music: stretched so its tail ends with the video, levelled, ducked under the voice
-    fac = 37.2 / (TOTAL - .3)
-    mus = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", f"{TZ}/music.wav", "-af", f"atempo={fac:.4f},dynaudnorm=f=400:g=21:p=.9",
+    fac = max(0.0, 37.2 - (TOTAL - .3))     # music start offset: its tail ends with the video
+    mus = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{fac:.3f}", "-i", f"{TZ}/music.wav", "-af", "dynaudnorm=f=400:g=21:p=.9",
                                         "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32).reshape(-1, 2)
     m = np.zeros((n, 2), np.float32); L = min(n, len(mus)); m[:L] = mus[:L]
     win = int(.05 * SR); env = np.sqrt(np.convolve(vo ** 2, np.ones(win) / win, "same"))
     env = np.convolve(env, np.ones(int(.25 * SR)) / int(.25 * SR), "same"); duck = 1 - .62 * np.clip(env / .05, 0, 1)
     mix = np.stack([vo, vo], 1) * 1.0 + m * (.30 * duck)[:, None]
-    sfx = {k: sf.read(f"{nr.DG}/work/sfx/{k}.wav", dtype="float32")[0] for k in ("whoosh", "hit")}
+    sfx = {k: sf.read(f"{nr.DG}/work/sfx/{k}.wav", dtype="float32")[0] for k in ("whoosh", "hit", "tick")}
     def add(k, at, g): x = sfx[k]; A = int(max(0, at) * SR); mix[A:A + len(x)] += (x * g)[:len(mix) - A, None]
     for c in CUTS: add("whoosh", c - .3, .25)
+    for c in FLASH: add("tick", c, .3)
     add("hit", .12, .3); add("hit", CTA0 + .05, .3)
     mix = mix[:int(TOTAL * SR)]; tail = int(.6 * SR); mix[-tail:] *= np.linspace(1, 0, tail)[:, None]
-    pk = np.abs(mix).max(); sf.write(out, mix / max(1.0, pk / .89), SR, subtype="FLOAT"); print("peak", pk, "music tempo", round(fac, 3))
+    pk = np.abs(mix).max(); sf.write(out, mix / max(1.0, pk / .89), SR, subtype="FLOAT"); print("peak", pk, "music from", round(fac, 2))
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
