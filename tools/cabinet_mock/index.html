@@ -142,103 +142,200 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:var(--bg);color:va
 .letter{border:1px solid #e3e7ee;border-radius:10px;overflow:hidden;max-width:520px}.letter .lh{background:#000;padding:18px 22px}.letter .lh img{width:150px}
 .letter .lb{padding:22px;font-size:14px;color:#2b3242;line-height:1.55}
 .bigcode{font-family:Manrope;font-size:40px;font-weight:800;letter-spacing:9px;color:#000;background:#fdf3d6;border:1px solid #f2c14e;border-radius:8px;padding:12px 18px;margin:14px 0;display:inline-block}
+/* ---- recording states (used by tools/cabinet_mock/rec) ---- */
+html.tall,html.tall body{height:auto;overflow:visible}
+html.tall #root{height:auto}
+html.tall .wrap{height:auto}
+html.tall .tile{height:180px}
+.tile.hv{outline:2px solid var(--y2);outline-offset:2px}
+.tab.hv{color:#fff;background:rgba(255,255,255,.05)}
+.caret{display:inline-block;width:2px;height:20px;background:var(--y2);margin-left:1px;vertical-align:middle}
+.ph{color:#55514a}
+.btn.dn{filter:brightness(.82)}
+.toast{position:absolute;top:8px;right:330px;z-index:5;display:flex;align-items:center;gap:12px;background:#0b0b0b;border:1px solid var(--y);border-radius:8px;padding:14px 18px;font-size:15px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.toast b{width:26px;height:26px;border-radius:5px;background:var(--y);color:#000;display:grid;place-items:center;font-size:14px}
+.ftest.open{opacity:1;border-style:solid;border-color:var(--y);background:#141006}
+.help{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin-top:22px;background:var(--p1)}
+.rule.hv{background:rgba(242,193,78,.07)}
+.opt.hv{border-color:var(--yl)}
+.lesson{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.lesson .lk2{width:96px;height:96px;border-radius:12px;border:2px solid var(--y);display:grid;place-items:center;background:rgba(242,193,78,.06)}
+.lesson svg{width:46px;height:46px;stroke:var(--y);fill:none;stroke-width:2}
+.lesson b{font-size:30px}.lesson span{color:var(--muted);font-size:16px}
+.passed{text-align:center;padding:26px 0 8px}
+.passed .big2{width:88px;height:88px;margin:0 auto 18px;border-radius:12px;background:var(--y);color:#000;display:grid;place-items:center;font-size:46px;font-weight:800}
+.okbox{display:flex;align-items:center;gap:14px;border:1px solid var(--y);border-radius:6px;padding:14px 16px;margin-top:14px;background:#141006}
+.okbox b{width:44px;height:44px;border-radius:8px;background:var(--y);color:#000;display:grid;place-items:center;font-size:22px}
+/* telegram web (generic messenger look, English UI) */
+.tgw{position:absolute;inset:0;display:flex;background:#0e1621;font-family:Inter,Manrope,sans-serif;color:#e9eef3}
+.tgl{width:400px;background:#17212b;border-right:1px solid #0b1118}
+.tgs{margin:14px;height:42px;border-radius:21px;background:#242f3d;color:#6d7f8f;display:flex;align-items:center;padding:0 18px;font-size:15px}
+.tgc{display:flex;gap:14px;padding:10px 16px;align-items:center}.tgc.on{background:#2b5278}
+.tgc .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-family:Manrope;font-size:16px;flex:0 0 52px}
+.tgc b{display:block;color:#fff;font-size:15.5px}.tgc span{color:#8fa3b6;font-size:14px}.tgc.on span{color:#cfe3f5}
+.tgr{flex:1;display:flex;flex-direction:column;min-width:0}
+.tgrh{height:62px;background:#17212b;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid #0b1118}
+.tgrh b{display:block;color:#fff;font-size:16px}.tgrh small{color:#7f91a4;font-size:13px}
+.tgm{flex:1;padding:26px 16%;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.tgintro{align-self:center;max-width:460px;background:#182533;border-radius:14px;padding:18px 20px;font-size:15px;line-height:1.5;margin:auto 0}
+.tgintro b{display:block;margin-bottom:6px}
+.tgm .msg{font-size:15px;max-width:520px}
+.ikb{display:block;text-align:center;padding:11px;border-radius:10px;background:rgba(43,82,120,.75);color:#fff;font-size:15px;max-width:520px;width:100%}
+.tgstart{height:60px;background:#17212b;display:grid;place-items:center;color:#5eb5f7;font-weight:800;letter-spacing:1.5px;font-size:15px;border-top:1px solid #0b1118}
+.tgin{height:60px;background:#17212b;color:#6b7c8d;display:flex;align-items:center;padding:0 22px;font-size:15px;border-top:1px solid #0b1118}
+.mail.full{inset:0;border-radius:0;box-shadow:none}
+.mempty{flex:1;display:grid;place-items:center;color:#8a93a3;font-size:15px;background:#fff}
+.mrow.unread b{font-weight:800}.mrow.unread{background:#fbfcff}
 </style></head>
 <body><div class="bg"></div><div class="dots"></div><div id="root"></div>
 <script>
 // Fictional demo trader. Never put real user data here.
 const U = { name: 'Vikram Nair', first: 'Vikram', email: 'vikram.demo@example.com', tg: 'gp_demo_trader', ini: 'VN' };
+// Screen state for the screen-recording renderer: ?s=<screen>&st=<json>. Without st every screen shows its review look.
+const QP = new URLSearchParams(location.search);
+const ST = JSON.parse(QP.get('st') || '{}');
+const g = (k, d) => (ST[k] === undefined ? d : ST[k]);
 const ic = {
  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg>',
  tg:'<svg viewBox="0 0 24 24"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9 14.2l9.4-5.9c.5-.3.9-.1.5.2l-8 7.2-.3 3.4z"/></svg>',
  sup:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>', clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+ radio:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>',
+ bank:'<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
+ phone:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>',
+ grid:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>',
 };
 const lk = '<svg class="lk-ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const nav = (act, open=false) => `<div class="tn"><img src="assets/logo.png"><div class="tabs">${['Home','Onboarding','Bank accounts','PayIn','PayOut','Reports','Support 24/7'].map((t,i)=>{
- const locked = !open && i>=2 && i<=5; return `<div class="tab ${t===act?'on':''} ${locked?'lk':''}">${t}${locked?lk:''}</div>`}).join('')}</div><div class="sp"></div>
- ${open?'<span class="live"><i></i>ONLINE</span>':''}<div class="ib">${ic.bell}<i></i></div><div class="me"><div class="sq">${U.ini}</div><div>${U.name}<small>${U.email}</small></div></div></div>`;
+const caret = (on) => on ? '<i class="caret"></i>' : '';
+const TABS = ['Home','Onboarding','Bank accounts','PayIn','PayOut','Reports','Support 24/7'];
+const nav = (act, open=false) => `<div class="tn"><img src="assets/logo.png"><div class="tabs">${TABS.map((t,i)=>{
+ const locked = !open && i>=2 && i<=5; return `<div class="tab ${t===act?'on':''} ${locked?'lk':''} ${g('tabHov',-1)===i?'hv':''}" data-k="tab${i}">${t}${locked?lk:''}</div>`}).join('')}</div><div class="sp"></div>
+ ${open?'<span class="live" data-k="live"><i></i>ONLINE</span>':''}<div class="ib">${ic.bell}<i></i></div><div class="me"><div class="sq">${U.ini}</div><div>${U.name}<small>${U.email}</small></div></div></div>`;
 const PATH = ['Training + final test','Deposit 2,000 USDT','Open working dashboard','Bank accounts verified','Forwarder connected','Go online, receive traffic'];
-const path = (st) => PATH.map((t,i)=>{ const s = st[i]||''; return `<div class="ck ${s}"><b>${s==='ok'?'✓':i+1}</b>${t}<span>${s==='ok'?'DONE':s==='now'?'NOW':'LOCKED'}</span></div>`}).join('');
-const MODS = [['Basics','first steps on the platform',[[1,'Welcome &amp; How It Works','Video 5:40, 3 questions'],[2,'Your Dashboard','Video 7:15, 3 questions'],[3,'Account Security','Video 6:05, 3 questions']]],
- ['Working smart','habits that keep your work clean',[[4,'Talking to Support','Video 4:50, 4 questions'],[5,'Spotting Suspicious Activity','Unlocks after module 4'],[6,'Working From Your Phone','Unlocks after module 5'],[7,'Planning Your Week','Unlocks after module 6']]],
- ['Growth','where to go next',[[8,'Reading Your Reports','Unlocks after module 7'],[9,'UPI &amp; Banking Basics','Unlocks after module 8'],[10,'Protecting Your Data','Unlocks after module 9'],[11,'Working in a Team','Unlocks after module 10'],[12,'Platform Standards','Unlocks after module 11']]]];
-const tile = ([n,t,m]) => { const s = n<3?'done':n===3?'cur':'lock';
- return `<div class="tile ${s}"><span class="st">${s==='done'?'PASSED ✓':s==='cur'?'IN PROGRESS':'LOCKED'}</span><div class="n">${String(n).padStart(2,'0')}</div><div class="tt">${t}</div><div class="mm">${m}</div></div>`; };
+const path = (done) => PATH.map((t,i)=>{ const s = i<done?'ok':i===done?'now':''; return `<div class="ck ${s}" data-k="ck${i}"><b>${s==='ok'?'✓':i+1}</b>${t}<span>${s==='ok'?'DONE':s==='now'?'NOW':'LOCKED'}</span></div>`}).join('');
+const NAME = {1:'Welcome &amp; How It Works',2:'Your Dashboard',3:'Account Security',4:'Talking to Support',5:'Spotting Suspicious Activity',6:'Working From Your Phone',
+ 7:'Planning Your Week',8:'Reading Your Reports',9:'UPI &amp; Banking Basics',10:'Protecting Your Data',11:'Working in a Team',12:'Platform Standards'};
+const META = {1:'Video 5:40, 3 questions',2:'Video 7:15, 3 questions',3:'Video 6:05, 3 questions',4:'Video 4:50, 4 questions',5:'Video 6:20, 3 questions',6:'Video 5:10, 3 questions',
+ 7:'Video 4:45, 3 questions',8:'Video 6:30, 4 questions',9:'Video 7:05, 3 questions',10:'Video 5:35, 3 questions',11:'Video 4:55, 3 questions',12:'Video 6:40, 4 questions'};
+const SECTIONS = [['Basics','first steps on the platform',[1,2,3]],['Working smart','habits that keep your work clean',[4,5,6,7]],['Growth','where to go next',[8,9,10,11,12]]];
+const tile = (n, cur) => { const s = n<cur?'done':n===cur?'cur':'lock';
+ return `<div class="tile ${s} ${g('hov',-1)===n?'hv':''}" data-k="m${n}"><span class="st">${s==='done'?'PASSED ✓':s==='cur'?'IN PROGRESS':'LOCKED'}</span><div class="n">${String(n).padStart(2,'0')}</div><div class="tt">${NAME[n]}</div><div class="mm">${s==='lock'?'Unlocks after module '+(n-1):META[n]}</div></div>`; };
+const toast = () => g('toast','') ? `<div class="toast" data-k="toast"><b>✓</b>${g('toast','')}</div>` : '';
 const S = {};
-S.onboarding = () => `${nav('Onboarding')}<div class="wrap">
- <div class="banner"><div style="flex:1"><div class="k">CONTINUE WHERE YOU LEFT OFF</div><div class="t">Module 3. Account Security</div><div class="m">Video 6:05, 3 questions</div></div>
- <div class="pg"><div class="segs">${Array.from({length:12},(_,i)=>`<i class="${i<2?'f':i===2?'h':''}"></i>`).join('')}</div><small>2 of 12 modules passed, about 25 min left</small></div>
- <span class="btn" style="height:52px;padding:0 28px">Continue module &nbsp;→</span></div>
- <div class="cols"><div class="lcol"><div class="box y"><div class="k">AFTER ONBOARDING</div><div style="margin-top:8px">${path(['now'])}</div></div>
- <div class="box"><div class="k">VIDEO LANGUAGE</div><div class="seg2"><span class="on">English</span><span class="deva">हिंदी</span></div></div>
+S.onboarding = () => { const cur = g('cur',3), done = Math.min(cur-1,12), lang = g('lang','en'), dn = g('down','');
+ const banner = cur<=12
+  ? `<div class="banner"><div style="flex:1"><div class="k">CONTINUE WHERE YOU LEFT OFF</div><div class="t">Module ${cur}. ${NAME[cur]}</div><div class="m">${META[cur]}</div></div>
+     <div class="pg"><div class="segs">${Array.from({length:12},(_,i)=>`<i class="${i<done?'f':i===done?'h':''}"></i>`).join('')}</div><small>${done} of 12 modules passed</small></div>
+     <span class="btn ${dn==='cont'?'dn':''}" style="height:52px;padding:0 28px" data-k="cont">Continue module &nbsp;→</span></div>`
+  : `<div class="banner"><div style="flex:1"><div class="k">ALL 12 MODULES PASSED</div><div class="t">Final test</div><div class="m">One test across all 12 modules</div></div>
+     <div class="pg"><div class="segs">${Array.from({length:12},()=>'<i class="f"></i>').join('')}</div><small>12 of 12 modules passed</small></div>
+     <span class="btn ${dn==='final'?'dn':''}" style="height:52px;padding:0 28px" data-k="finalTop">Start final test &nbsp;→</span></div>`;
+ const cnt = (ms) => ms.filter(n=>n<cur).length;
+ const ftest = cur<=12
+  ? `<div class="ftest" data-k="ftest"><div class="n">FINAL TEST</div><div><div class="tt">All 12 modules in one test</div><div class="mm">Pass it to open your trader dashboard</div></div><div class="st">${lk}UNLOCKS AFTER MODULE 12</div></div>`
+  : `<div class="ftest open" data-k="ftest"><div class="n">FINAL TEST</div><div><div class="tt">All 12 modules in one test</div><div class="mm">Pass it to open your trader dashboard</div></div><span class="btn ${dn==='final'?'dn':''}" style="margin-left:auto" data-k="finalBtn">Start final test</span></div>`;
+ return `${nav('Onboarding')}<div class="wrap">${banner}
+ <div class="cols"><div class="lcol"><div class="box y"><div class="k">AFTER ONBOARDING</div><div style="margin-top:8px">${path(0)}</div></div>
+ <div class="box"><div class="k">VIDEO LANGUAGE</div><div class="seg2"><span class="${lang==='en'?'on':''}" data-k="langEn">English</span><span class="deva ${lang==='hi'?'on':''}" data-k="langHi">हिंदी</span></div></div>
  <div class="box"><div class="k">YOUR MANAGER</div><div class="muted" style="font-size:13px;margin:8px 0 12px">Questions about a module? Message us any time.</div><span class="btn o" style="height:38px;font-size:13px">Message on Telegram</span></div></div>
- <div class="mcol">${MODS.map(([g,d,ms],gi)=>`<div class="sh"><b>${g.toUpperCase()}</b><span>${d}</span><em>${gi===0?'2/3':'0/'+ms.length} modules</em></div><div class="tiles" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(tile).join('')}</div>`).join('')}
- <div class="ftest"><div class="n">FINAL TEST</div><div><div class="tt">All 12 modules in one test</div><div class="mm">Pass it to open your trader dashboard</div></div><div class="st">${lk}UNLOCKS AFTER MODULE 12</div></div></div></div></div>`;
-S.module = () => `${nav('Onboarding')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Onboarding / Basics / <b>Module 3</b></div><div style="font-size:30px;font-weight:800;margin-top:4px">Account Security</div></div>
+ <div class="mcol">${SECTIONS.map(([gname,d,ms])=>`<div class="sh"><b>${gname.toUpperCase()}</b><span>${d}</span><em>${cnt(ms)}/${ms.length} modules</em></div><div class="tiles" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(n=>tile(n,cur)).join('')}</div>`).join('')}
+ ${ftest}
+ <div class="help"><div style="flex:1"><div style="font-size:16px;font-weight:800">Stuck on a module?</div><div class="muted" style="font-size:13px;margin-top:4px">Our team answers in Telegram 24/7. Ask about any rule before your first shift.</div></div><span class="btn o" style="height:40px;font-size:13px">Ask in Telegram</span></div></div></div></div>${toast()}`; };
+S.module = () => { const play = g('play',false), prog = g('prog',31), tm = g('time','1:54'), hr = g('hr',-1), dn = g('down','');
+ const rules = ["Use a strong password that you don't use anywhere else.","Never share your password or email codes with anyone.","Log in only from devices you trust.","Something looks off? Message support before you act."];
+ return `${nav('Onboarding')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Onboarding / Basics / <b>Module 3</b></div><div style="font-size:30px;font-weight:800;margin-top:4px">${NAME[3]}</div></div>
  <div style="margin-left:auto;display:flex;gap:10px"><span class="btn">EN</span><span class="btn o deva">हिंदी</span></div></div>
  <div class="cols"><div class="lcol" style="flex-basis:420px"><div class="box y" style="flex:1"><div class="k">KEY RULES</div><div style="margin-top:6px">
- <div class="rule"><i>1</i>Use a strong password that you don't use anywhere else.</div>
- <div class="rule"><i>2</i>Never share your password or email codes with anyone.</div>
- <div class="rule"><i>3</i>Log in only from devices you trust.</div>
- <div class="rule"><i>4</i>Something looks off? Message support before you act.</div></div></div></div>
- <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="player"><div class="pb"></div><div class="pctl"><span>1:54</span><div class="pbar"><i style="width:31%"></i></div><span>6:05</span></div></div>
- <div class="box" style="display:flex;align-items:center;gap:16px"><div><div style="font-size:17px;font-weight:800">Module test</div><div class="muted" style="font-size:13px">3 questions. Pass the test to unlock module 4</div></div><span class="btn" style="margin-left:auto">Start test</span></div></div></div></div>`;
-S.test = () => `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
- <div style="display:flex;align-items:center"><div class="k">MODULE 3 TEST</div><div class="muted" style="margin-left:auto;font-size:13px">Question 1 of 3</div></div><div class="qb"><i class="f"></i><i></i><i></i></div>
- <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">Someone in Telegram asks for your login code. What do you do?</div>
- <div class="opts"><div class="opt"><i></i>Send it if they look official</div><div class="opt"><i></i>Send it after a quick check</div><div class="opt"><i></i>Ask them to call you first</div><div class="opt sel"><i></i>Don't share it and tell support</div></div>
- <div style="display:flex;margin-top:22px"><span class="btn o">Back to rules</span><span class="btn" style="margin-left:auto">Next question</span></div></div></div>`;
-S.final = () => `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
- <div style="display:flex;align-items:center"><div class="k">FINAL TEST</div><div class="muted" style="margin-left:auto;font-size:13px">All 12 modules</div></div><div class="pline"><i></i></div>
- <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">Where do you check the status of every operation?</div>
- <div class="opts"><div class="opt"><i></i>In a group chat</div><div class="opt sel"><i></i>In your dashboard</div><div class="opt"><i></i>By calling the bank</div><div class="opt"><i></i>Only in SMS</div></div>
- <div style="display:flex;margin-top:22px"><span class="btn o">Back</span><span class="btn" style="margin-left:auto">Next question</span></div></div></div>`;
-S.home = (modal) => `${nav('Home')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Good evening,</div><div style="font-size:30px;font-weight:800">${U.first}</div></div>
+ ${rules.map((r,i)=>`<div class="rule ${hr===i?'hv':''}" data-k="rule${i}"><i>${i+1}</i>${r}</div>`).join('')}</div></div></div>
+ <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="player" data-k="player">${play?`<div class="lesson"><div class="lk2">${ic.lock}</div><b>Strong passwords</b><span>Module 3 · Account Security</span></div>`:'<div class="pb" data-k="play"></div>'}
+ <div class="pctl"><span>${tm}</span><div class="pbar"><i style="width:${prog}%"></i></div><span>6:05</span></div></div>
+ <div class="box" style="display:flex;align-items:center;gap:16px"><div><div style="font-size:17px;font-weight:800">Module test</div><div class="muted" style="font-size:13px">3 questions. Pass the test to unlock module 4</div></div><span class="btn ${dn==='start'?'dn':''}" style="margin-left:auto" data-k="startTest">Start test</span></div></div></div></div>`; };
+const quiz = (label, right, q, opts, selK, btnK) => { const sel = g('sel', QP.get('st') ? -1 : (label==='FINAL TEST' ? 1 : 3)), hv = g('ho',-1), dn = g('down','');
+ return `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
+ <div style="display:flex;align-items:center"><div class="k">${label}</div><div class="muted" style="margin-left:auto;font-size:13px">${right}</div></div>${label==='FINAL TEST'?'<div class="pline"><i></i></div>':'<div class="qb"><i class="f"></i><i></i><i></i></div>'}
+ <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">${q}</div>
+ <div class="opts">${opts.map((o,i)=>`<div class="opt ${sel===i?'sel':''} ${hv===i&&sel!==i?'hv':''}" data-k="${selK}${i}"><i></i>${o}</div>`).join('')}</div>
+ <div style="display:flex;margin-top:22px"><span class="btn o">${label==='FINAL TEST'?'Back':'Back to rules'}</span><span class="btn ${dn==='next'?'dn':''}" style="margin-left:auto;${sel<0?'opacity:.45':''}" data-k="${btnK}">Next question</span></div></div></div>`; };
+S.test = () => quiz('MODULE 3 TEST','Question 1 of 3','Someone in Telegram asks for your login code. What do you do?',
+ ['Send it if they look official','Send it after a quick check','Ask them to call you first',"Don't share it and tell support"],'opt','next');
+S.final = () => g('passed',false)
+ ? `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:760px;padding:30px 34px;border-top:4px solid var(--y)">
+   <div class="passed"><div class="big2">✓</div><div class="k">FINAL TEST PASSED</div><div style="font-size:30px;font-weight:800;margin:8px 0 6px">Your trader dashboard is open</div>
+   <div class="muted" style="font-size:15px">Next: make your working deposit and set up your accounts.</div><span class="btn ${g('down','')==='dash'?'dn':''}" style="margin-top:22px;height:50px;padding:0 30px" data-k="goDash">Go to dashboard &nbsp;→</span></div></div></div>`
+ : quiz('FINAL TEST','All 12 modules','Where do you check the status of every operation?',['In a group chat','In your dashboard','By calling the bank','Only in SMS'],'fopt','fnext');
+const HERO = {1:[ic.lock,'Make your working deposit','Minimum 2,000 USDT in TRC20 or BEP20. It unlocks your working dashboard.','Make deposit'],
+ 2:[ic.grid,'Open your working dashboard','Deposit received. Your working dashboard is ready.','Open dashboard'],
+ 3:[ic.bank,'Verify your bank accounts','Add the bank accounts you will work with and pass verification.','Verify accounts'],
+ 4:[ic.phone,'Connect the SMS Forwarder','Install it on your phone, so incoming payments confirm automatically.','Connect'],
+ 5:[ic.radio,'Go online','Everything is set. Go online to start receiving requests.','Go online']};
+S.home = (modal) => { const done = g('done',1), m = g('modal', !!modal), amt = g('amount','2000'), net = g('net','trc'), fa = g('fa',false), dn = g('down','');
+ const [hic, ht, hs, hb] = HERO[Math.min(Math.max(done,1),5)];
+ return `${nav('Home')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Good evening,</div><div style="font-size:30px;font-weight:800">${U.first}</div></div>
  <span class="muted" style="margin-left:auto;font-size:13px">Onboarding complete: 12 modules + final test</span></div>
- <div class="cols"><div class="lcol"><div class="box y" style="flex:1"><div class="k">YOUR PATH TO GOING ONLINE</div><div style="margin-top:8px">${path(['ok','now'])}</div>
+ <div class="cols"><div class="lcol"><div class="box y" style="flex:1"><div class="k">YOUR PATH TO GOING ONLINE</div><div style="margin-top:8px">${path(done)}</div>
  <div class="muted" style="font-size:13px;margin-top:14px;line-height:1.5">Each step unlocks the next. After the deposit, verify your bank accounts and connect the Forwarder.</div></div></div>
- <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="hero"><div class="lockc">${ic.lock}</div><div style="flex:1"><div class="k">NEXT STEP</div>
- <div style="font-size:24px;font-weight:800;margin:4px 0">Make your working deposit</div><div class="muted" style="font-size:14px">Minimum 2,000 USDT in TRC20 or BEP20. It unlocks your working dashboard.</div></div><span class="btn" style="height:52px">Make deposit</span></div>
+ <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="hero" data-k="hero"><div class="lockc">${hic}</div><div style="flex:1"><div class="k">NEXT STEP</div>
+ <div style="font-size:24px;font-weight:800;margin:4px 0">${ht}</div><div class="muted" style="font-size:14px">${hs}</div></div><span class="btn ${dn==='hero'?'dn':''}" style="height:52px" data-k="heroBtn">${hb}</span></div>
  <div class="row"><div class="box" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;align-items:center"><b style="font-size:16px">Earnings</b><div class="tg3" style="margin-left:auto"><span class="on">Today</span><span>7D</span><span>30D</span></div></div>
  <div class="big" style="margin-top:10px">$0.00</div><div class="chart"></div><div class="kp"><div><small>Transactions</small><b>0</b></div><div><small>Success rate</small><b>0%</b></div></div></div>
  <div class="box" style="flex:0 0 360px"><b style="font-size:16px">Notifications</b><div style="margin-top:6px">
- <div class="nt"><i></i>Final test passed. Welcome to your dashboard</div><div class="nt"><i></i>Deposit needed before any operations</div><div class="nt"><i class="g"></i>Telegram connected for alerts</div></div>
+ <div class="nt"><i></i>Final test passed. Welcome to your dashboard</div><div class="nt"><i></i>${done>=2?'Deposit received: 2,000 USDT':'Deposit needed before any operations'}</div><div class="nt"><i class="g"></i>Telegram connected for alerts</div></div>
  <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="k">NEED HELP?</div><div class="muted" style="font-size:13px;margin:6px 0 12px">Your manager answers in Telegram 24/7.</div><span class="btn o" style="height:38px;font-size:13px">Message manager</span></div></div></div></div></div></div>
- ${modal?`<div class="modal-bg"><div class="modal"><div class="k">DEPOSIT USDT</div><div style="font-size:26px;font-weight:800;margin:6px 0 4px">Add USDT to your balance</div>
- <div class="fld"><label>Amount (USDT)</label><div class="inp f">2000<span style="margin-left:auto;color:var(--muted)">USDT</span></div></div><div class="muted" style="font-size:12px;margin-top:6px">Minimum 2,000 USDT</div>
- <div class="fld"><label>Network</label><div class="net"><span class="on">TRC20</span><span>BEP20</span></div></div><div class="btn w" style="margin-top:20px;height:50px">Proceed</div></div></div>`:''}`;
+ ${m?`<div class="modal-bg"><div class="modal" data-k="modal"><div class="k">DEPOSIT USDT</div><div style="font-size:26px;font-weight:800;margin:6px 0 4px">Add USDT to your balance</div>
+ <div class="fld"><label>Amount (USDT)</label><div class="inp ${fa?'f':''}" data-k="amt"><span>${amt?amt:(fa?'':'<span class="ph">0</span>')}${caret(fa)}</span><span style="margin-left:auto;color:var(--muted)">USDT</span></div></div><div class="muted" style="font-size:12px;margin-top:6px">Minimum 2,000 USDT</div>
+ <div class="fld"><label>Network</label><div class="net"><span class="${net==='trc'?'on':''}" data-k="trc">TRC20</span><span class="${net==='bep'?'on':''}" data-k="bep">BEP20</span></div></div><div class="btn w ${dn==='proceed'?'dn':''}" style="margin-top:20px;height:50px" data-k="proceed">Proceed</div></div></div>`:''}${toast()}`; };
 S.online = () => `${nav('Home', true)}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Good evening,</div><div style="font-size:30px;font-weight:800">${U.first}</div></div>
  <span class="muted" style="margin-left:auto;font-size:13px">All steps done. You're online</span></div>
- <div class="cols"><div class="lcol"><div class="box y" style="flex:1"><div class="k">YOUR PATH TO GOING ONLINE</div><div style="margin-top:8px">${path(['ok','ok','ok','ok','ok','ok'])}</div></div></div>
- <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="hero"><div class="lockc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></div><div style="flex:1"><div class="k">STATUS</div>
+ <div class="cols"><div class="lcol"><div class="box y" style="flex:1"><div class="k">YOUR PATH TO GOING ONLINE</div><div style="margin-top:8px">${path(6)}</div></div></div>
+ <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="hero"><div class="lockc">${ic.radio}</div><div style="flex:1"><div class="k">STATUS</div>
  <div style="font-size:24px;font-weight:800;margin:4px 0">You're online</div><div class="muted" style="font-size:14px">New PayIn and PayOut requests will appear here and in the Telegram bot.</div></div><span class="btn o" style="height:52px">Go offline</span></div>
- <div class="row"><div class="box" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;align-items:center"><b style="font-size:16px">Requests</b><div class="tg3" style="margin-left:auto"><span class="on">PayIn</span><span>PayOut</span></div></div>
+ <div class="row"><div class="box" style="flex:1;display:flex;flex-direction:column" data-k="requests"><div style="display:flex;align-items:center"><b style="font-size:16px">Requests</b><div class="tg3" style="margin-left:auto"><span class="on">PayIn</span><span>PayOut</span></div></div>
  <div class="chart wait" style="margin-top:14px"></div></div>
  <div class="box" style="flex:0 0 360px"><b style="font-size:16px">In one place</b><div style="margin-top:6px">
- <div class="nt"><i></i>PayIn and PayOut requests</div><div class="nt"><i></i>Earnings and reports</div><div class="nt"><i></i>Bank accounts and limits</div></div>
+ <div class="nt" data-k="it0"><i></i>PayIn and PayOut requests</div><div class="nt" data-k="it1"><i></i>Commission for every completed operation</div><div class="nt" data-k="it2"><i></i>Earnings and reports</div></div>
  <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="k">SUPPORT 24/7</div><div class="muted" style="font-size:13px;margin:6px 0 12px">Your manager answers in Telegram.</div><span class="btn o" style="height:38px;font-size:13px">Message manager</span></div></div></div></div></div></div>`;
 const steps = (k) => `<div class="steps">${['Your details','Telegram','Email code'].map((t,i)=>`<div class="st ${i<k?'done':i===k?'on':''}"><span class="n">${i<k?'✓':i+1}</span>${t}</div>${i<2?`<div class="bar ${i<k?'on':''}"></div>`:''}`).join('')}</div>`;
 const ahdr = `<div class="ahdr"><img src="assets/logo.png"><span>Have an account? <b>Sign in</b></span></div>`;
 const trust = `<div class="trust"><span>${ic.sup}Support in Telegram 24/7</span><span>${ic.clock}About 2 minutes</span><span>${ic.shield}Verified merchants only</span></div>`;
 const auth = (title, k, body) => `<div class="auth">${ahdr}<div class="mid"><div class="k">TRADER ACCOUNT</div><div class="ah">${title}</div>${steps(k)}<div class="acard">${body}</div>${trust}</div></div>`;
-S.signup = () => auth('Create your account', 0, `<div class="r2"><div class="fld" style="margin-top:0"><label>Email</label><div class="inp f">${U.email}</div></div><div class="fld" style="margin-top:0"><label>Full name</label><div class="inp">${U.name}</div></div></div>
- <div class="r2"><div class="fld"><label>Password</label><div class="inp">••••••••••</div></div><div class="fld"><label>Confirm password</label><div class="inp">••••••••••</div></div></div>
- <div class="chk"><i>✓</i><span>I agree to the <b>Terms</b>, <b>Privacy Policy</b> and <b>Risk Disclosure</b>.</span></div><div class="btn w" style="height:50px">Continue</div>`);
-S.telegram = () => auth('Connect Telegram', 1, `<div class="muted" style="font-size:14px">Telegram keeps support and payout alerts reachable.</div>
- <div class="fld"><label>Telegram username</label><div class="inp f"><span style="color:var(--y2)">@</span>${U.tg}</div></div>
- <div class="tgbox"><div class="tgi">${ic.tg}</div><div><div style="font-size:15px;font-weight:800">Open our bot and press Start</div><div class="muted" style="font-size:12.5px">Support and payout alerts will reach you there.</div></div><span class="btn o" style="margin-left:auto;height:38px;font-size:13px">Open bot</span></div>
- <div class="wait"><i></i>Waiting for you to press Start in the bot…</div><div class="btn w" style="margin-top:16px;height:50px;opacity:.5">Continue</div>`);
-S.code = () => auth('Confirm your email', 2, `<div style="text-align:center"><div class="muted" style="font-size:15px">We sent a 6-digit code to <span style="color:var(--y2)">${U.email}</span></div>
- <div class="code"><span class="f">4</span><span class="f">8</span><span class="f">2</span><span class="f">9</span><span class="c">1</span><span></span></div><div class="muted" style="font-size:13px">Resend code in 0:42</div><div class="btn w" style="margin-top:18px;height:50px">Create account</div></div>`);
+const fld = (key, label, val, ph, focus) => `<div class="fld" style="${key==='email'||key==='name'?'margin-top:0':''}"><label>${label}</label><div class="inp ${focus===key?'f':''}" data-k="${key}"><span>${val?val:(focus===key?'':`<span class="ph">${ph}</span>`)}${caret(focus===key)}</span></div></div>`;
+S.signup = () => { const f = g('focus','email'), dots = (n) => '•'.repeat(n), dn = g('down','');
+ return auth('Create your account', 0, `<div class="r2">${fld('email','Email',g('email',U.email),'you@example.com',f)}${fld('name','Full name',g('name',U.name),'Your name',f)}</div>
+ <div class="r2">${fld('pw','Password',dots(g('pw',10)),'Password',f)}${fld('pw2','Confirm password',dots(g('pw2',10)),'Repeat password',f)}</div>
+ <div class="chk" data-k="chk">${g('chk',true)?'<i>✓</i>':'<i style="background:transparent;border:1.5px solid #4a463f"></i>'}<span>I agree to the <b>Terms</b>, <b>Privacy Policy</b> and <b>Risk Disclosure</b>.</span></div><div class="btn w ${dn==='cont'?'dn':''}" style="height:50px" data-k="cont">Continue</div>`); };
+S.telegram = () => { const f = g('focus','tg'), conn = g('conn',false), tg = g('tg',U.tg), dn = g('down','');
+ return auth('Connect Telegram', 1, `<div class="muted" style="font-size:14px">Telegram keeps support and payout alerts reachable.</div>
+ <div class="fld"><label>Telegram username</label><div class="inp ${f==='tg'?'f':''}" data-k="tg"><span style="color:var(--y2)">@</span><span>${tg}${caret(f==='tg')}</span></div></div>
+ ${conn?`<div class="okbox"><b>✓</b><div><div style="font-size:15px;font-weight:800">Telegram connected</div><div class="muted" style="font-size:12.5px">@${U.tg} will get support and payout alerts.</div></div></div>`
+ :`<div class="tgbox"><div class="tgi">${ic.tg}</div><div><div style="font-size:15px;font-weight:800">Open our bot and press Start</div><div class="muted" style="font-size:12.5px">Support and payout alerts will reach you there.</div></div><span class="btn o ${dn==='bot'?'dn':''}" style="margin-left:auto;height:38px;font-size:13px" data-k="openBot">Open bot</span></div>
+ <div class="wait"><i></i>Waiting for you to press Start in the bot…</div>`}<div class="btn w ${dn==='cont'?'dn':''}" style="margin-top:16px;height:50px;${conn?'':'opacity:.5'}" data-k="cont">Continue</div>`); };
+S.code = () => { const c = g('code','48291'), dn = g('down','');
+ return auth('Confirm your email', 2, `<div style="text-align:center"><div class="muted" style="font-size:15px">We sent a 6-digit code to <span style="color:var(--y2)">${U.email}</span></div>
+ <div class="code" data-k="digits">${Array.from({length:6},(_,i)=>`<span class="${i<c.length?'f':''} ${i===c.length?'c':''}">${c[i]||''}</span>`).join('')}</div><div class="muted" style="font-size:13px">Resend code in 0:42</div><div class="btn w ${dn==='create'?'dn':''}" style="margin-top:18px;height:50px;${c.length<6?'opacity:.5':''}" data-k="create">Create account</div></div>`); };
+S.tgweb = () => { const ch = g('chat',0), dn = g('down','');
+ const msgs = ch===0 ? `<div class="tgintro"><b>What can this bot do?</b>Official Ganesha Pay bot. Link your trader account, get alerts about requests and payouts, and message support.</div>`
+  : `<div class="msg out" style="align-self:flex-end">/start<small>15:06 ✓✓</small></div>
+     <div class="msg in">Welcome to Ganesha Pay! Confirm that this Telegram belongs to your trader account <b>${U.email}</b>.<small>15:06</small></div>
+     <span class="ikb" data-k="confirm" style="${dn==='confirm'?'background:rgba(43,82,120,1)':''}">✅ Confirm</span>
+     ${ch>=2?`<div class="msg in">Done! Telegram is connected. Return to the sign-up page and continue.<small>15:06</small></div>`:''}`;
+ return `<div class="tgw"><div class="tgl"><div class="tgs">Search</div>
+ <div class="tgc on"><div class="av" style="background:#000;border:1.5px solid var(--y);color:var(--y2)">GP</div><div><b>Ganesha Pay</b><span>${ch===0?'bot':ch===1?'Welcome to Ganesha Pay! Confirm…':'Done! Telegram is connected.'}</span></div></div>
+ <div class="tgc"><div class="av" style="background:#3d8fd1">★</div><div><b>Saved Messages</b><span>Notes</span></div></div>
+ <div class="tgc"><div class="av" style="background:#2aa3de">T</div><div><b>Telegram</b><span>Login code and service news</span></div></div></div>
+ <div class="tgr"><div class="tgrh"><div class="av" style="width:42px;height:42px;border-radius:50%;background:#000;border:1.5px solid var(--y);color:var(--y2);display:grid;place-items:center;font-weight:800;font-family:Manrope;font-size:14px">GP</div><div><b>Ganesha Pay</b><small>bot</small></div></div>
+ <div class="tgm">${msgs}</div>${ch===0?`<div class="tgstart" data-k="start" style="${dn==='start'?'background:#1e2c3a':''}">START</div>`:'<div class="tgin">Write a message…</div>'}</div></div>`; };
+S.mail = () => { const open = g('open',true), full = g('full',false);
+ return `<div class="mail ${full?'full':''}"><div class="mside"><div class="cmp">✎ Compose</div><div class="f on">Inbox <span style="float:right">1</span></div><div class="f">Starred</div><div class="f">Sent</div><div class="f">Drafts</div><div class="f">Spam</div></div>
+ <div class="mlist"><div class="mrow ${open?'on':'unread'}" data-k="row0"><em>15:07</em><b>Ganesha Pay</b>Your verification code<br><span>Your code is 482913. Enter it on the sign-up…</span></div><div class="mrow"><em>Dec 20</em><b>Weekly digest</b><span>Your weekly summary is ready</span></div><div class="mrow"><em>Dec 19</em><b>Bank alerts</b><span>Statement for November</span></div></div>
+ ${open?`<div class="mbody"><h3>Your verification code</h3><div class="from"><div class="fa">GP</div><div><b>Ganesha Pay</b><span>to ${U.email}, 15:07</span></div></div>
+ <div class="letter"><div class="lh"><img src="assets/logo.png"></div><div class="lb">Hi ${U.first},<br>use this code to confirm your email:<br><span class="bigcode" data-k="code">482913</span><br>Enter it on the sign-up page. The code expires in 10 minutes.<br><br><span style="color:#7a8292;font-size:12px">If you didn't request it, ignore this email.</span></div></div></div>`
+ :`<div class="mempty">Select a message to read</div>`}</div>`; };
 S.tgchat = () => `<div class="tg"><div class="side-note"><div class="k">STEP 2 OF 3</div><div class="ah">Press Start in our bot</div><div class="muted" style="font-size:17px;line-height:1.5">The bot links your Telegram to your trader account, so support and payout alerts reach you.</div></div>
  <div class="phone"><div class="scr"><div class="tgh"><div class="tga">GP</div><div><b>Ganesha Pay</b><small>bot</small></div></div>
  <div class="chat"><div class="msg out">/start<small>15:06 ✓✓</small></div><div class="msg in">Welcome to Ganesha Pay! Confirm that this Telegram belongs to your trader account <b>${U.email}</b>.<small>15:06</small></div>
  <div class="kb"><span>✅ Confirm</span></div><div class="msg out">Confirm<small>15:06 ✓✓</small></div><div class="msg in">Done! Telegram is connected. Return to the sign-up page and continue.<small>15:06</small></div></div><div class="tgf">Message</div></div></div></div>`;
-S.mail = () => `<div class="mail"><div class="mside"><div class="cmp">✎ Compose</div><div class="f on">Inbox <span style="float:right">1</span></div><div class="f">Starred</div><div class="f">Sent</div><div class="f">Drafts</div><div class="f">Spam</div></div>
- <div class="mlist"><div class="mrow on"><em>15:07</em><b>Ganesha Pay</b>Your verification code<br><span>Your code is 482913. Enter it on the sign-up…</span></div><div class="mrow"><em>Dec 20</em><b>Weekly digest</b><span>Your weekly summary is ready</span></div><div class="mrow"><em>Dec 19</em><b>Bank alerts</b><span>Statement for November</span></div></div>
- <div class="mbody"><h3>Your verification code</h3><div class="from"><div class="fa">GP</div><div><b>Ganesha Pay</b><span>to ${U.email}, 15:07</span></div></div>
- <div class="letter"><div class="lh"><img src="assets/logo.png"></div><div class="lb">Hi ${U.first},<br>use this code to confirm your email:<br><span class="bigcode">482913</span><br>Enter it on the sign-up page. The code expires in 10 minutes.<br><br><span style="color:#7a8292;font-size:12px">If you didn't request it, ignore this email.</span></div></div></div></div>`;
-const q = new URLSearchParams(location.search).get('s') || 'onboarding';
+const q = QP.get('s') || 'onboarding';
+if (q === 'onboarding' && QP.get('st')) document.documentElement.classList.add('tall');
 document.getElementById('root').innerHTML = q === 'deposit' ? S.home(true) : S[q]();
 </script></body></html>
