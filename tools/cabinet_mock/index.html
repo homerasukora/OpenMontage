@@ -25,6 +25,10 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:var(--bg);color:va
 .ib svg{width:18px;height:18px;stroke:#d8d2c4;fill:none;stroke-width:1.8}.ib i{position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--y);border-radius:50%}
 .me{display:flex;align-items:center;gap:10px;font-size:14px}.me small{display:block;font-size:12px;color:var(--muted)}
 .sq{width:38px;height:38px;border-radius:6px;background:var(--y);color:#000;display:grid;place-items:center;font-weight:800;font-size:14px}
+/* online pill */
+.live{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--y);border-radius:6px;color:var(--y2);font-size:12px;font-weight:800;letter-spacing:1.6px}.live i{width:8px;height:8px;background:var(--y);box-shadow:0 0 0 4px rgba(242,193,78,.2)}
+.ftest{display:flex;align-items:center;gap:18px;border:1px dashed var(--yl);border-radius:6px;padding:16px 20px;opacity:.75}.ftest .n{font-size:13px;letter-spacing:2px;font-weight:800;color:var(--y)}.ftest .tt{font-size:17px;font-weight:800}.ftest .mm{font-size:13px;color:var(--muted)}.ftest .st{margin-left:auto;font-size:11px;letter-spacing:1.3px;font-weight:800;color:#5f5b54;display:flex;gap:6px;align-items:center}
+.pline{height:6px;background:#222;margin-top:10px;width:220px}.pline i{display:block;height:100%;width:8%;background:var(--y)}
 /* generic */
 .wrap{padding:22px 32px;height:calc(100% - 64px);display:flex;flex-direction:column;gap:18px}
 .k{font-size:11px;letter-spacing:2.2px;color:var(--y);font-weight:800}
@@ -82,6 +86,7 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:var(--bg);color:va
 .kp{display:flex;gap:10px;margin-top:14px}.kp div{flex:1;border:1px solid var(--line);border-radius:6px;padding:12px}.kp small{display:block;font-size:12px;color:var(--muted)}.kp b{font-size:22px}
 .chart{flex:1;margin-top:12px;border:1px dashed #2a2a2a;border-radius:6px;position:relative;min-height:120px}
 .chart:after{content:"No operations yet";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#5f5b54}
+.chart.wait:after{content:"Waiting for the first request"}
 .tg3{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.tg3 span{padding:6px 12px;font-size:12px;color:var(--muted)}.tg3 span.on{background:var(--y);color:#000;font-weight:800}
 .nt{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px;color:#ddd6c6}.nt:last-child{border:0}
 .nt i{flex:0 0 8px;height:8px;margin-top:6px;background:var(--y)}.nt i.g{background:#5c5a54}
@@ -150,41 +155,47 @@ const ic = {
  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
 };
 const lk = '<svg class="lk-ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const nav = (act) => `<div class="tn"><img src="assets/logo.png"><div class="tabs">${['Home','Onboarding','Bank accounts','PayIn','PayOut','Reports','Support 24/7'].map((t,i)=>{
- const locked = i>=2 && i<=5; return `<div class="tab ${t===act?'on':''} ${locked?'lk':''}">${t}${locked?lk:''}</div>`}).join('')}</div><div class="sp"></div>
- <div class="ib">${ic.bell}<i></i></div><div class="me"><div class="sq">${U.ini}</div><div>${U.name}<small>${U.email}</small></div></div></div>`;
-const PATH = ['Training: 12 modules','Deposit 2,000 USDT','Open working dashboard','Bank accounts verified','Forwarder connected','Go online, receive traffic'];
+const nav = (act, open=false) => `<div class="tn"><img src="assets/logo.png"><div class="tabs">${['Home','Onboarding','Bank accounts','PayIn','PayOut','Reports','Support 24/7'].map((t,i)=>{
+ const locked = !open && i>=2 && i<=5; return `<div class="tab ${t===act?'on':''} ${locked?'lk':''}">${t}${locked?lk:''}</div>`}).join('')}</div><div class="sp"></div>
+ ${open?'<span class="live"><i></i>ONLINE</span>':''}<div class="ib">${ic.bell}<i></i></div><div class="me"><div class="sq">${U.ini}</div><div>${U.name}<small>${U.email}</small></div></div></div>`;
+const PATH = ['Training + final test','Deposit 2,000 USDT','Open working dashboard','Bank accounts verified','Forwarder connected','Go online, receive traffic'];
 const path = (st) => PATH.map((t,i)=>{ const s = st[i]||''; return `<div class="ck ${s}"><b>${s==='ok'?'✓':i+1}</b>${t}<span>${s==='ok'?'DONE':s==='now'?'NOW':'LOCKED'}</span></div>`}).join('');
-const MODS = [['Basics','how the platform and support work',[[1,'Introduction &amp; Work Cycle','Video 6:12, 3 questions'],[2,'Dashboard &amp; Adding Accounts','Video 8:40, 3 questions'],[3,'Forwarder Verification','Video 5:28, 3 questions']]],
- ['Daily operations','the money flow you run every shift',[[4,'Receiving Pay-in','Video 7:05, 4 questions'],[5,'Pay-out &amp; the 60-Minute Rule','Unlocks after module 4'],[6,'Payout Receipts','Unlocks after module 5'],[7,'Active Accounts','Unlocks after module 6']]],
- ['Money, scoring &amp; rules','what you earn and what it costs to break rules',[[8,'Settlement USDT','Unlocks after module 7'],[9,'Deposit &amp; Capacity','Unlocks after module 8'],[10,'Scoring &amp; Traffic Distribution','Unlocks after module 9'],[11,'End of Day','Unlocks after module 10'],[12,'Fines &amp; Rules','Unlocks after module 11']]]];
+const MODS = [['Basics','first steps on the platform',[[1,'Welcome &amp; How It Works','Video 5:40, 3 questions'],[2,'Your Dashboard','Video 7:15, 3 questions'],[3,'Setting Up Your Tools','Video 6:05, 3 questions']]],
+ ['Daily work','what a working shift looks like',[[4,'Incoming Payments','Video 6:50, 4 questions'],[5,'Outgoing Payments','Unlocks after module 4'],[6,'Payment Confirmations','Unlocks after module 5'],[7,'Managing Your Accounts','Unlocks after module 6']]],
+ ['Earnings &amp; standards','how your results are counted',[[8,'Your Balance','Unlocks after module 7'],[9,'Working Limits','Unlocks after module 8'],[10,'Performance','Unlocks after module 9'],[11,'Closing a Shift','Unlocks after module 10'],[12,'Platform Standards','Unlocks after module 11']]]];
 const tile = ([n,t,m]) => { const s = n<3?'done':n===3?'cur':'lock';
  return `<div class="tile ${s}"><span class="st">${s==='done'?'PASSED ✓':s==='cur'?'IN PROGRESS':'LOCKED'}</span><div class="n">${String(n).padStart(2,'0')}</div><div class="tt">${t}</div><div class="mm">${m}</div></div>`; };
 const S = {};
 S.onboarding = () => `${nav('Onboarding')}<div class="wrap">
- <div class="banner"><div style="flex:1"><div class="k">CONTINUE WHERE YOU LEFT OFF</div><div class="t">Module 3. Forwarder Verification</div><div class="m">Video 5:28, 3 questions, pass 2 of 3</div></div>
+ <div class="banner"><div style="flex:1"><div class="k">CONTINUE WHERE YOU LEFT OFF</div><div class="t">Module 3. Setting Up Your Tools</div><div class="m">Video 6:05, 3 questions</div></div>
  <div class="pg"><div class="segs">${Array.from({length:12},(_,i)=>`<i class="${i<2?'f':i===2?'h':''}"></i>`).join('')}</div><small>2 of 12 modules passed, about 25 min left</small></div>
  <span class="btn" style="height:52px;padding:0 28px">Continue module &nbsp;→</span></div>
  <div class="cols"><div class="lcol"><div class="box y"><div class="k">AFTER ONBOARDING</div><div style="margin-top:8px">${path(['now'])}</div></div>
  <div class="box"><div class="k">VIDEO LANGUAGE</div><div class="seg2"><span class="on">English</span><span class="deva">हिंदी</span></div></div>
  <div class="box"><div class="k">YOUR MANAGER</div><div class="muted" style="font-size:13px;margin:8px 0 12px">Questions about a module? Message us any time.</div><span class="btn o" style="height:38px;font-size:13px">Message on Telegram</span></div></div>
- <div class="mcol">${MODS.map(([g,d,ms],gi)=>`<div class="sh"><b>${g.toUpperCase()}</b><span>${d}</span><em>${gi===0?'2/3':'0/'+ms.length} modules</em></div><div class="tiles" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(tile).join('')}</div>`).join('')}</div></div></div>`;
-S.module = () => `${nav('Onboarding')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Onboarding / Basics / <b>Module 3</b></div><div style="font-size:30px;font-weight:800;margin-top:4px">Forwarder Verification</div></div>
+ <div class="mcol">${MODS.map(([g,d,ms],gi)=>`<div class="sh"><b>${g.toUpperCase()}</b><span>${d}</span><em>${gi===0?'2/3':'0/'+ms.length} modules</em></div><div class="tiles" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(tile).join('')}</div>`).join('')}
+ <div class="ftest"><div class="n">FINAL TEST</div><div><div class="tt">All 12 modules in one test</div><div class="mm">Pass it to open your trader dashboard</div></div><div class="st">${lk}UNLOCKS AFTER MODULE 12</div></div></div></div></div>`;
+S.module = () => `${nav('Onboarding')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Onboarding / Basics / <b>Module 3</b></div><div style="font-size:30px;font-weight:800;margin-top:4px">Setting Up Your Tools</div></div>
  <div style="margin-left:auto;display:flex;gap:10px"><span class="btn">EN</span><span class="btn o deva">हिंदी</span></div></div>
  <div class="cols"><div class="lcol" style="flex-basis:420px"><div class="box y" style="flex:1"><div class="k">KEY RULES</div><div style="margin-top:6px">
- <div class="rule"><i>1</i>The Forwarder reads your bank SMS automatically, so PayIns confirm. Keep it on during your whole shift.</div>
- <div class="rule"><i>2</i>Install the Forwarder on every phone you use, for both PayIn and PayOut.</div>
- <div class="rule"><i>3</i>Airplane mode is not allowed: it stops the SMS and breaks PayIn confirmation.</div>
- <div class="rule"><i>4</i>Android only. One device, one SIM number.</div></div></div></div>
- <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="player"><div class="pb"></div><div class="pctl"><span>1:54</span><div class="pbar"><i style="width:35%"></i></div><span>5:28</span></div></div>
- <div class="box" style="display:flex;align-items:center;gap:16px"><div><div style="font-size:17px;font-weight:800">Module test</div><div class="muted" style="font-size:13px">3 questions, pass 2 of 3 to unlock module 4</div></div><span class="btn" style="margin-left:auto">Start test</span></div></div></div></div>`;
+ <div class="rule"><i>1</i>Finish the setup from this module before your first shift.</div>
+ <div class="rule"><i>2</i>Keep notifications on, so you don't miss a request.</div>
+ <div class="rule"><i>3</i>Check every payment in your dashboard before you confirm it.</div>
+ <div class="rule"><i>4</i>Not sure about something? Message support before you act.</div></div></div></div>
+ <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="player"><div class="pb"></div><div class="pctl"><span>1:54</span><div class="pbar"><i style="width:31%"></i></div><span>6:05</span></div></div>
+ <div class="box" style="display:flex;align-items:center;gap:16px"><div><div style="font-size:17px;font-weight:800">Module test</div><div class="muted" style="font-size:13px">3 questions. Pass the test to unlock module 4</div></div><span class="btn" style="margin-left:auto">Start test</span></div></div></div></div>`;
 S.test = () => `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
  <div style="display:flex;align-items:center"><div class="k">MODULE 3 TEST</div><div class="muted" style="margin-left:auto;font-size:13px">Question 1 of 3</div></div><div class="qb"><i class="f"></i><i></i><i></i></div>
- <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">During your shift, what must be true about the Forwarder?</div>
- <div class="opts"><div class="opt"><i></i>It can be off if you're busy</div><div class="opt"><i></i>It only needs to be on for PayOut</div><div class="opt"><i></i>Airplane mode is fine</div><div class="opt sel"><i></i>It must stay on for the whole shift</div></div>
+ <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">A payment looks unusual. What do you do first?</div>
+ <div class="opts"><div class="opt"><i></i>Confirm it to save time</div><div class="opt"><i></i>Wait and see what happens</div><div class="opt"><i></i>Ask the client to send it again</div><div class="opt sel"><i></i>Check the details and message support</div></div>
  <div style="display:flex;margin-top:22px"><span class="btn o">Back to rules</span><span class="btn" style="margin-left:auto">Next question</span></div></div></div>`;
+S.final = () => `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
+ <div style="display:flex;align-items:center"><div class="k">FINAL TEST</div><div class="muted" style="margin-left:auto;font-size:13px">All 12 modules</div></div><div class="pline"><i></i></div>
+ <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">Where do you check the status of every operation?</div>
+ <div class="opts"><div class="opt"><i></i>In a group chat</div><div class="opt sel"><i></i>In your dashboard</div><div class="opt"><i></i>By calling the bank</div><div class="opt"><i></i>Only in SMS</div></div>
+ <div style="display:flex;margin-top:22px"><span class="btn o">Back</span><span class="btn" style="margin-left:auto">Next question</span></div></div></div>`;
 S.home = (modal) => `${nav('Home')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Good evening,</div><div style="font-size:30px;font-weight:800">${U.first}</div></div>
- <span class="muted" style="margin-left:auto;font-size:13px">Onboarding complete: 12 of 12 modules</span></div>
+ <span class="muted" style="margin-left:auto;font-size:13px">Onboarding complete: 12 modules + final test</span></div>
  <div class="cols"><div class="lcol"><div class="box y" style="flex:1"><div class="k">YOUR PATH TO GOING ONLINE</div><div style="margin-top:8px">${path(['ok','now'])}</div>
  <div class="muted" style="font-size:13px;margin-top:14px;line-height:1.5">Each step unlocks the next. After the deposit, verify your bank accounts and connect the Forwarder.</div></div></div>
  <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="hero"><div class="lockc">${ic.lock}</div><div style="flex:1"><div class="k">NEXT STEP</div>
@@ -192,11 +203,21 @@ S.home = (modal) => `${nav('Home')}<div class="wrap"><div style="display:flex;al
  <div class="row"><div class="box" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;align-items:center"><b style="font-size:16px">Earnings</b><div class="tg3" style="margin-left:auto"><span class="on">Today</span><span>7D</span><span>30D</span></div></div>
  <div class="big" style="margin-top:10px">$0.00</div><div class="chart"></div><div class="kp"><div><small>Transactions</small><b>0</b></div><div><small>Success rate</small><b>0%</b></div></div></div>
  <div class="box" style="flex:0 0 360px"><b style="font-size:16px">Notifications</b><div style="margin-top:6px">
- <div class="nt"><i></i>Onboarding complete: all 12 modules passed</div><div class="nt"><i></i>Deposit needed before any operations</div><div class="nt"><i class="g"></i>Telegram connected for alerts</div></div>
+ <div class="nt"><i></i>Final test passed. Welcome to your dashboard</div><div class="nt"><i></i>Deposit needed before any operations</div><div class="nt"><i class="g"></i>Telegram connected for alerts</div></div>
  <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="k">NEED HELP?</div><div class="muted" style="font-size:13px;margin:6px 0 12px">Your manager answers in Telegram 24/7.</div><span class="btn o" style="height:38px;font-size:13px">Message manager</span></div></div></div></div></div></div>
  ${modal?`<div class="modal-bg"><div class="modal"><div class="k">DEPOSIT USDT</div><div style="font-size:26px;font-weight:800;margin:6px 0 4px">Add USDT to your balance</div>
  <div class="fld"><label>Amount (USDT)</label><div class="inp f">2000<span style="margin-left:auto;color:var(--muted)">USDT</span></div></div><div class="muted" style="font-size:12px;margin-top:6px">Minimum 2,000 USDT</div>
  <div class="fld"><label>Network</label><div class="net"><span class="on">TRC20</span><span>BEP20</span></div></div><div class="btn w" style="margin-top:20px;height:50px">Proceed</div></div></div>`:''}`;
+S.online = () => `${nav('Home', true)}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Good evening,</div><div style="font-size:30px;font-weight:800">${U.first}</div></div>
+ <span class="muted" style="margin-left:auto;font-size:13px">All steps done. You're online</span></div>
+ <div class="cols"><div class="lcol"><div class="box y" style="flex:1"><div class="k">YOUR PATH TO GOING ONLINE</div><div style="margin-top:8px">${path(['ok','ok','ok','ok','ok','ok'])}</div></div></div>
+ <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="hero"><div class="lockc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></div><div style="flex:1"><div class="k">STATUS</div>
+ <div style="font-size:24px;font-weight:800;margin:4px 0">You're online</div><div class="muted" style="font-size:14px">New PayIn and PayOut requests will appear here and in the Telegram bot.</div></div><span class="btn o" style="height:52px">Go offline</span></div>
+ <div class="row"><div class="box" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;align-items:center"><b style="font-size:16px">Requests</b><div class="tg3" style="margin-left:auto"><span class="on">PayIn</span><span>PayOut</span></div></div>
+ <div class="chart wait" style="margin-top:14px"></div></div>
+ <div class="box" style="flex:0 0 360px"><b style="font-size:16px">In one place</b><div style="margin-top:6px">
+ <div class="nt"><i></i>PayIn and PayOut requests</div><div class="nt"><i></i>Earnings and reports</div><div class="nt"><i></i>Bank accounts and limits</div></div>
+ <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="k">SUPPORT 24/7</div><div class="muted" style="font-size:13px;margin:6px 0 12px">Your manager answers in Telegram.</div><span class="btn o" style="height:38px;font-size:13px">Message manager</span></div></div></div></div></div></div>`;
 const steps = (k) => `<div class="steps">${['Your details','Telegram','Email code'].map((t,i)=>`<div class="st ${i<k?'done':i===k?'on':''}"><span class="n">${i<k?'✓':i+1}</span>${t}</div>${i<2?`<div class="bar ${i<k?'on':''}"></div>`:''}`).join('')}</div>`;
 const ahdr = `<div class="ahdr"><img src="assets/logo.png"><span>Have an account? <b>Sign in</b></span></div>`;
 const trust = `<div class="trust"><span>${ic.sup}Support in Telegram 24/7</span><span>${ic.clock}About 2 minutes</span><span>${ic.shield}Verified merchants only</span></div>`;
