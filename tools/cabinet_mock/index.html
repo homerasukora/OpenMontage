@@ -160,14 +160,14 @@ const nav = (act, open=false) => `<div class="tn"><img src="assets/logo.png"><di
  ${open?'<span class="live"><i></i>ONLINE</span>':''}<div class="ib">${ic.bell}<i></i></div><div class="me"><div class="sq">${U.ini}</div><div>${U.name}<small>${U.email}</small></div></div></div>`;
 const PATH = ['Training + final test','Deposit 2,000 USDT','Open working dashboard','Bank accounts verified','Forwarder connected','Go online, receive traffic'];
 const path = (st) => PATH.map((t,i)=>{ const s = st[i]||''; return `<div class="ck ${s}"><b>${s==='ok'?'✓':i+1}</b>${t}<span>${s==='ok'?'DONE':s==='now'?'NOW':'LOCKED'}</span></div>`}).join('');
-const MODS = [['Basics','first steps on the platform',[[1,'Welcome &amp; How It Works','Video 5:40, 3 questions'],[2,'Your Dashboard','Video 7:15, 3 questions'],[3,'Setting Up Your Tools','Video 6:05, 3 questions']]],
- ['Daily work','what a working shift looks like',[[4,'Incoming Payments','Video 6:50, 4 questions'],[5,'Outgoing Payments','Unlocks after module 4'],[6,'Payment Confirmations','Unlocks after module 5'],[7,'Managing Your Accounts','Unlocks after module 6']]],
- ['Earnings &amp; standards','how your results are counted',[[8,'Your Balance','Unlocks after module 7'],[9,'Working Limits','Unlocks after module 8'],[10,'Performance','Unlocks after module 9'],[11,'Closing a Shift','Unlocks after module 10'],[12,'Platform Standards','Unlocks after module 11']]]];
+const MODS = [['Basics','first steps on the platform',[[1,'Welcome &amp; How It Works','Video 5:40, 3 questions'],[2,'Your Dashboard','Video 7:15, 3 questions'],[3,'Account Security','Video 6:05, 3 questions']]],
+ ['Working smart','habits that keep your work clean',[[4,'Talking to Support','Video 4:50, 4 questions'],[5,'Spotting Suspicious Activity','Unlocks after module 4'],[6,'Working From Your Phone','Unlocks after module 5'],[7,'Planning Your Week','Unlocks after module 6']]],
+ ['Growth','where to go next',[[8,'Reading Your Reports','Unlocks after module 7'],[9,'UPI &amp; Banking Basics','Unlocks after module 8'],[10,'Protecting Your Data','Unlocks after module 9'],[11,'Working in a Team','Unlocks after module 10'],[12,'Platform Standards','Unlocks after module 11']]]];
 const tile = ([n,t,m]) => { const s = n<3?'done':n===3?'cur':'lock';
  return `<div class="tile ${s}"><span class="st">${s==='done'?'PASSED ✓':s==='cur'?'IN PROGRESS':'LOCKED'}</span><div class="n">${String(n).padStart(2,'0')}</div><div class="tt">${t}</div><div class="mm">${m}</div></div>`; };
 const S = {};
 S.onboarding = () => `${nav('Onboarding')}<div class="wrap">
- <div class="banner"><div style="flex:1"><div class="k">CONTINUE WHERE YOU LEFT OFF</div><div class="t">Module 3. Setting Up Your Tools</div><div class="m">Video 6:05, 3 questions</div></div>
+ <div class="banner"><div style="flex:1"><div class="k">CONTINUE WHERE YOU LEFT OFF</div><div class="t">Module 3. Account Security</div><div class="m">Video 6:05, 3 questions</div></div>
  <div class="pg"><div class="segs">${Array.from({length:12},(_,i)=>`<i class="${i<2?'f':i===2?'h':''}"></i>`).join('')}</div><small>2 of 12 modules passed, about 25 min left</small></div>
  <span class="btn" style="height:52px;padding:0 28px">Continue module &nbsp;→</span></div>
  <div class="cols"><div class="lcol"><div class="box y"><div class="k">AFTER ONBOARDING</div><div style="margin-top:8px">${path(['now'])}</div></div>
@@ -175,19 +175,19 @@ S.onboarding = () => `${nav('Onboarding')}<div class="wrap">
  <div class="box"><div class="k">YOUR MANAGER</div><div class="muted" style="font-size:13px;margin:8px 0 12px">Questions about a module? Message us any time.</div><span class="btn o" style="height:38px;font-size:13px">Message on Telegram</span></div></div>
  <div class="mcol">${MODS.map(([g,d,ms],gi)=>`<div class="sh"><b>${g.toUpperCase()}</b><span>${d}</span><em>${gi===0?'2/3':'0/'+ms.length} modules</em></div><div class="tiles" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(tile).join('')}</div>`).join('')}
  <div class="ftest"><div class="n">FINAL TEST</div><div><div class="tt">All 12 modules in one test</div><div class="mm">Pass it to open your trader dashboard</div></div><div class="st">${lk}UNLOCKS AFTER MODULE 12</div></div></div></div></div>`;
-S.module = () => `${nav('Onboarding')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Onboarding / Basics / <b>Module 3</b></div><div style="font-size:30px;font-weight:800;margin-top:4px">Setting Up Your Tools</div></div>
+S.module = () => `${nav('Onboarding')}<div class="wrap"><div style="display:flex;align-items:flex-end"><div><div class="crumb">Onboarding / Basics / <b>Module 3</b></div><div style="font-size:30px;font-weight:800;margin-top:4px">Account Security</div></div>
  <div style="margin-left:auto;display:flex;gap:10px"><span class="btn">EN</span><span class="btn o deva">हिंदी</span></div></div>
  <div class="cols"><div class="lcol" style="flex-basis:420px"><div class="box y" style="flex:1"><div class="k">KEY RULES</div><div style="margin-top:6px">
- <div class="rule"><i>1</i>Finish the setup from this module before your first shift.</div>
- <div class="rule"><i>2</i>Keep notifications on, so you don't miss a request.</div>
- <div class="rule"><i>3</i>Check every payment in your dashboard before you confirm it.</div>
- <div class="rule"><i>4</i>Not sure about something? Message support before you act.</div></div></div></div>
+ <div class="rule"><i>1</i>Use a strong password that you don't use anywhere else.</div>
+ <div class="rule"><i>2</i>Never share your password or email codes with anyone.</div>
+ <div class="rule"><i>3</i>Log in only from devices you trust.</div>
+ <div class="rule"><i>4</i>Something looks off? Message support before you act.</div></div></div></div>
  <div class="mcol" style="display:flex;flex-direction:column;gap:14px"><div class="player"><div class="pb"></div><div class="pctl"><span>1:54</span><div class="pbar"><i style="width:31%"></i></div><span>6:05</span></div></div>
  <div class="box" style="display:flex;align-items:center;gap:16px"><div><div style="font-size:17px;font-weight:800">Module test</div><div class="muted" style="font-size:13px">3 questions. Pass the test to unlock module 4</div></div><span class="btn" style="margin-left:auto">Start test</span></div></div></div></div>`;
 S.test = () => `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
  <div style="display:flex;align-items:center"><div class="k">MODULE 3 TEST</div><div class="muted" style="margin-left:auto;font-size:13px">Question 1 of 3</div></div><div class="qb"><i class="f"></i><i></i><i></i></div>
- <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">A payment looks unusual. What do you do first?</div>
- <div class="opts"><div class="opt"><i></i>Confirm it to save time</div><div class="opt"><i></i>Wait and see what happens</div><div class="opt"><i></i>Ask the client to send it again</div><div class="opt sel"><i></i>Check the details and message support</div></div>
+ <div style="font-size:28px;font-weight:800;margin-top:18px;line-height:1.25">Someone in Telegram asks for your login code. What do you do?</div>
+ <div class="opts"><div class="opt"><i></i>Send it if they look official</div><div class="opt"><i></i>Send it after a quick check</div><div class="opt"><i></i>Ask them to call you first</div><div class="opt sel"><i></i>Don't share it and tell support</div></div>
  <div style="display:flex;margin-top:22px"><span class="btn o">Back to rules</span><span class="btn" style="margin-left:auto">Next question</span></div></div></div>`;
 S.final = () => `${nav('Onboarding')}<div class="wrap" style="align-items:center;justify-content:center"><div class="box y" style="width:900px;padding:30px 34px;border-top:4px solid var(--y)">
  <div style="display:flex;align-items:center"><div class="k">FINAL TEST</div><div class="muted" style="margin-left:auto;font-size:13px">All 12 modules</div></div><div class="pline"><i></i></div>
