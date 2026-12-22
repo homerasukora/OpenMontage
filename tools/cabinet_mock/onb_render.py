@@ -31,7 +31,7 @@ TW, TX0 = 236, WX0 + 84                          # chrome tab width / first tab 
 # ---------------- parts ----------------
 PARTS = [("01", "full", "front"), ("02", "full", "side"), ("03", "circle", "front"), ("04", "screen", None), ("05", "circle", "front"),
          ("06", "circle", "front"), ("07", "screen", None), ("08", "screen", None), ("09", "circle", "front"), ("10", "screen", None),
-         ("11", "screen", None), ("12", "full", "side"), ("13", "full", "front")]
+         ("11", "screen", None), ("12", "full", "side"), ("13", "end", "front")]
 MODE = {p: m for p, m, _ in PARTS}; ANGLE = {p: a for p, _, a in PARTS}
 DISPLAY = {
  "01": "On exchange P2P, you're on your own. Fake payment screenshots, disputes, and nobody to call when something goes wrong.",
@@ -536,7 +536,130 @@ OVD = f"{D}/ovl"                                                               #
 def overlay3d(img, key, tp, a=1.0):
     f = f"{OVD}/{key}/f_{int(tp * FPS):04d}.png"
     if os.path.exists(f): over(img, rgba(Image.open(f)), 0, 0, a)
-CUE3D = {"01": [.25, 1.69, 3.07, 4.53, 5.53], "02": [0.0, 2.5, 4.64, 6.88], "12": [1.45, 2.25, 3.71], "13": [.05]}
+CUE3D = {"01": [.25, 1.69], "02": [0.0, 2.5, 6.88]}
+
+# ---------------- Ganesha Pay Noir UI for the video graphics (separate from the cabinet look) ----------------
+NS = 2
+def nfont(name, size, weight="Bold"):
+    if name == "Cormorant": return ImageFont.truetype(f"{A}/Cormorant-SemiBold.ttf", size * NS)
+    return ImageFont.truetype(f"{A}/Manrope-{ {'Medium': 'SemiBold'}.get(weight, weight) }.ttf", size * NS)
+ndown = lambda im: im.resize((im.width // NS, im.height // NS), Image.LANCZOS)
+def nicon(kind, px, col=GOLD):
+    im = Image.new("RGBA", (px * NS, px * NS), (0, 0, 0, 0)); d = ImageDraw.Draw(im); p = px * NS; lw = max(3, p // 11)
+    if kind == "ok":
+        d.ellipse([lw, lw, p - lw, p - lw], outline=col, width=lw); d.line([(p * .3, p * .52), (p * .45, p * .67), (p * .72, p * .36)], fill=col, width=lw, joint="curve")
+    elif kind == "x":
+        d.ellipse([lw, lw, p - lw, p - lw], outline=col, width=lw); d.line([(p * .34, p * .34), (p * .66, p * .66)], fill=col, width=lw); d.line([(p * .66, p * .34), (p * .34, p * .66)], fill=col, width=lw)
+    elif kind == "down":
+        d.line([(p * .5, p * .18), (p * .5, p * .8)], fill=col, width=lw); d.line([(p * .27, p * .56), (p * .5, p * .8), (p * .73, p * .56)], fill=col, width=lw, joint="curve")
+    elif kind == "plane":
+        d.polygon([(p * .12, p * .48), (p * .88, p * .18), (p * .66, p * .86), (p * .46, p * .62)], outline=col, width=lw); d.line([(p * .46, p * .62), (p * .88, p * .18)], fill=col, width=lw)
+    elif kind == "cap":
+        d.polygon([(p * .08, p * .40), (p * .5, p * .2), (p * .92, p * .40), (p * .5, p * .6)], outline=col, width=lw)
+        d.line([(p * .26, p * .5), (p * .26, p * .72)], fill=col, width=lw); d.line([(p * .74, p * .5), (p * .74, p * .72)], fill=col, width=lw); d.arc([p * .26, p * .56, p * .74, p * .86], 0, 180, fill=col, width=lw)
+    elif kind == "people":
+        for cx in (.32, .68):
+            d.ellipse([p * (cx - .12), p * .16, p * (cx + .12), p * .40], outline=col, width=lw); d.arc([p * (cx - .22), p * .48, p * (cx + .22), p * 1.05], 180, 360, fill=col, width=lw)
+    elif kind == "chat":
+        d.rounded_rectangle([p * .1, p * .16, p * .9, p * .7], radius=p * .14, outline=col, width=lw); d.polygon([(p * .28, p * .7), (p * .26, p * .9), (p * .46, p * .7)], fill=col)
+    return ndown(im)
+@functools.lru_cache(None)
+def npill(text, ic=None, fill=EMER + (215,), border=GOLD, fg=CHAMP, size=31, h=76, padx=28, weight="SemiBold"):
+    fs = nfont("Manrope", size, weight); tw = int(fs.getlength(text) / NS); icw = int(h * .68) if ic else 0; w = tw + 2 * padx + icw
+    im = Image.new("RGBA", (w * NS, h * NS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w * NS - 1, h * NS - 1], radius=h * NS // 2, fill=fill, outline=border + (240,), width=2 * NS)
+    if ic: q = int(h * .53); im.alpha_composite(nicon(ic, q, fg if fill[:3] == GOLD else GOLD).resize((q * NS, q * NS)), (padx * NS, (h - q) // 2 * NS))
+    d.text(((padx + icw) * NS, (h // 2) * NS), text, font=fs, fill=fg, anchor="lm")
+    return rgba(ndown(im))
+@functools.lru_cache(None)
+def nglass(w, h, r=30, fill=ONYX + (205,), border=GOLD + (200,)):
+    im = Image.new("RGBA", (w * NS, h * NS), (0, 0, 0, 0)); ImageDraw.Draw(im).rounded_rectangle([0, 0, w * NS - 1, h * NS - 1], radius=r * NS, fill=fill, outline=border, width=2 * NS)
+    return rgba(ndown(im))
+@functools.lru_cache(None)
+def ntxt(s_, size=32, wt="Bold", col=CHAMP):
+    f = nfont("Manrope", size, wt); w = int(f.getlength(s_)) + 8 * NS; im = Image.new("RGBA", (w, int(size * 1.5) * NS), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((0, int(size * .75) * NS), s_, font=f, fill=col + (255,), anchor="lm"); return rgba(ndown(im))
+@functools.lru_cache(None)
+def nicon_l(kind, px): return rgba(nicon(kind, px))
+@functools.lru_cache(None)
+def npanel_bg(title, n_rows, width, title_icon):
+    pad, row_h, gap, th = 34, 88, 14, 76; hgt = pad + th + 10 + n_rows * (row_h + gap) + pad - gap
+    im = Image.new("RGBA", (width * NS, hgt * NS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, width * NS - 1, hgt * NS - 1], radius=28 * NS, fill=ONYX + (214,), outline=GOLD + (230,), width=2 * NS); x = pad
+    if title_icon: im.alpha_composite(nicon(title_icon, 54).resize((54 * NS, 54 * NS)), (pad * NS, (pad + 8) * NS)); x += 70
+    d.text((x * NS, (pad + 4) * NS), title, font=nfont("Cormorant", 54), fill=CHAMP); return rgba(ndown(im)), pad + th + 10
+@functools.lru_cache(None)
+def npanel_row(ic, text, width):
+    pad, row_h = 34, 88; im = Image.new("RGBA", ((width - 2 * pad) * NS, row_h * NS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, (width - 2 * pad) * NS - 1, row_h * NS - 1], radius=18 * NS, fill=EMER + (150,), outline=GOLD + (90,), width=NS)
+    im.alpha_composite(nicon(ic, 46).resize((46 * NS, 46 * NS)), (20 * NS, 21 * NS)); d.text((84 * NS, 44 * NS), text, font=nfont("Manrope", 37, "SemiBold"), fill=CHAMP, anchor="lm")
+    return rgba(ndown(im))
+@functools.lru_cache(None)
+def ncard(kicker, title, w, h, ic):
+    im = Image.new("RGBA", (w * NS, h * NS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w * NS - 1, h * NS - 1], radius=26 * NS, fill=EMER + (235,), outline=GOLD + (240,), width=2 * NS)
+    d.text((w * NS // 2, int(h * NS * .30)), kicker, font=nfont("Manrope", 30, "Bold"), fill=GOLD, anchor="mm")
+    d.text((w * NS // 2, int(h * NS * .64)), title, font=nfont("Manrope", 52, "Bold"), fill=CHAMP, anchor="mm")
+    if ic: im.alpha_composite(nicon(ic, 64).resize((64 * NS, 64 * NS)), (44 * NS, 63 * NS))
+    return rgba(ndown(im))
+@functools.lru_cache(None)
+def nperson(px, col=GOLD):
+    im = Image.new("RGBA", (px * NS, px * NS), (0, 0, 0, 0)); d = ImageDraw.Draw(im); q = px * NS
+    d.ellipse([q * .31, q * .06, q * .69, q * .44], fill=col); d.chord([q * .12, q * .52, q * .88, q * 1.28], 180, 360, fill=col); return rgba(ndown(im))
+life = lambda t, a, b, di=.5, do=.35: ease(min(1, max(0, (t - a) / di))) * (1 - ease(min(1, max(0, (t - b) / do))))
+_wm = Image.open(LOGO).convert("RGBA"); _wm = _wm.resize((250, round(_wm.height * 250 / _wm.width)), Image.LANCZOS); NLOGO = rgba(_wm)
+_pl = Image.new("RGBA", ((250 + 48) * NS, (_wm.height + 36) * NS), (0, 0, 0, 0)); ImageDraw.Draw(_pl).rounded_rectangle([0, 0, _pl.width - 1, _pl.height - 1], radius=20 * NS, fill=ONYX + (205,))
+NLOGO_PLATE = rgba(ndown(_pl))
+_lb = Image.open(LOGO).convert("RGBA"); END_LOGO = rgba(_lb.resize((440, round(_lb.height * 440 / _lb.width)), Image.LANCZOS))
+def draw_logo(img, fullscreen):
+    if not fullscreen: over(img, NLOGO_PLATE, 40, 36)
+    over(img, NLOGO, 64, 54)
+def wt(p, word):
+    for x in PW[p]:
+        if x["w"] == word: return x["s"]
+    return W_(p, word)
+def graphics(img, p, tp):
+    """video graphics beside Arnold (Noir: onyx glass, gold, emerald pills)."""
+    L = PLEN[p]
+    if p == "01":
+        a = life(tp, wt(p, "Fake") - .35, L - .3)
+        if a > 0:
+            over(img, nglass(640, 400), 1200, 150, a)
+            over(img, nicon_l("chat", 46), 1232, 182, a); over(img, ntxt("On exchange P2P", 32), 1290, 181, a)
+            for k, (m, w_) in enumerate(zip(["Fake payment screenshots", "Disputes", "Nobody to call"], ["Fake", "disputes,", "nobody"])):
+                q = ease(min(1, max(0, (tp - wt(p, w_) + .1) / .45))); b = npill(m, size=31, h=86, padx=28)
+                over(img, nicon_l("x", 40), 1232, 271 + k * 104, a * q); over(img, b, 1286 + int(30 * (1 - q)), 248 + k * 104, a * q)
+    elif p == "02":
+        for k, (m, ic, w_) in enumerate([("You don't start alone", "people", "Here,"), ("Step-by-step training", "cap", "training"), ("Team on Telegram 24/7", "plane", "Telegram")]):
+            q = life(tp, wt(p, w_) + .05, L - .3, .45); over(img, npill(m, ic), int(70 - 30 * (1 - q)), 690 + k * 90, q)
+    elif p == "12":
+        a = life(tp, .1, L - .3, .5, .4)
+        if a > 0:
+            bg, top = npanel_bg("By your first shift", 3, 600, "ok"); dx = int(-36 * (1 - ease(min(1, tp / .55))))
+            over(img, bg, 60 + dx, 160, a)
+            for k, (m, w_) in enumerate([("The rules", "rules,"), ("The dashboard", "dashboard,"), ("Who to message", "message")]):
+                q = ease(min(1, max(0, (tp - wt(p, w_) + .1) / .5))); over(img, npanel_row("ok", m, 600), 60 + dx + 34 + int(40 * (1 - q)), 160 + top + k * 102, a * q)
+CD2 = 400
+_y2, _x2 = np.mgrid[0:CD2, 0:CD2].astype(np.float32); CMASK2 = np.clip(CD2 / 2 - np.hypot(_x2 - CD2 / 2 + .5, _y2 - CD2 / 2 + .5) + .5, 0, 1)[..., None]
+_rg = Image.new("RGBA", ((CD2 + 16) * NS, (CD2 + 16) * NS), (0, 0, 0, 0)); ImageDraw.Draw(_rg).ellipse([2 * NS, 2 * NS, (CD2 + 14) * NS, (CD2 + 14) * NS], outline=GOLD, width=4 * NS); RING2 = rgba(ndown(_rg))
+def draw_circle2(img, frame, cx, cy, a=1.0):
+    """Arnold in a circle on the emerald background (end slide), as in the agent video."""
+    side = 680; x0, y0 = 960 - side // 2, 0
+    crop = cv2.resize(np.ascontiguousarray(frame[y0:y0 + side, x0:x0 + side]), (CD2, CD2), interpolation=cv2.INTER_AREA).astype(np.float32)
+    x, y = cx - CD2 // 2, cy - CD2 // 2; reg = img[y:y + CD2, x:x + CD2]; m = CMASK2 * a; img[y:y + CD2, x:x + CD2] = reg * (1 - m) + crop * m
+    over(img, RING2, x - 8, y - 8, a)
+END_B = ncard("QUESTIONS BEFORE YOUR FIRST SHIFT?", "Message our manager", 860, 190, "plane")
+END_LINK = npill("Link in the description", "down", fill=GOLD + (255,), border=GOLD, fg=ONYX, size=44, h=100, padx=46, weight="Bold")
+def end_slide(t):
+    tp = t - PT0["13"]; L13 = PLEN["13"]; img = FS_BG.copy()
+    ca = ease(min(1, max(0, tp / .4))) * (1 - ease(min(1, max(0, (tp - L13) / .45))))
+    if ca > 0: draw_circle2(img, arnold("13", min(tp, L13 - .02)), 330, 560, ca)
+    m = ease(min(1, max(0, (tp - L13 - .1) / .9))); gx = int(round(1180 + (W // 2 - 1180) * m))
+    a = ease(min(1, max(0, (tp - .1) / .5))); over(img, END_LOGO, gx - END_LOGO.shape[1] // 2, 180, a)
+    b = ease(min(1, max(0, (tp - wt("13", "Sign")) / .45))); over(img, END_B, gx - END_B.shape[1] // 2, 370 + int(20 * (1 - b)), b)
+    k = ease(min(1, max(0, (tp - .15) / .45))); over(img, END_LINK, gx - END_LINK.shape[1] // 2, 610 + int(16 * (1 - k)), k)
+    draw_logo(img, True)
+    return img
 @functools.lru_cache(None)
 def logo(wd):
     im = Image.open(LOGO).convert("RGBA"); return rgba(im.resize((wd, int(im.height * wd / im.width)), Image.LANCZOS))
@@ -601,21 +724,20 @@ def full_frame(p, tp):
     return fr
 def frame(t):
     p = part_at(t)
-    if p is None:                                                    # end card: Noir background, wordmark, the 3D CTA glides to the centre
-        u = t - END_T; img = FS_BG.copy()
-        if u < .45: img = full_frame("13", PLEN["13"] - .02) * (1 - GRAD) * (1 - ease(u / .45)) + img * ease(u / .45)
-        lg = logo(560); over(img, lg, (W - lg.shape[1]) // 2, 150, ease(min(1, max(0, (u - .2) / .5))))
-        overlay3d(img, "13", t - PT0["13"])
+    if p is None or MODE[p] == "end":                                # end slide: Arnold in a circle, wordmark, manager card, link pill
+        img = end_slide(t)
+        if t < END_T: draw_subs(img, t)
         if t > TOTAL - .45: img *= max(0, (TOTAL - t) / .45)
         return img
     tp = t - PT0[p]; m = MODE[p]
     if m == "full":
-        img = full_frame(p, tp) * (1 - GRAD); overlay3d(img, p, tp)
-        lg = logo(230); over(img, lg, W - 60 - lg.shape[1], 52, 1.0)
-        if p == "01" and .4 <= tp < 4.6:
-            u = min(1, (tp - .4) / .35) * min(1, (4.6 - tp) / .35); over(img, lower_third(), int(1370 + 40 * (1 - u)), 790, u)
+        img = full_frame(p, tp) * (1 - GRAD); overlay3d(img, p, tp); graphics(img, p, tp); draw_logo(img, False)
+        if p == "01" and .4 <= tp < 2.95:
+            u = min(1, (tp - .4) / .35) * min(1, (2.95 - tp) / .35); over(img, lower_third(), int(80 - 40 * (1 - u)), 770, u)
         nxt = PARTS[[q for q, _, _ in PARTS].index(p) + 1][0] if p != "13" else None
-        if nxt and MODE[nxt] != "full" and tp > PLEN[p] - .45:          # full -> screen: the window scales in
+        if nxt and MODE[nxt] == "end" and tp > PLEN[p] - .4:            # full -> end slide: crossfade
+            u = ease((tp - (PLEN[p] - .4)) / .4); img = img * (1 - u) + end_slide(PT0[nxt]) * u
+        elif nxt and MODE[nxt] not in ("full", "end") and tp > PLEN[p] - .45:          # full -> screen: the window scales in
             u = ease((tp - (PLEN[p] - .45)) / .45); s = screen_frame(t)
             s2 = cv2.warpAffine(s, np.float32([[.9 + .1 * u, 0, (1 - (.9 + .1 * u)) * W / 2], [0, .9 + .1 * u, (1 - (.9 + .1 * u)) * H / 2]]), (W, H))
             img = img * (1 - u) + s2 * u

@@ -547,7 +547,7 @@ S.onb_pains = async () => {   // p01: exchange P2P → on your own → fake scre
   [-1, 1].forEach(sg => { const cup = new THREE.Mesh(new RoundedBoxGeometry(.2, .16, .14, 3, .05), mGold({ color: GOLD_HI })); cup.position.set(sg * .32, -.09, 0); cup.rotation.z = sg * .5; hs.add(cup); });
   const rips = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(.4, .01, 8, 128), mGlow(GOLD_HI, { transparent: true })); ST[4].add(r); return r; });
   const xm = xMark(.42); xm.position.set(.3, .26, .2); ST[4].add(xm);
-  const labs = ['Exchange P2P', 'On your own', 'Fake payment|screenshots', 'Disputes', 'Nobody to call'].map(s => { const l = LBL(s); l.position.set(-.68, -.7, .2); root.add(l); return l; });
+  const labs = ['Exchange P2P', 'On your own', 'Fake payment|screenshots', 'Disputes', 'Nobody to call'].map(s => { const l = LBL(s); l.visible = false; return l; });   // captions are drawn in 2D by the renderer
   return { dur: D, opaque: false, scene, camera, update: t => {
     camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
     ST.forEach((g, i) => showStage(g, labs[i], t, c[i], c[i + 1]));
@@ -590,7 +590,7 @@ S.onb_path = async () => {   // p02: not alone → step-by-step training → tea
   const pathGeo = new THREE.TubeGeometry(pathCurve, 120, .045, 12); const pathMesh = new THREE.Mesh(pathGeo, mGlow(GOLD_HI)); ST[3].add(pathMesh);
   const head = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 16), mGlow(0xfff0c8)); ST[3].add(head);
   const nodes = [0, .33, .66, 1].map(u => { const n = new THREE.Mesh(new THREE.TorusGeometry(.1, .022, 8, 40), mGold()); n.position.copy(pathCurve.getPoint(u)); ST[3].add(n); return n; });
-  const labs = ['Not alone', 'Step-by-step|training', 'Team on|Telegram 24/7', 'Your path'].map(s => { const l = LBL(s); l.position.set(-.68, -.74, .2); root.add(l); return l; });
+  const labs = ['Not alone', 'Step-by-step|training', 'Team on|Telegram 24/7', 'Your path'].map(s => { const l = LBL(s); l.visible = false; return l; });   // captions are drawn in 2D by the renderer
   return { dur: D, opaque: false, scene, camera, update: t => {
     camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
     ST.forEach((g, i) => showStage(g, labs[i], t, c[i], c[i + 1]));
