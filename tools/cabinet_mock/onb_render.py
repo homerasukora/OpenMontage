@@ -17,7 +17,9 @@ T_TO = float(args[args.index("--to") + 1]) if "--to" in args else None
 FPS, W, H, SR = 30, 1920, 1080, 48000
 A = f"{HERE}/assets"
 FONT = lambda w, s: ImageFont.truetype(f"{A}/Manrope-{w}.ttf", s)
-Y, Y2, WHITE = (242, 193, 78), (255, 216, 107), (245, 242, 234)
+Y, Y2, WHITE = (242, 193, 78), (255, 216, 107), (245, 242, 234)            # cabinet (redesigned UI) colours
+ONYX, EMER, GOLD, GOLD_HI, CHAMP = (10, 11, 10), (15, 61, 46), (207, 165, 74), (226, 194, 122), (230, 214, 168)   # Ganesha Pay Noir (montage)
+CORM = lambda s: ImageFont.truetype(f"{A}/Cormorant-SemiBold.ttf", s)
 LOGO = "/home/user/OpenMontage/assets/ganesha_pay_wordmark_noir.png"            # original file, only scaled
 
 # ---------------- geometry (screen space S = 1920x1080) ----------------
@@ -81,7 +83,7 @@ for p, m, _ in PARTS:
     else:
         sg = json.load(open(f"{D}/seg/p{p}.json")); L = sg["len"]; aw = json.load(open(f"{D}/asr_w/p{p}.json"))
     PW[p] = align(DISPLAY[p], aw); PLEN[p] = L; PT0[p] = t; t += L
-END_T = t; ENDCARD = 2.2; TOTAL = END_T + ENDCARD
+END_T = t; ENDCARD = 2.6; TOTAL = END_T + ENDCARD
 def W_(p, word, k=0):
     hits = [x for x in PW[p] if norm(x["w"]) == norm(word)]
     if len(hits) <= k: raise KeyError(f"{p}: '{word}' not in {[x['w'] for x in PW[p]]}")
@@ -121,6 +123,8 @@ class Act:
     def scroll(s, y, d=0.9): SCROLLS.append((s.T + s.t, s.T + s.t + d, y)); return s
     def cursor(s, on): CURVIS.append((s.T + s.t, on)); return s
 K = lambda key, dx=0, dy=0: ("k", key, dx, dy)
+LESSON = f"{D}/lesson/lesson.mp4"; HAS_LESSON = os.path.exists(LESSON); LESSON_OFF = float(os.environ.get("LESSON_OFF", "6"))
+VID = {"vid": True} if HAS_LESSON else {}
 TAB = lambda i: ("tab", i)
 XY = lambda x, y: ("xy", x, y)
 
@@ -171,15 +175,15 @@ def script():
     for word, n in (("platform", 1), ("dashboard", 2), ("secure", 3)):
         a.at(a.w(word, off=-.35)).mv(K(f"m{n}", 20, 20), .32, "hand").show(sid("onboarding", **ob, hov=n))
     a.wait(.2).cam(1.0, XY(960, 540), d=.5).mv(K("cont"), .45, "hand").click(pressed=sid("onboarding", **ob, down="cont"), then=sid("module", play=False), xf=.15)
-    a.wait(.2).mv(K("play"), .45, "hand").click(then=sid("module", play=True, prog=31, time="1:54"))
+    a.wait(.2).mv(K("play"), .45, "hand").click(then=sid("module", play=True, prog=31, time="1:54", **VID))
     a.at(a.w("rules", off=-1.2)).cam(1.55, K("rule1", 40, 30), d=.8)
     secs = 0
     for i in range(4):
         a.at(a.w("rules", off=-.6 + i * .45)).mv(K(f"rule{i}", 90, 0), .3, "arrow")
-        secs += 1; a.show(sid("module", play=True, prog=31 + secs, time=f"1:{54 + secs}", hr=i))
+        secs += 1; a.show(sid("module", play=True, prog=31 + secs, time=f"1:{54 + secs}", hr=i, **VID))
     # 07 — module test, next module unlocks (screen)
     a = Act("07")
-    a.cam(1.0, XY(960, 540), d=.5).mv(K("startTest"), .5, "hand").click(pressed=sid("module", play=True, prog=36, time="1:59", down="start"), then=sid("test", sel=-1), xf=.15)
+    a.cam(1.0, XY(960, 540), d=.5).mv(K("startTest"), .5, "hand").click(pressed=sid("module", play=True, prog=36, time="1:59", down="start", **VID), then=sid("test", sel=-1), xf=.15)
     a.at(a.w("3", off=-.2)).cam(1.35, K("opt3", -200, -60), d=.6)
     for i in (0, 1, 3):
         a.mv(K(f"opt{i}", -60), .32, "hand").show(sid("test", sel=-1, ho=i)).wait(.1)
@@ -328,14 +332,13 @@ def base_img(key):
     """desktop + window + Chrome toolbar for a tab set, at 2x (3840x2160)."""
     tabs_key, active = key; tabs = TABSETS[tabs_key]; Z = 2
     yy, xx = np.mgrid[0:H * Z:4, 0:W * Z:4].astype(np.float32)
-    g1 = np.exp(-(((xx - 3300) / 1700) ** 2 + ((yy + 300) / 1100) ** 2)); g2 = np.exp(-(((xx - 300) / 1500) ** 2 + ((yy - 2300) / 900) ** 2))
-    bg = np.dstack([7 + 34 * g1 + 18 * g2, 7 + 24 * g1 + 12 * g2, 9 + 6 * g1 + 4 * g2])
+    r_ = np.sqrt(((xx - W * Z * .55) / (W * Z * .62)) ** 2 + ((yy - H * Z * .45) / (H * Z * .8)) ** 2); gl = np.clip(1 - r_, 0, 1) ** 1.8
+    on = np.array(ONYX, np.float32); bg = on + gl[..., None] * (np.array(EMER, np.float32) * 1.5 - on)
     bg = cv2.resize(bg, (W * Z, H * Z), interpolation=cv2.INTER_CUBIC)
     im = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
-    dots = Image.new("L", im.size, 0); dd = ImageDraw.Draw(dots)
-    for x in range(0, W * Z, 44):
-        for y in range(0, H * Z, 44): dd.ellipse((x, y, x + 3, y + 3), fill=22)
-    im = Image.composite(Image.new("RGBA", im.size, (255, 255, 255, 255)), im, dots)
+    ln = Image.new("L", im.size, 0); dl = ImageDraw.Draw(ln)
+    for i in range(9): dl.line([(0, (160 + i * 100) * Z), (W * Z, (160 + i * 100) * Z)], fill=12, width=2)
+    im = Image.composite(Image.new("RGBA", im.size, GOLD + (255,)), im, ln)
     sh = Image.new("L", im.size, 0); rr(ImageDraw.Draw(sh), (WX0 * Z, (WY0 + 26) * Z, (WX0 + WW) * Z, (CY0 + CHh + 26) * Z), 24, fill=200)
     sh = sh.filter(ImageFilter.GaussianBlur(70)); im = Image.composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), im, sh)
     d = ImageDraw.Draw(im); X0, Y0 = WX0 * Z, WY0 * Z
@@ -407,13 +410,23 @@ def screen_frame(t):
     x0 = int(max(0, math.floor(z * (CX0 - cx) + W / 2))); x1 = int(min(W, math.ceil(z * (CX0 + CW - cx) + W / 2)))
     y0 = int(max(0, math.floor(z * (CY0 - cy) + H / 2))); y1 = int(min(H, math.ceil(z * (CY0 + CHh - cy) + H / 2)))
     img[y0:y1, x0:x1] = P[y0:y1, x0:x1]
+    st_ = STATES[i]
+    if HAS_LESSON and st_["s"] == "module" and st_["st"].get("play"):           # the lesson plays muted inside the player
+        bx, by, bw, bh = BOX[i]["k"]["player"]; vh_ = bh - 44; vw = min(bw, vh_ * 16 / 9); vh = vw * 9 / 16
+        X0, Y0 = CX0 + (bx + (bw - vw) / 2) * SC, CY0 + (by + (vh_ - vh) / 2) * SC
+        ox0, oy0 = z * (X0 - cx) + W / 2, z * (Y0 - cy) + H / 2; ow, oh = int(z * vw * SC), int(z * vh * SC)
+        fr = lesson_frame(t)
+        if fr is not None and ow > 8 and oh > 8:
+            L = cv2.resize(fr, (ow, oh), interpolation=cv2.INTER_AREA).astype(np.float32); xa, ya = int(ox0), int(oy0)
+            xs0, ys0 = max(xa, x0), max(ya, y0); xs1, ys1 = min(xa + ow, x1), min(ya + oh, y1)
+            if xs1 > xs0 and ys1 > ys0: img[ys0:ys1, xs0:xs1] = img[ys0:ys1, xs0:xs1] * (1 - a) + L[ys0 - ya:ys1 - ya, xs0 - xa:xs1 - xa] * a if (a < 1 and prev and STATES[prev]["s"] != "module") else L[ys0 - ya:ys1 - ya, xs0 - xa:xs1 - xa]
     for tc in CLICKS:                                                     # click ripple
         u = (t - tc) / .38
         if 0 <= u < 1:
             (px, py), _ = cursor_at(tc); ox, oy = z * (px - cx) + W / 2, z * (py - cy) + H / 2; r = int((8 + 26 * ease2(u)) * z)
             x_0, y_0 = int(ox - r - 4), int(oy - r - 4); roi = img[max(0, y_0):y_0 + 2 * r + 8, max(0, x_0):x_0 + 2 * r + 8]
             if roi.size:
-                tmp = roi.copy(); cv2.circle(tmp, (int(ox) - max(0, x_0), int(oy) - max(0, y_0)), r, Y2, max(2, int(3 * z)), cv2.LINE_AA)
+                tmp = roi.copy(); cv2.circle(tmp, (int(ox) - max(0, x_0), int(oy) - max(0, y_0)), r, GOLD_HI, max(2, int(3 * z)), cv2.LINE_AA)
                 roi[:] = roi * (1 - (1 - u) * .8) + tmp * ((1 - u) * .8)
     if cursor_visible(t):
         (px, py), shape = cursor_at(t); press = any(0 <= t - tc < .1 for tc in CLICKS)
@@ -432,6 +445,18 @@ class Reader:
             self.i += 1
         return self.last
 READERS = {}
+_LR = {}
+def lesson_frame(t):
+    if "t0" not in _LR:
+        _LR["t0"] = next(t0 for t0, i, _ in PAGES if STATES[i]["s"] == "module" and STATES[i]["st"].get("play"))
+        _LR["p"] = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{LESSON_OFF:.2f}", "-i", LESSON, "-vf", "fps=30,scale=1280:720", "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+        _LR["i"], _LR["last"] = -1, None
+    k = int((t - _LR["t0"]) * FPS)
+    while _LR["i"] < k:
+        b = _LR["p"].stdout.read(1280 * 720 * 3)
+        if len(b) == 1280 * 720 * 3: _LR["last"] = np.frombuffer(b, np.uint8).reshape(720, 1280, 3)
+        _LR["i"] += 1
+    return _LR["last"]
 def arnold(p, tp):
     if p in MISSING: return np.full((H, W, 3), 40, np.uint8)
     if p not in READERS:
@@ -442,8 +467,8 @@ def arnold(p, tp):
 CD, CCX, CCY = 300, 1738, 868
 _yy, _xx = np.mgrid[0:CD + 80, 0:CD + 80].astype(np.float32); _r = np.hypot(_xx - (CD + 80) / 2, _yy - (CD + 80) / 2)
 CMASK = np.clip(CD / 2 - _r + .5, 0, 1)[..., None]
-RING = np.zeros((CD + 80, CD + 80, 4), np.float32); RING[..., :3] = Y
-RING[..., 3] = np.clip(1 - np.abs(_r - (CD / 2 + 3)) / 3.2, 0, 1) * 255 + np.exp(-((_r - CD / 2 - 4) / 14) ** 2) * 90 * (_r > CD / 2)
+RING = np.zeros((CD + 80, CD + 80, 4), np.float32); RING[..., :3] = GOLD
+RING[..., 3] = np.clip(1.2 - np.abs(_r - (CD / 2 + 2)) / 1.9, 0, 1) * 255
 SHADOW = np.zeros((CD + 80, CD + 80, 4), np.float32); SHADOW[..., 3] = cv2.GaussianBlur(CMASK[..., 0] * 255, (0, 0), 16) * .75
 RING[..., 3] = np.clip(RING[..., 3], 0, 255)
 def draw_circle(img, frame, a, s):
@@ -493,10 +518,25 @@ def draw_chips(img, p, tp):
         over(img, Lr, int(c["x"] - 30 * (1 - ease2(u))), c["y0"] + k * 96, u * fade)
 @functools.lru_cache(None)
 def lower_third():
-    im = Image.new("RGBA", (720, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    rr(d, (0, 10, 700, 160), 14, fill=(8, 8, 8, 215), outline=(242, 193, 78, 120), width=2); d.rectangle((0, 10, 8, 160), fill=Y + (255,))
-    d.text((36, 24), "Arnold", font=FONT("ExtraBold", 58), fill=WHITE + (255,)); d.text((38, 102), "Manager · Ganesha Pay", font=FONT("SemiBold", 32), fill=Y2 + (255,))
-    return rgba(im)
+    """Noir card: «Arnold» in Cormorant gold, role in Manrope champagne."""
+    w, h = 480, 150; im = Image.new("RGBA", (w * 2, h * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    rr(d, (0, 0, w * 2 - 1, h * 2 - 1), 52, fill=ONYX + (228,), outline=GOLD + (240,), width=4)
+    d.text((w, int(h * 2 * .38)), "Arnold", font=CORM(128), fill=GOLD + (255,), anchor="mm", features=["lnum"])
+    d.text((w, int(h * 2 * .74)), "Manager · Ganesha Pay", font=FONT("SemiBold", 60), fill=CHAMP + (255,), anchor="mm")
+    return rgba(im.resize((w, h), Image.LANCZOS))
+_gy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+GRAD = np.clip((_gy - .62) / .38, 0, 1) ** 1.5 * .5                          # darker bottom on Arnold shots, for the subtitles
+_yy2, _xx2 = np.mgrid[0:H, 0:W].astype(np.float32)
+_gl = np.clip(1 - np.sqrt(((_xx2 - W * .55) / (W * .62)) ** 2 + ((_yy2 - H * .45) / (H * .8)) ** 2), 0, 1) ** 1.8
+FS_BG = np.array(ONYX, np.float32) + _gl[..., None] * (np.array(EMER, np.float32) * 1.5 - np.array(ONYX, np.float32))
+_ln = Image.new("L", (W, H), 0); _dl = ImageDraw.Draw(_ln)
+for _i in range(9): _dl.line([(0, 160 + _i * 100), (W, 160 + _i * 100)], fill=10)
+FS_BG = FS_BG + np.asarray(_ln, np.float32)[..., None] / 255 * np.array(GOLD, np.float32) * .5
+OVD = f"{D}/ovl"                                                               # three.js overlays (transparent PNG, 30 fps)
+def overlay3d(img, key, tp, a=1.0):
+    f = f"{OVD}/{key}/f_{int(tp * FPS):04d}.png"
+    if os.path.exists(f): over(img, rgba(Image.open(f)), 0, 0, a)
+CUE3D = {"01": [.25, 1.69, 3.07, 4.53, 5.53], "02": [0.0, 2.5, 4.64, 6.88], "12": [1.45, 2.25, 3.71], "13": [.05]}
 @functools.lru_cache(None)
 def logo(wd):
     im = Image.open(LOGO).convert("RGBA"); return rgba(im.resize((wd, int(im.height * wd / im.width)), Image.LANCZOS))
@@ -532,18 +572,16 @@ def chunks(ws):
 SUBS = [(PT0[p] + s0, PT0[p] + s1, ws, MODE[p]) for p in PW for s0, s1, ws in chunks(PW[p])]
 @functools.lru_cache(None)
 def sub_layer(key, plate):
-    ws = key.split("\x01"); f = FONT("ExtraBold", 54); sp = f.getlength(" "); wd = [f.getlength(w) for w in ws]; tw = int(sum(wd) + sp * (len(ws) - 1))
-    pad = 26; im = Image.new("RGBA", (tw + 2 * pad + 40, 54 + 2 * pad + 40), (0, 0, 0, 0))
-    if plate:
-        m = Image.new("L", im.size, 0); rr(ImageDraw.Draw(m), (20, 20, 20 + tw + 2 * pad, 20 + 54 + 2 * pad), 16, fill=200)
-        im.putalpha(m.filter(ImageFilter.GaussianBlur(1)))
-    else:
-        m = Image.new("L", im.size, 0); dm = ImageDraw.Draw(m); x = 20 + pad
-        for w, d_ in zip(ws, wd): dm.text((x, 20 + pad - 4), w, font=f, fill=255); x += d_ + sp
-        im.putalpha(m.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * .85)))
-    tl = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(tl); x = 20 + pad
+    ws = key.split("\x01"); f = FONT("Bold", 56); sp = f.getlength(" "); wd = [f.getlength(w) for w in ws]; tw = int(sum(wd) + sp * (len(ws) - 1))
+    pad = 40; im = Image.new("RGBA", (tw + 2 * pad, 56 + 2 * pad + 10), (0, 0, 0, 0))
+    m = Image.new("L", im.size, 0); dm = ImageDraw.Draw(m); x = pad
+    for w, d_ in zip(ws, wd): dm.text((x, pad - 6), w, font=f, fill=255); x += d_ + sp
+    if plate: sh = m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(13)).point(lambda v: min(255, int(v * 1.35)))
+    else: sh = m.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * .85))
+    im.putalpha(sh); im = Image.composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), Image.new("RGBA", im.size, (0, 0, 0, 0)), sh)
+    tl = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(tl); x = pad
     for w, d_ in zip(ws, wd):
-        d.text((x, 20 + pad - 4), w, font=f, fill=(Y if KEY.match(w.strip("?!")) else WHITE) + (255,)); x += d_ + sp
+        d.text((x, pad - 6), w, font=f, fill=(GOLD if KEY.match(w.strip("?!")) else CHAMP) + (255,)); x += d_ + sp
     return rgba(Image.alpha_composite(im, tl))
 def draw_subs(img, t):
     for s0, s1, ws, mode in SUBS:
@@ -563,18 +601,19 @@ def full_frame(p, tp):
     return fr
 def frame(t):
     p = part_at(t)
-    if p is None:                                                    # end card
-        u = t - END_T; img = np.zeros((H, W, 3), np.float32); lg = logo(620); a = min(1, u / .4) * min(1, (ENDCARD - u) / .5)
-        over(img, lg, (W - lg.shape[1]) // 2, 420 - lg.shape[0] // 2, a)
-        L = sub_layer("Link\x01in\x01the\x01description", False); over(img, L, (W - L.shape[1]) // 2, 610, a)
+    if p is None:                                                    # end card: Noir background, wordmark, the 3D CTA glides to the centre
+        u = t - END_T; img = FS_BG.copy()
+        if u < .45: img = full_frame("13", PLEN["13"] - .02) * (1 - GRAD) * (1 - ease(u / .45)) + img * ease(u / .45)
+        lg = logo(560); over(img, lg, (W - lg.shape[1]) // 2, 150, ease(min(1, max(0, (u - .2) / .5))))
+        overlay3d(img, "13", t - PT0["13"])
+        if t > TOTAL - .45: img *= max(0, (TOTAL - t) / .45)
         return img
     tp = t - PT0[p]; m = MODE[p]
     if m == "full":
-        img = full_frame(p, tp); draw_chips(img, p, tp)
+        img = full_frame(p, tp) * (1 - GRAD); overlay3d(img, p, tp)
+        lg = logo(230); over(img, lg, W - 60 - lg.shape[1], 52, 1.0)
         if p == "01" and .4 <= tp < 4.6:
-            u = min(1, (tp - .4) / .35) * min(1, (4.6 - tp) / .35); over(img, lower_third(), int(70 - 40 * (1 - u)), 800, u)
-        if p == "13":
-            t0 = .2; u = min(1, max(0, (tp - t0) / .45)); L = cta(); over(img, L, int(1240 + 60 * (1 - ease2(u))), 260, u)
+            u = min(1, (tp - .4) / .35) * min(1, (4.6 - tp) / .35); over(img, lower_third(), int(1370 + 40 * (1 - u)), 790, u)
         nxt = PARTS[[q for q, _, _ in PARTS].index(p) + 1][0] if p != "13" else None
         if nxt and MODE[nxt] != "full" and tp > PLEN[p] - .45:          # full -> screen: the window scales in
             u = ease((tp - (PLEN[p] - .45)) / .45); s = screen_frame(t)
@@ -590,7 +629,7 @@ def frame(t):
         prv = PARTS[[q for q, _, _ in PARTS].index(p) - 1][0]
         nxt = PARTS[[q for q, _, _ in PARTS].index(p) + 1][0]
         if MODE[nxt] == "full" and tp > PLEN[p] - .35:                 # screen -> full: crossfade
-            u = ease((tp - (PLEN[p] - .35)) / .35); img = img * (1 - u) + full_frame(nxt, 0) * u
+            u = ease((tp - (PLEN[p] - .35)) / .35); img = img * (1 - u) + full_frame(nxt, 0) * (1 - GRAD) * u
     draw_subs(img, t)
     if t > TOTAL - .45: img *= max(0, (TOTAL - t) / .45)
     return img
@@ -624,7 +663,7 @@ def mix(path):
         if m == "full":
             j = [q for q, _, _ in PARTS].index(p)
             if j + 1 < len(PARTS) and MODE[PARTS[j + 1][0]] != "full": put(PT0[p] + PLEN[p] - .45, S_["whoosh"])
-            for x in (CHIPS.get(p, {}).get("items") or []): put(PT0[p] + wt(p, x[1]) - .12, S_["pop"])
+            for c_ in CUE3D.get(p, []): put(PT0[p] + c_ + .05, S_["pop"])
     music = np.zeros(N, np.float32)
     mf = [f for f in os.listdir(f"{D}/music") if f.startswith("bed.")] if os.path.isdir(f"{D}/music") else []
     if mf:

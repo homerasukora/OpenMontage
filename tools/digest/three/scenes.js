@@ -463,6 +463,190 @@ S.points = async () => {  // overlay 8.2 s: gold "+15" points coin on the right 
   } };
 };
 
+// ---------- onboarding video (YouTube «How to Start Working in P2P Processing in 2027»): overlays beside Arnold ----------
+// Cue times come from window.CUES (seconds, set by the driver before setupScene), duration from window.DUR.
+const CU = (k, d) => (window.CUES && window.CUES[k] !== undefined ? window.CUES[k] : d);
+const mEmer = (o = {}) => new THREE.MeshStandardMaterial({ color: 0x1f8a63, metalness: .4, roughness: .25, envMap: ENV, emissive: 0x0b3d2a, ...o });
+const mRed = (o = {}) => new THREE.MeshStandardMaterial({ color: RED, metalness: .2, roughness: .35, envMap: ENV, emissive: 0x3a0a06, ...o });
+function figure(mat) {
+  const g = new THREE.Group(); const head = new THREE.Mesh(new THREE.SphereGeometry(.12, 32, 20), mat); head.position.y = .44; g.add(head);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.15, .2, 8, 24), mat); body.position.y = .13; g.add(body); return g;
+}
+function bubbleGeo(w, h, r, flip = false) {
+  const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(-w * .12, -h / 2); s.lineTo(-w * .3, -h / 2 - h * .32); s.lineTo(-w * .02, -h / 2); s.lineTo(w / 2 - r, -h / 2);
+  s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth: .08, bevelEnabled: true, bevelThickness: .04, bevelSize: .035, bevelSegments: 6, curveSegments: 24 }); g.translate(0, 0, -.04); if (flip) g.scale(-1, 1, 1); return g;
+}
+function slab(w, h, d, tex, rim = true) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(.06, d * .45)), mDark({ color: 0x101211 })); g.add(b);
+  if (rim) { const e = new THREE.Mesh(new RoundedBoxGeometry(w + .035, h + .035, d * .55, 4, .06), mGold()); e.position.z = -.004; g.add(e); }
+  if (tex) { const s = new THREE.Mesh(new THREE.PlaneGeometry(w * .9, h * .92), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true })); s.position.z = d / 2 + .003; g.add(s); g.userData.screen = s; }
+  return g;
+}
+function coinMesh(txt, face1, face2, r = .3) {
+  const face = canvasTex(256, 256, (g, w, h) => { const rg = g.createRadialGradient(110, 100, 10, 128, 128, 130); rg.addColorStop(0, face1); rg.addColorStop(1, face2); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.fillStyle = 'rgba(10,11,10,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `800 ${txt.length > 2 ? 62 : 120}px Manrope`; g.fillText(txt, 128, 134); });
+  face.center.set(.5, .5); face.rotation = Math.PI / 2;
+  return new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * .22, 64), [mGold({ roughness: .3 }), mGold({ map: face, color: 0xffffff }), mGold({ map: face, color: 0xffffff })]);
+}
+function arrowMesh(len = .9, r = .06, mat = mGold()) {
+  const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 24), mat); g.add(s);
+  const h = new THREE.Mesh(new THREE.ConeGeometry(r * 2.6, r * 4, 32), mat); h.position.y = len / 2 + r * 2; g.add(h); return g;
+}
+function xMark(size = .5, mat = mRed()) {
+  const g = new THREE.Group(); [1, -1].forEach(sg => { const b = new THREE.Mesh(new RoundedBoxGeometry(size, size * .2, size * .2, 3, size * .08), mat); b.rotation.z = sg * Math.PI / 4; g.add(b); }); return g;
+}
+function checkMark(size = .3, mat = mGold()) {
+  const g = new THREE.Group(); const a = new THREE.Mesh(new RoundedBoxGeometry(size * .45, size * .16, size * .16, 3, size * .06), mat); a.rotation.z = -Math.PI / 4; a.position.set(-size * .2, -size * .05, 0); g.add(a);
+  const b = new THREE.Mesh(new RoundedBoxGeometry(size * .85, size * .16, size * .16, 3, size * .06), mat); b.rotation.z = Math.PI / 4; b.position.set(size * .14, size * .12, 0); g.add(b); return g;
+}
+function planeMesh(mat = mGold()) {   // paper plane (Telegram-like), built from two thin wings
+  const g = new THREE.Group(); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.9, .32); sh.lineTo(.26, .02); sh.lineTo(.9, .32); sh.lineTo(.12, -.24); sh.lineTo(0, 0);
+  const w1 = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .025, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 2 }), mat); g.add(w1);
+  const w2 = w1.clone(); w2.rotation.x = .55; w2.material = mGold({ color: 0xa8843a }); g.add(w2); g.children.forEach(c => c.position.x = -.45); return g;
+}
+const stageK = (t, a, b, din = .45, dout = .3) => eback(prog(t, a, din)) * (1 - ease(prog(t, b - dout, dout)));
+function showStage(obj, lab, t, a, b) {
+  const k = Math.max(0, stageK(t, a, b)); obj.scale.setScalar(Math.max(1e-4, k)); obj.visible = k > .001;
+  if (lab) { const kl = prog(t, a + .12, .35) * (1 - ease(prog(t, b - .3, .3))); popSprite(lab, kl); }
+}
+const LBL = (s, h = .22) => label(s.split('|').map(t => ({ t, size: 60 })), h * s.split('|').length * .86, { anchor: [0, 1] });
+
+S.onb_pains = async () => {   // p01: exchange P2P → on your own → fake screenshots → disputes → nobody to call
+  const { scene, camera } = base({ opaque: false, fov: 30 }); const D = window.DUR || 7.8;
+  const root = new THREE.Group(); root.position.set(-1.95, .22, 0); root.scale.setScalar(1.15); scene.add(root);
+  const c = [CU('ex', .25), CU('alone', 1.69), CU('fake', 3.07), CU('disp', 4.53), CU('nobody', 5.53), D - .05];
+  const ST = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); root.add(g); return g; });
+  // 0 · exchange P2P: ₹ and USDT coins swapping around a ring
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.52, .014, 10, 160), mGlow(GOLD_HI, { transparent: true, opacity: .7 })); ST[0].add(ring);
+  const cA = coinMesh('₹', '#f3d894', '#b8903f'), cB = coinMesh('USDT', '#5ff0c0', '#1f8a63'); ST[0].add(cA, cB);
+  const arA = new THREE.Mesh(new THREE.ConeGeometry(.07, .16, 24), mGold()), arB = arA.clone(); ST[0].add(arA, arB);
+  // 1 · on your own: lone figure in a spotlight
+  const fig = figure(mGold()); fig.position.y = -.32; ST[1].add(fig);
+  const floor = new THREE.Mesh(new THREE.TorusGeometry(.42, .012, 8, 128), mGlow(GOLD_HI, { transparent: true })); floor.rotation.x = Math.PI / 2; floor.position.y = -.34; ST[1].add(floor);
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(.45, 1.4, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe7a8, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
+  beam.position.y = .38; ST[1].add(beam);
+  // 2 · fake payment screenshot with a FAKE stamp
+  const rec = canvasTex(360, 640, (g, w, h) => { g.fillStyle = '#f5f7f8'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f8a63'; g.beginPath(); g.arc(w / 2, 150, 58, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 12; g.beginPath(); g.moveTo(w / 2 - 26, 150); g.lineTo(w / 2 - 6, 172); g.lineTo(w / 2 + 30, 128); g.stroke();
+    g.fillStyle = '#1d2433'; g.textAlign = 'center'; g.font = '800 30px Manrope'; g.fillText('Payment successful', w / 2, 260); g.font = '800 58px Manrope'; g.fillText('₹25,000', w / 2, 340);
+    g.fillStyle = '#7a8292'; g.font = '700 22px Manrope'; g.fillText('UPI ref 4021 •••• 77', w / 2, 400); g.fillText('Paid to: P2P seller', w / 2, 436);
+    g.fillStyle = '#e3e7ee'; g.fillRect(40, 480, w - 80, 2); g.fillRect(40, 530, w - 140, 14); g.fillRect(40, 560, w - 190, 14); });
+  const phone = slab(.6, 1.06, .07, rec); ST[2].add(phone);
+  const stampTex = canvasTex(400, 170, (g, w, h) => { g.strokeStyle = '#e24a3c'; g.lineWidth = 14; rr(g, 10, 10, w - 20, h - 20, 22); g.stroke(); g.fillStyle = '#e24a3c'; g.font = '800 104px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FAKE', w / 2, h / 2 + 4); });
+  const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.62, .26), new THREE.MeshBasicMaterial({ map: stampTex, transparent: true, toneMapped: false, depthTest: false })); stamp.renderOrder = 10; stamp.rotation.z = .32; stamp.position.set(.03, -.06, .08); ST[2].add(stamp);
+  // 3 · dispute: two bubbles pushing each other
+  const b1 = new THREE.Mesh(bubbleGeo(.56, .38, .11), mGold({ color: GOLD_HI, roughness: .3 })), b2 = new THREE.Mesh(bubbleGeo(.56, .38, .11, true), mEmer()); ST[3].add(b1, b2);
+  const ex1 = label([{ t: '!', size: 150, c: '#0a0b0a' }], .26, { plate: false, anchor: [.5, .5] }), ex2 = label([{ t: '?', size: 150, c: '#e6d6a8' }], .24, { plate: false, anchor: [.5, .5] }); ST[3].add(ex1, ex2);
+  const spark = sparkles(36, [.5, .6, .3], 0xfff0c8); ST[3].add(spark);
+  // 4 · nobody to call: ringing handset, ripples, then a red X
+  const hs = new THREE.Group(); ST[4].add(hs);
+  const grip = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .5, 8, 24), mGold()); grip.rotation.z = Math.PI / 2; hs.add(grip);
+  [-1, 1].forEach(sg => { const cup = new THREE.Mesh(new RoundedBoxGeometry(.2, .16, .14, 3, .05), mGold({ color: GOLD_HI })); cup.position.set(sg * .32, -.09, 0); cup.rotation.z = sg * .5; hs.add(cup); });
+  const rips = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(.4, .01, 8, 128), mGlow(GOLD_HI, { transparent: true })); ST[4].add(r); return r; });
+  const xm = xMark(.42); xm.position.set(.3, .26, .2); ST[4].add(xm);
+  const labs = ['Exchange P2P', 'On your own', 'Fake payment|screenshots', 'Disputes', 'Nobody to call'].map(s => { const l = LBL(s); l.position.set(-.68, -.7, .2); root.add(l); return l; });
+  return { dur: D, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    ST.forEach((g, i) => showStage(g, labs[i], t, c[i], c[i + 1]));
+    root.rotation.y = .22 + Math.sin(t * .6) * .08; root.position.y = .26 + Math.sin(t * 1.3) * .025;
+    const a = t * 1.6; cA.position.set(Math.cos(a) * .52, Math.sin(a) * .52, 0); cB.position.set(-Math.cos(a) * .52, -Math.sin(a) * .52, 0);
+    cA.rotation.set(Math.PI / 2, 0, 0); cB.rotation.set(Math.PI / 2, 0, 0); cA.rotateZ(Math.sin(t * 2) * .3); cB.rotateZ(-Math.sin(t * 2) * .3);
+    arA.position.set(Math.cos(a + 1.57) * .52, Math.sin(a + 1.57) * .52, 0); arA.rotation.z = a + Math.PI; arB.position.set(-arA.position.x, -arA.position.y, 0); arB.rotation.z = a;
+    floor.material.opacity = .5 + .3 * Math.sin(t * 3); fig.rotation.y = Math.sin(t * .8) * .4;
+    phone.rotation.y = -.25 + Math.sin(t * .9) * .08;
+    const ks = prog(t, c[2] + .55, .22); stamp.visible = ks > 0 && ST[2].visible; stamp.scale.setScalar(lerp(2.2, 1, eout(ks))); stamp.material.opacity = clamp(ks * 3);
+    phone.position.x = ks > 0 && ks < 1 ? Math.sin(ks * 40) * .015 : 0;
+    const push = Math.sin((t - c[3]) * 7) * .5 + .5; b1.position.set(-.2 - push * .05, .12, 0); b2.position.set(.2 + push * .05, -.16, .05); b1.rotation.z = .08 + push * .06; b2.rotation.z = -.08 - push * .06;
+    ex1.position.set(b1.position.x, b1.position.y + .02, .14); ex2.position.set(b2.position.x, b2.position.y + .02, .14); spark.userData.update(t); spark.position.set(0, -.3, 0);
+    hs.rotation.z = Math.sin(t * 28) * .12 * (t < c[4] + 1.0 ? 1 : 0); hs.position.y = -.05;
+    rips.forEach((r, i) => { const u = ((t - c[4]) * .9 + i / 3) % 1; r.scale.setScalar(.6 + u * .9); r.material.opacity = (1 - u) * .8 * (t < c[4] + 1.1 ? 1 : 0); });
+    const kx = prog(t, c[4] + 1.0, .3); xm.visible = kx > 0 && ST[4].visible; xm.scale.setScalar(Math.max(1e-4, eback(kx)));
+  } };
+};
+
+S.onb_path = async () => {   // p02: not alone → step-by-step training → team on Telegram 24/7 → the path
+  const { scene, camera } = base({ opaque: false, fov: 30 }); const D = window.DUR || 8.0;
+  const root = new THREE.Group(); root.position.set(-1.95, .2, 0); root.scale.setScalar(1.15); scene.add(root);
+  const c = [CU('here', 0.0), CU('training', 2.5), CU('telegram', 4.6), CU('path', 6.88), D - .05];
+  const ST = [0, 1, 2, 3].map(() => { const g = new THREE.Group(); root.add(g); return g; });
+  // 0 · not alone: trader + team member, linked
+  const f1 = figure(mGold()); f1.position.set(-.33, -.32, 0); const f2 = figure(mEmer()); f2.position.set(.33, -.32, 0); ST[0].add(f1, f2);
+  const badge = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .02, 32), mGold({ color: GOLD_HI })); badge.rotation.x = Math.PI / 2; badge.position.set(.33, -.15, .16); ST[0].add(badge);
+  const linkCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.33, .25, 0), new THREE.Vector3(0, .62, 0), new THREE.Vector3(.33, .25, 0));
+  const link = new THREE.Mesh(new THREE.TubeGeometry(linkCurve, 40, .012, 8), mGlow(GOLD_HI)); ST[0].add(link);
+  // 1 · step-by-step: stairs build up, a dot climbs
+  const steps = [0, 1, 2, 3, 4].map(i => { const b = new THREE.Mesh(new RoundedBoxGeometry(.24, .14 + i * .14, .4, 3, .03), i % 2 ? mEmer() : mDark({ color: 0x1b1f1d })); b.position.set(-.5 + i * .25, -.55 + (.14 + i * .14) / 2, 0); ST[1].add(b);
+    const cap = new THREE.Mesh(new RoundedBoxGeometry(.25, .025, .41, 2, .01), mGold()); cap.position.set(b.position.x, -.55 + .14 + i * .14, 0); ST[1].add(cap); b.userData.cap = cap; return b; });
+  const climber = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 20), mGlow(0xfff0c8)); ST[1].add(climber);
+  // 2 · Telegram 24/7: plane orbiting "24/7"
+  const t247 = text3d('24/7', .26, .1); ST[2].add(t247);
+  const orbit = new THREE.Mesh(new THREE.TorusGeometry(.62, .01, 8, 160), mGlow(GOLD_HI, { transparent: true, opacity: .55 })); orbit.rotation.x = 1.25; ST[2].add(orbit);
+  const plane = planeMesh(); plane.scale.setScalar(.42); ST[2].add(plane);
+  // 3 · the path: a glowing line drawn towards the screen
+  const pathCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.65, -.5, 0), new THREE.Vector3(-.3, -.05, .15), new THREE.Vector3(.15, .2, 0), new THREE.Vector3(.6, .55, -.1)]);
+  const pathGeo = new THREE.TubeGeometry(pathCurve, 120, .045, 12); const pathMesh = new THREE.Mesh(pathGeo, mGlow(GOLD_HI)); ST[3].add(pathMesh);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 16), mGlow(0xfff0c8)); ST[3].add(head);
+  const nodes = [0, .33, .66, 1].map(u => { const n = new THREE.Mesh(new THREE.TorusGeometry(.1, .022, 8, 40), mGold()); n.position.copy(pathCurve.getPoint(u)); ST[3].add(n); return n; });
+  const labs = ['Not alone', 'Step-by-step|training', 'Team on|Telegram 24/7', 'Your path'].map(s => { const l = LBL(s); l.position.set(-.68, -.74, .2); root.add(l); return l; });
+  return { dur: D, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    ST.forEach((g, i) => showStage(g, labs[i], t, c[i], c[i + 1]));
+    root.rotation.y = .3 + Math.sin(t * .6) * .08; root.position.y = .26 + Math.sin(t * 1.2) * .025;
+    f1.rotation.y = Math.sin(t * 1.1) * .3; f2.rotation.y = -Math.sin(t * 1.1) * .3; badge.rotation.z = t * 2;
+    steps.forEach((b, i) => { const k = eout(prog(t, c[1] + .15 + i * .14, .3)); b.scale.y = Math.max(.01, k); b.position.y = -.55 + (.14 + i * .14) * k / 2; b.userData.cap.position.y = -.55 + (.14 + i * .14) * k; b.userData.cap.visible = k > .05; });
+    const u = clamp((t - c[1] - .7) / 1.4) * 4.999; const si = Math.floor(u), fr = u - si;
+    climber.position.set(-.5 + si * .25 + fr * .25, -.55 + .14 + si * .14 + .07 + Math.sin(fr * Math.PI) * .18 + fr * .14, 0); climber.visible = t > c[1] + .6;
+    t247.rotation.y = Math.sin(t * 1.1) * .4; const pa = (t - c[2]) * 2.2; plane.position.set(Math.cos(pa) * .62, Math.sin(pa) * .62 * Math.cos(1.25), Math.sin(pa) * .62 * Math.sin(1.25));
+    plane.rotation.set(0, 0, pa + Math.PI / 2 + .3);
+    const dp = clamp((t - c[3]) / .9); pathMesh.geometry.setDrawRange(0, Math.floor(pathGeo.index.count * dp / 6) * 6); head.position.copy(pathCurve.getPoint(Math.max(.001, dp)));
+    nodes.forEach((n, i) => { const k = prog(t, c[3] + i * .25, .3); n.scale.setScalar(Math.max(1e-4, eback(k))); n.rotation.y = t * 2; });
+  } };
+};
+
+S.onb_ready = async () => {   // p12: by your first shift you know — the rules, the dashboard, who to message
+  const { scene, camera } = base({ opaque: false, fov: 30 }); const D = window.DUR || 6.1;
+  const root = new THREE.Group(); root.position.set(-1.98, .12, 0); root.scale.setScalar(1.06); scene.add(root);
+  const c = [CU('rules', 2.0), CU('dash', 2.8), CU('msg', 4.26)];
+  const head = label([{ t: 'BY YOUR FIRST SHIFT', size: 46, c: '#cfa54a' }], .2, { anchor: [.5, .5] }); head.position.set(0, .9, .2); root.add(head);
+  const rows = ['The rules', 'The dashboard', 'Who to message'].map((s, i) => {
+    const tex = canvasTex(720, 160, (g, w, h) => { g.fillStyle = '#e6d6a8'; g.font = '800 64px Manrope'; g.textBaseline = 'middle'; g.fillText(s, 150, h / 2 + 4); });
+    const tile = slab(1.5, .34, .08, tex, true); tile.userData.screen.scale.set(1, 1, 1); tile.position.set(0, .45 - i * .48, 0); root.add(tile);
+    const box = new THREE.Mesh(new RoundedBoxGeometry(.22, .22, .1, 3, .04), mEmer()); box.position.set(-.56, 0, .06); tile.add(box);
+    const ck = checkMark(.2, mGold({ color: GOLD_HI })); ck.position.set(-.56, 0, .14); tile.add(ck); tile.userData.ck = ck; return tile; });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0x5ff0c0 })); glow.scale.setScalar(3.2); glow.position.z = -.6; root.add(glow);
+  return { dur: D, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    const ko = 1 - ease(prog(t, D - .35, .3)); root.rotation.y = .32 + Math.sin(t * .7) * .07; root.position.y = .12 + Math.sin(t * 1.2) * .02; root.position.x = -1.98;
+    popSprite(head, prog(t, .05, .4) * ko); glow.material.opacity = .25 * prog(t, .1, .6) * ko;
+    rows.forEach((r, i) => { const k = prog(t, c[i] - .55, .45); r.scale.setScalar(Math.max(1e-4, eback(k) * ko)); r.visible = k > 0 && ko > .01;
+      const kc = prog(t, c[i], .3); r.userData.ck.scale.setScalar(Math.max(1e-4, eback(kc))); r.userData.ck.visible = kc > 0; r.userData.ck.rotation.y = (1 - eout(kc)) * Math.PI; });
+  } };
+};
+
+S.onb_cta = async () => {   // p13 + end card: gold link, arrow down, "Link in the description"; glides to the centre on the end card
+  const { scene, camera } = base({ opaque: false, fov: 30 }); const D = window.DUR || 6.5; const tEnd = CU('end', 4.3);
+  const root = new THREE.Group(); scene.add(root);
+  const linkG = new THREE.Group(); root.add(linkG);
+  const l1 = new THREE.Mesh(new THREE.TorusGeometry(.26, .07, 24, 80), mGold()); l1.scale.set(1.45, 1, 1); l1.position.x = -.2; linkG.add(l1);
+  const l2 = new THREE.Mesh(new THREE.TorusGeometry(.26, .07, 24, 80), mGold({ color: GOLD_HI })); l2.scale.set(1.45, 1, 1); l2.position.x = .2; l2.rotation.x = Math.PI / 2; linkG.add(l2);
+  linkG.position.y = .5;
+  const arr = arrowMesh(.55, .065, mGold()); arr.rotation.z = Math.PI; arr.position.y = -.12; root.add(arr);
+  const lab = label([{ t: 'Link in the description', size: 62 }], .25, { anchor: [.5, 1] }); lab.position.set(0, -.62, .2); root.add(lab);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xffe3a0 })); halo.scale.setScalar(2.4); halo.position.set(0, .45, -.4); root.add(halo);
+  const sp = sparkles(50, [1.6, 1.8, .8]); sp.position.set(0, -.8, 0); root.add(sp);
+  return { dur: D, opaque: false, scene, camera, update: t => {
+    camera.position.set(0, 0, 6); camera.lookAt(0, 0, 0);
+    const k = prog(t, .05, .55), m = ease(prog(t, tEnd, .6)), ko = 1 - ease(prog(t, D - .45, .4));
+    root.position.set(lerp(-1.85, 0, m), lerp(.15, -.2, m), 0); root.scale.setScalar(Math.max(1e-4, eback(k) * lerp(1, 1.12, m) * ko)); root.visible = k > 0 && ko > .01;
+    linkG.rotation.y = Math.sin(t * 1.3) * .5 + (1 - eout(k)) * 3; linkG.rotation.x = Math.sin(t * .9) * .15;
+    arr.position.y = -.12 - Math.abs(Math.sin(t * 3.2)) * .12; popSprite(lab, prog(t, .35, .4) * ko);
+    halo.material.opacity = (.45 + .15 * Math.sin(t * 3)) * ko; sp.userData.update(t); sp.material.opacity = clamp(k * 2) * .8 * ko;
+  } };
+};
+
 let CUR = null;
 window.setupScene = async (name) => { if (CUR && CUR.scene) CUR.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); CUR = await S[name](); return { dur: CUR.dur, opaque: CUR.opaque }; };
 window.renderAt = (t, fmt = 'png') => { CUR.update(t); if (CUR.composer) CUR.composer.render(); else renderer.render(CUR.scene, CUR.camera); return canvas.toDataURL(fmt === 'jpg' ? 'image/jpeg' : 'image/png', .93); };
