@@ -1,6 +1,7 @@
 """Reels / Stories 9:16: a round video note on the Noir emerald background with falling snow and a title above it.
 Safe zones (1080x1920): title and circle stay inside y 250..1540, x 60..1020; the snow, bokeh and title shimmer loop seamlessly.
-usage: reel_note.py clip.mp4 voice.wav out.mp4 [--preview t1,t2,... dir]"""
+usage: reel_note.py clip.mp4 voice.wav out.mp4 [--subs subs.json] [--preview t1,t2,... dir]"""
+import json
 import sys, math, subprocess, numpy as np, cv2
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -40,6 +41,26 @@ def title():
     m = np.asarray(im.resize((W, 330), Image.LANCZOS), np.float32) / 255; y = np.linspace(0, 1, 330)[:, None, None]; col = np.where(y < .46, CHAMP, GOLD_HI * (1 - np.clip((y - .46) / .42, 0, 1)) + GOLD * np.clip((y - .46) / .42, 0, 1)); return m[..., None], col.astype(np.float32)
 TM, TC = title(); TY = 224; TS = cv2.GaussianBlur(TM[..., 0], (0, 0), 12)[..., None]
 _l = Image.open(LOGO).convert("RGBA"); _l = _l.resize((230, round(_l.height * 230 / _l.width)), Image.LANCZOS); LG = np.asarray(_l, np.float32)    # original file, only scaled
+# subtitles: one word at a time on an emerald pill with a gold edge, low inside the circle; key words in gold
+SUBS = json.load(open(sys.argv[sys.argv.index("--subs") + 1])) if "--subs" in sys.argv else []
+KEY = {"christmas", "tree", "traffic", "disputes", "ganesha", "pay", "family", "parents", "health", "happiness"}
+FT = ImageFont.truetype(f"{A}/Manrope-Bold.ttf", 78 * 2); PH, PY = 108, CY + 292; WL = {}
+for q in SUBS:
+    w = q["w"]
+    if w in WL: continue
+    x0, _, x1, _ = FT.getbbox(w, anchor="ls"); tw = x1 - x0; im = Image.new("L", (tw + 24, PH * 2), 0); ImageDraw.Draw(im).text((12 - x0, PH + 54), w, font=FT, fill=255, anchor="ls")
+    WL[w] = (np.asarray(im.resize((im.width // 2, PH), Image.LANCZOS), np.float32)[..., None] / 255, GOLD_HI if w.lower().strip("!") in KEY else CHAMP)
+for i, q in enumerate(SUBS):
+    nx = SUBS[i + 1]["s"] if i + 1 < len(SUBS) else 1e9; q["off"] = nx if nx - q["e"] < .40 else q["e"] + .22; q["join"] = i > 0 and SUBS[i - 1]["off"] == q["s"]; q["pw"] = WL[q["w"]][0].shape[1] + 2 * 40
+eo = lambda v: 1 - (1 - min(1, max(0, v))) ** 3
+def draw_sub(im, t):
+    i = next((i for i, q in enumerate(SUBS) if q["s"] - .04 <= t < q["off"] - (.04 if i + 1 < len(SUBS) and SUBS[i + 1]["join"] else 0)), None)
+    if i is None: return
+    q = SUBS[i]; v = (t - q["s"] + .04); a = 1.0 if q["join"] else eo(v / .12); a *= min(1, max(0, (q["off"] - t) / .10)) if not (i + 1 < len(SUBS) and SUBS[i + 1]["join"]) else 1
+    pw = q["pw"] if not q["join"] else SUBS[i - 1]["pw"] + (q["pw"] - SUBS[i - 1]["pw"]) * eo(v / .11); y0, y1 = PY - PH // 2 - 26, PY + PH // 2 + 34; x0, x1 = int(CX - pw / 2 - 30), int(CX + pw / 2 + 30); r = im[y0:y1, x0:x1]; X, Y = xx[y0:y1, x0:x1] - CX + .5, yy[y0:y1, x0:x1] - PY + .5
+    sd = np.hypot(np.maximum(np.abs(X) - (pw / 2 - PH / 2), 0), Y) - PH / 2; sh = np.hypot(np.maximum(np.abs(X) - (pw / 2 - PH / 2), 0), Y - 7) - PH / 2
+    r *= 1 - (np.clip(1 - sh / 24, 0, 1) ** 2 * .38 * a)[..., None]; r += (EMER * .92 - r) * (np.clip(.5 - sd, 0, 1) * .88 * a)[..., None]; r += (GOLD - r) * (np.clip(1.6 - np.abs(sd + 1.5), 0, 1) * a)[..., None]
+    m, c = WL[q["w"]]; z = .88 + .12 * eo(v / .12); h, w = m.shape[:2]; m = cv2.resize(m, (int(w * z), int(h * z)), interpolation=cv2.INTER_AREA)[..., None] if z < .999 else m; h, w = m.shape[:2]; yy0, xx0 = PY - h // 2, CX - w // 2; rr_ = im[yy0:yy0 + h, xx0:xx0 + w]; rr_ += (c - rr_) * m * (a if not q["join"] else eo(v / .07))
 def frame(k):
     t = k / FPS; u = t / DUR; im = BG.copy()
     for m, y, x, f, p in BOK: h, w = m.shape[:2]; im[y:y + h, x:x + w] += m * (.13 + .15 * (.5 + .5 * math.sin(2 * math.pi * (f * u + p))))
@@ -50,6 +71,7 @@ def frame(k):
     reg = im[TY:TY + 330]; reg *= 1 - TS * .45; q = (xx[:330] + (yy[:330] * .5)) / W; sh = sum(np.exp(-((q - (-.3 + 1.9 * ((u * 2 + o) % 1))) / .09) ** 2) for o in (0,))[..., None]; col = TC + (np.array((255, 250, 232), np.float32) - TC) * sh * .75; reg += (col - reg) * TM
     ly, lx = 1512, (W - LG.shape[1]) // 2; r = im[ly:ly + LG.shape[0], lx:lx + LG.shape[1]]; r += (LG[..., :3] - r) * (LG[..., 3:] / 255)
     f = layer(FRONT, t, 1.0); f = np.maximum(f, layer(NEAR, t, 7.0)) * (1 - .55 * np.clip(1 - R / (D * .36), 0, 1)[..., None] ** .5); im += (SNOW - im) * f
+    draw_sub(im, t)
     return np.clip(im, 0, 255).astype(np.uint8)
 def enc(k): return frame(k).tobytes()
 if "--preview" in sys.argv:
