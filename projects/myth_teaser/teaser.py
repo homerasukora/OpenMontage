@@ -1,4 +1,4 @@
-"""P2P Myth Check — 14 s teaser (9:16) cut from the 26.12 Shorts, then a Noir end card with Arnold's CTA voice.
+"""P2P Myth Check — teaser (9:16) cut from the 26.12 Shorts, then a Noir end card with Arnold's CTA voice.
 usage: teaser.py myth.mp4 cta.wav bed.mp3 out.mp4 [--preview t,t dir]"""
 import sys, math, subprocess, numpy as np, cv2, soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
@@ -8,7 +8,7 @@ A = "/home/user/OpenMontage/tools/cabinet_mock/assets"; LOGO = "/home/user/OpenM
 ONYX, EMER, GOLD, GOLD_HI, CHAMP = [np.array(c, np.float32) for c in ((10, 11, 10), (15, 61, 46), (207, 165, 74), (244, 214, 140), (230, 214, 168))]
 CUTS = [(0.00, 3.45), (9.32, 11.59), (13.40, 15.85)]                     # "Myth 1. P2P processing is a scam." / "...takes your deposit and disappears." / "A real platform shows green flags."
 XF = .10; LEN = [b - a for a, b in CUTS]; T0 = np.cumsum([0] + LEN)[:-1]; END0 = float(T0[-1] + LEN[-1])
-cta, _ = sf.read(CTA, dtype="float32"); CTA_AT = END0 + .15; TOTAL = round(CTA_AT + len(cta) / SR + .5, 2)
+cta, _ = sf.read(CTA, dtype="float32"); CTA_AT = END0 + .15; HOLD = 2.6; TOTAL = round(CTA_AT + len(cta) / SR + HOLD, 2)                 # the card stays on screen after the voice
 def src_frames(a, b):
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", SRC, "-t", f"{b - a + .1:.3f}", "-vf", f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
@@ -22,16 +22,19 @@ def txt_layer(lines):
         f = ImageFont.truetype(f"{A}/{font}", size * S); m = Image.new("L", im.size, 0); ImageDraw.Draw(m).text((W * S // 2, y * S), text, font=f, fill=255, anchor="mm")
         cols.append((np.asarray(m.resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255, col))
     return cols
-KICK = txt_layer([("P2P MYTH CHECK · EPISODE 1", "Manrope-ExtraBold.ttf", 34, 640, GOLD)])
-TITLE = txt_layer([("It's a myth.", "Cormorant-SemiBold.ttf", 132, 790, GOLD_HI)])
-WHY = txt_layer([("Why?", "Cormorant-SemiBold.ttf", 104, 935, CHAMP)])
+KICK = txt_layer([("P2P MYTH CHECK · EPISODE 1", "Manrope-ExtraBold.ttf", 34, 575, GOLD)])
+HOOK = txt_layer([("P2P processing", "Cormorant-SemiBold.ttf", 92, 700, CHAMP), ("is a scam?", "Cormorant-SemiBold.ttf", 92, 800, CHAMP)])
+TITLE = txt_layer([("It's a myth.", "Cormorant-SemiBold.ttf", 132, 935, GOLD_HI)])
+WHY = txt_layer([("Why?", "Cormorant-SemiBold.ttf", 96, 1060, CHAMP)])
+STRIKE = (((np.abs(yy - 712) < 2.4) & (np.abs(xx - W / 2) < 290)) | ((np.abs(yy - 812) < 2.4) & (np.abs(xx - W / 2) < 210))).astype(np.float32)[..., None]   # crosses out both lines
 def pill(w, h, cx, cy, text):
     S = 2; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x0, y0 = (cx - w // 2) * S, (cy - h // 2) * S
     d.rounded_rectangle((x0, y0, x0 + w * S, y0 + h * S), h * S // 2, fill=tuple(int(v) for v in GOLD) + (255,))
-    px, py, r = x0 + 70 * S, y0 + h * S // 2, 26 * S; d.ellipse((px - r, py - r, px + r, py + r), fill=(10, 11, 10, 255)); d.polygon([(px - 8 * S, py - 13 * S), (px - 8 * S, py + 13 * S), (px + 14 * S, py)], fill=tuple(int(v) for v in GOLD) + (255,))
-    d.text((x0 + 118 * S, py), text, font=ImageFont.truetype(f"{A}/Manrope-ExtraBold.ttf", 44 * S), fill=(10, 11, 10, 255), anchor="lm")
+    fnt = ImageFont.truetype(f"{A}/Manrope-ExtraBold.ttf", 44 * S); tw = d.textlength(text, font=fnt); gx = x0 + (w * S - (52 * S + 22 * S + tw)) / 2   # icon + text centred
+    px, py, r = gx + 26 * S, y0 + h * S // 2, 26 * S; d.ellipse((px - r, py - r, px + r, py + r), fill=(10, 11, 10, 255)); d.polygon([(px - 8 * S, py - 13 * S), (px - 8 * S, py + 13 * S), (px + 14 * S, py)], fill=tuple(int(v) for v in GOLD) + (255,))
+    d.text((gx + 74 * S, py), text, font=fnt, fill=(10, 11, 10, 255), anchor="lm")
     return np.asarray(im.resize((W, H), Image.LANCZOS), np.float32)
-PILL = pill(880, 124, W // 2, 1180, "Full breakdown on YouTube")
+PILL = pill(960, 124, W // 2, 1290, "Watch the full video on YouTube")
 _l = Image.open(LOGO).convert("RGBA"); _l = _l.resize((420, round(_l.height * 420 / _l.width)), Image.LANCZOS); LG = np.asarray(_l, np.float32)   # original file, only scaled
 ease = lambda v: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, v))); eo = lambda v: 1 - (1 - min(1, max(0, v))) ** 3
 def card(t):
@@ -39,10 +42,12 @@ def card(t):
     def put(layers, a, dy=0):
         for m, c in layers: mm = np.roll(m, int(dy), axis=0) * a; im[:] = im * (1 - mm) + c * mm
     ly = 380; r = im[ly:ly + LG.shape[0], (W - LG.shape[1]) // 2:(W + LG.shape[1]) // 2]; a = ease(u / .45); r += (LG[..., :3] - r) * (LG[..., 3:] / 255) * a
-    put(KICK, ease((u - .15) / .4), 20 * (1 - eo((u - .15) / .4))); put(TITLE, ease((u - .15) / .4), 26 * (1 - eo((u - .15) / .4))); c0 = CTA_AT - END0; put(WHY, ease((u - c0 - 1.25) / .3), 18 * (1 - eo((u - c0 - 1.25) / .3)))
-    k = eo((u - (CTA_AT - END0) - 2.05) / .4); s = .9 + .1 * k + .025 * math.sin(max(0, u - 4) * 5) * (u > 4)
+    put(KICK, ease((u - .15) / .4), 20 * (1 - eo((u - .15) / .4))); c0 = CTA_AT - END0; put(HOOK, ease((u - .1) / .4) * (1 - .45 * ease((u - c0 - 2.0) / .3)), 22 * (1 - eo((u - .1) / .4)))
+    sk = eo((u - c0 - 2.0) / .25); m = STRIKE * (xx - W / 2 + 300 < 600 * sk)[..., None] * (sk > 0); im[:] = im * (1 - m) + GOLD * m
+    put(TITLE, ease((u - c0 - 2.0) / .35), 26 * (1 - eo((u - c0 - 2.0) / .35))); put(WHY, ease((u - c0 - 3.12) / .3), 18 * (1 - eo((u - c0 - 3.12) / .3)))
+    pa = CTA_AT - END0 + 3.85; k = eo((u - pa) / .4); s = .9 + .1 * k + .03 * math.sin(max(0, u - pa - .4) * 4.2) * (u > pa + .4)
     if k > 0:
-        P = cv2.warpAffine(PILL, np.float32([[s, 0, (1 - s) * W / 2], [0, s, (1 - s) * 1180]]), (W, H)); al = P[..., 3:] / 255 * k; im[:] = im * (1 - al) + P[..., :3] * al
+        P = cv2.warpAffine(PILL, np.float32([[s, 0, (1 - s) * W / 2], [0, s, (1 - s) * 1290]]), (W, H)); al = P[..., 3:] / 255 * k; im[:] = im * (1 - al) + P[..., :3] * al
     return im
 def frame(t):
     if t >= END0 - .30:
