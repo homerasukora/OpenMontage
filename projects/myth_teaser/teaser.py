@@ -1,4 +1,4 @@
-"""P2P Myth Check — 15 s teaser (9:16) cut from the 26.12 Shorts, then a Noir end card with Arnold's CTA voice.
+"""P2P Myth Check — 14 s teaser (9:16) cut from the 26.12 Shorts, then a Noir end card with Arnold's CTA voice.
 usage: teaser.py myth.mp4 cta.wav bed.mp3 out.mp4 [--preview t,t dir]"""
 import sys, math, subprocess, numpy as np, cv2, soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
@@ -23,14 +23,15 @@ def txt_layer(lines):
         cols.append((np.asarray(m.resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255, col))
     return cols
 KICK = txt_layer([("P2P MYTH CHECK · EPISODE 1", "Manrope-ExtraBold.ttf", 34, 640, GOLD)])
-TITLE = txt_layer([("Is P2P processing", "Cormorant-SemiBold.ttf", 104, 760, CHAMP), ("really a scam?", "Cormorant-SemiBold.ttf", 104, 878, GOLD_HI)])
+TITLE = txt_layer([("It's a myth.", "Cormorant-SemiBold.ttf", 132, 790, GOLD_HI)])
+WHY = txt_layer([("Why?", "Cormorant-SemiBold.ttf", 104, 935, CHAMP)])
 def pill(w, h, cx, cy, text):
     S = 2; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x0, y0 = (cx - w // 2) * S, (cy - h // 2) * S
     d.rounded_rectangle((x0, y0, x0 + w * S, y0 + h * S), h * S // 2, fill=tuple(int(v) for v in GOLD) + (255,))
     px, py, r = x0 + 70 * S, y0 + h * S // 2, 26 * S; d.ellipse((px - r, py - r, px + r, py + r), fill=(10, 11, 10, 255)); d.polygon([(px - 8 * S, py - 13 * S), (px - 8 * S, py + 13 * S), (px + 14 * S, py)], fill=tuple(int(v) for v in GOLD) + (255,))
     d.text((x0 + 118 * S, py), text, font=ImageFont.truetype(f"{A}/Manrope-ExtraBold.ttf", 44 * S), fill=(10, 11, 10, 255), anchor="lm")
     return np.asarray(im.resize((W, H), Image.LANCZOS), np.float32)
-PILL = pill(760, 124, W // 2, 1180, "Full video on YouTube")
+PILL = pill(880, 124, W // 2, 1180, "Full breakdown on YouTube")
 _l = Image.open(LOGO).convert("RGBA"); _l = _l.resize((420, round(_l.height * 420 / _l.width)), Image.LANCZOS); LG = np.asarray(_l, np.float32)   # original file, only scaled
 ease = lambda v: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, v))); eo = lambda v: 1 - (1 - min(1, max(0, v))) ** 3
 def card(t):
@@ -38,8 +39,8 @@ def card(t):
     def put(layers, a, dy=0):
         for m, c in layers: mm = np.roll(m, int(dy), axis=0) * a; im[:] = im * (1 - mm) + c * mm
     ly = 380; r = im[ly:ly + LG.shape[0], (W - LG.shape[1]) // 2:(W + LG.shape[1]) // 2]; a = ease(u / .45); r += (LG[..., :3] - r) * (LG[..., 3:] / 255) * a
-    put(KICK, ease((u - .15) / .4), 20 * (1 - eo((u - .15) / .4))); put(TITLE, ease((u - .3) / .45), 26 * (1 - eo((u - .3) / .45)))
-    k = eo((u - (CTA_AT - END0) - 2.95) / .4); s = .9 + .1 * k + .025 * math.sin(max(0, u - 4) * 5) * (u > 4)
+    put(KICK, ease((u - .15) / .4), 20 * (1 - eo((u - .15) / .4))); put(TITLE, ease((u - .15) / .4), 26 * (1 - eo((u - .15) / .4))); c0 = CTA_AT - END0; put(WHY, ease((u - c0 - 1.25) / .3), 18 * (1 - eo((u - c0 - 1.25) / .3)))
+    k = eo((u - (CTA_AT - END0) - 2.05) / .4); s = .9 + .1 * k + .025 * math.sin(max(0, u - 4) * 5) * (u > 4)
     if k > 0:
         P = cv2.warpAffine(PILL, np.float32([[s, 0, (1 - s) * W / 2], [0, s, (1 - s) * 1180]]), (W, H)); al = P[..., 3:] / 255 * k; im[:] = im * (1 - al) + P[..., :3] * al
     return im
