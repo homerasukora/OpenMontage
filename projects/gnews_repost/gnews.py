@@ -1,5 +1,6 @@
 """G News repost (9:16): a green band with the headline over the clip's own caption, the G News pill under it,
-and the Ganesha Pay mid-roll card (talk banner 3:4) played at 1.5x, muted, over the clip; the clip's sound runs on.
+and the Ganesha Pay mid-roll card (talk banner 3:4) at 1.5x: the clip pauses on its frame and goes silent, the card plays
+with its own sound (tempo 1.5x, pitch kept), then the clip resumes where it stopped.
 Layout measured from the approved «Ruhi yaad hai» repost: band y 1366..1693, pill y 1726..1790, card x 29..1051 from y 256.
 usage: gnews.py clip.mp4 ad.mp4 out.mp4 "LINE 1|LINE 2 🔥" [--ad-at 4.0] [--speed 1.5] [--preview t,t dir]"""
 import sys, subprocess, numpy as np, cv2
@@ -54,10 +55,11 @@ CM = rr(cw, ch, 30)[..., None]; inner = rr(cw - 6, ch - 6, 27); BORDER = (CM[...
 SH = np.zeros((H, W), np.float32); SH[CARD[1] + 14:CARD[1] + 14 + ch, CARD[0]:CARD[0] + cw] = CM[..., 0]; SH = cv2.GaussianBlur(SH, (0, 0), 16)[..., None] * .55   # soft drop shadow, full frame
 GOLD = np.array((207, 165, 74), np.float32)
 eo = lambda v: 1 - (1 - min(1, max(0, v))) ** 3
+A0 = round(AD_AT * FPS); TOTAL_N = N + AD_N
 def frame(k):
-    t = k / FPS; im = CLIPF[min(k, N - 1)].astype(np.float32)
+    j = k - A0; ci = k if j < 0 else (A0 if j < AD_N else k - AD_N)               # the clip holds its frame during the ad
+    im = CLIPF[min(ci, N - 1)].astype(np.float32)
     im = im * (1 - TA) + TC * TA
-    j = k - round(AD_AT * FPS)
     if 0 <= j < AD_N:
         a_in, a_out = eo(j / (.22 * FPS)), eo((AD_N - 1 - j) / (.18 * FPS)); a = min(a_in, a_out); s = .92 + .08 * a
         card = ADF[j].astype(np.float32) * (1 - BORDER) + GOLD * BORDER
@@ -71,6 +73,12 @@ def frame(k):
     return np.clip(im, 0, 255).astype(np.uint8)
 if "--preview" in sys.argv:
     i = sys.argv.index("--preview"); [Image.fromarray(frame(int(float(t) * FPS))).save(f"{sys.argv[i + 2]}/g_{float(t):05.2f}.png") for t in sys.argv[i + 1].split(",")]; print("frames", N, "ad", AD_AT, "→", round(AD_AT + AD_N / FPS, 2)); sys.exit()
-p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", CLIP, "-map", "0:v", "-map", "1:a?", "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
-for k in range(N): p.stdin.write(frame(k).tobytes())
-p.stdin.close(); p.wait(); print("done", OUT, N / FPS)
+# sound: clip until the ad, the ad's own sound (tempo 1.5x, loudness matched to the clip), then the rest of the clip
+SR = 48000; t0 = A0 / FPS; adur = AD_N / FPS; wav = OUT + ".a.wav"
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", CLIP, "-i", AD, "-filter_complex",
+    f"[0:a]aresample={SR},aformat=channel_layouts=stereo,asplit[c1][c2];[c1]atrim=0:{t0:.4f},afade=t=out:st={t0 - .04:.4f}:d=0.04[a];"
+    f"[1:a]aresample={SR},aformat=channel_layouts=stereo,atempo={SPEED},loudnorm=I=-14:TP=-1.5:LRA=11,aresample={SR},apad,atrim=0:{adur:.4f},afade=t=in:d=0.03,afade=t=out:st={adur - .06:.4f}:d=0.06[b];"
+    f"[c2]atrim=start={t0:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.05[c];[a][b][c]concat=n=3:v=0:a=1[o]", "-map", "[o]", wav], check=True)
+p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-t", f"{TOTAL_N / FPS:.4f}", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
+for k in range(TOTAL_N): p.stdin.write(frame(k).tobytes())
+p.stdin.close(); p.wait(); import os; os.remove(wav); print("done", OUT, TOTAL_N / FPS)
