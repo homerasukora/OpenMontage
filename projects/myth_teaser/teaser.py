@@ -64,8 +64,7 @@ def audio():
     a = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", SRC, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]), np.float32)
     y = np.zeros(int(TOTAL * SR) + SR, np.float32); f = int(.03 * SR)
     for (s, e), t0 in zip(CUTS, T0):
-        seg = a[int(s * SR):int(e * SR)].copy(); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f); i = int(t0 * SR); y[i:i + len(seg)] += seg
-    tail = a[int(CUTS[-1][1] * SR):int((CUTS[-1][1] + .6) * SR)].copy() * np.linspace(1, 0, int(.6 * SR)); i = int(END0 * SR); y[i:i + len(tail)] += tail   # the last word rings out
+        seg = a[int(s * SR):int(e * SR)].copy(); seg[:f] *= np.linspace(0, 1, f); g = int(.12 * SR); seg[-g:] *= np.linspace(1, 0, g) ** 2; i = int(t0 * SR); y[i:i + len(seg)] += seg   # fade out, nothing from beyond the cut
     vr = np.sqrt(np.mean(a[int(SR):int(3 * SR)] ** 2)); c = cta / (np.sqrt(np.mean(cta[np.abs(cta) > 1e-3] ** 2)) + 1e-9) * vr * .92; i = int(CTA_AT * SR); y[i:i + len(c)] += c
     b = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-ss", "20", "-i", BED, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]), np.float32)
     n = int((TOTAL - END0 + .3) * SR); bb = b[:n] / (np.sqrt(np.mean(b[:n] ** 2)) + 1e-9) * .014; env = np.ones(n); fi = int(.5 * SR); env[:fi] = np.linspace(0, 1, fi); env[-int(.6 * SR):] = np.linspace(1, 0, int(.6 * SR))
